@@ -92,6 +92,20 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ctl .big{width:76px;height:76px;background:var(--sea);color:#fff;box-shadow:none}
 .ctl .big svg{width:32px;height:32px}
 .ctl .st.on{background:var(--sun);color:#fff}
+.ctl .dn.on{background:var(--deep);color:#fff}
+.it .dx{width:34px;height:42px;border-radius:9px;background:var(--in);display:grid;place-items:center;color:var(--sub)}
+.it .dx svg{width:18px;height:18px}
+.it .dx.on{background:var(--deep);color:#fff}
+.dnfold{margin-top:10px;border:1.5px dashed var(--hair);border-radius:12px;padding:8px 10px}
+.dnfold>summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--deep);padding:4px 2px;list-style:none}
+.dnfold>summary::-webkit-details-marker{display:none}
+.dnfold[open]>summary{margin-bottom:8px}
+.dnfold .it{opacity:.62}
+.ch{position:relative}
+.ch .dnbar{position:absolute;left:14px;right:14px;bottom:6px;height:4px;border-radius:3px;background:var(--in);pointer-events:none}
+.ch .dnbar::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);border-radius:3px;background:var(--deep)}
+.ch.alld .tx b{opacity:.6}
+
 .tst{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .tst button{height:46px;padding:0 20px;border-radius:12px;font-weight:900;font-size:15px;background:#fff;box-shadow:var(--up)}
 .tst .ok{color:#1f7a4a}.tst .ng{color:var(--red)}
@@ -125,7 +139,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .inp{height:42px;border-radius:10px;border:0;background:#fff;box-shadow:0 0 0 1px var(--line);padding:0 11px;font-size:15px;outline:0;min-width:0;width:100%}
 .inp:focus,textarea.inp:focus{box-shadow:0 0 0 2px var(--sea)}
 textarea.inp{height:auto;padding:10px 11px;line-height:1.55;resize:vertical}
-.it{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 34px 34px;gap:6px;align-items:center;margin-bottom:6px}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 34px 34px 34px;gap:6px;align-items:center;margin-bottom:6px}
 .it .n{font-size:12.5px;font-weight:800;color:var(--sub);text-align:right}
 .it .x,.it .sx{width:34px;height:42px;border-radius:9px;background:var(--in);display:grid;place-items:center;color:var(--sub)}
 .it .sx.on{color:var(--sun)}
@@ -186,7 +200,7 @@ select.inp{appearance:auto}
 .sectab button.on small{color:var(--deeps)}
 .ch .tx b .tag{margin-left:6px}
 /* 단어 줄 */
-.it.w{grid-template-columns:28px minmax(0,1fr) minmax(0,1.2fr) 34px 34px;row-gap:4px;padding-bottom:8px;border-bottom:1px dashed var(--hair);margin-bottom:8px}
+.it.w{grid-template-columns:28px minmax(0,1fr) minmax(0,1.2fr) 34px 34px 34px;row-gap:4px;padding-bottom:8px;border-bottom:1px dashed var(--hair);margin-bottom:8px}
 .it.w .exr{grid-column:2/-1;display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center}
 .it.w .exn{font-size:12.5px;color:var(--sub);text-align:center}
 .it.w .ex2,.it.w .exk2{height:36px;font-size:14px}
@@ -220,7 +234,7 @@ select.inp{appearance:auto}
   #prt tr{break-inside:avoid}
   #prt .prf{font-size:8.5pt;color:#888;text-align:right;margin-top:3mm}
 }
-@media (max-width:600px){.it.w{grid-template-columns:22px minmax(0,1fr) 34px 34px}.it.w .wd2{grid-column:2/3}.it.w .mn2{grid-column:2/5;grid-row:2}.it.w .exr,.it.w .exadd{grid-column:2/5}.it.w .exr{grid-template-columns:18px minmax(0,1fr) 34px}.it.w .exr .exk2{grid-column:2/3}}
+@media (max-width:600px){.it.w{grid-template-columns:22px minmax(0,1fr) 34px 34px 34px}.it.w .wd2{grid-column:2/3}.it.w .mn2{grid-column:2/6;grid-row:2}.it.w .exr,.it.w .exadd{grid-column:2/6}.it.w .exr{grid-template-columns:18px minmax(0,1fr) 34px}.it.w .exr .exk2{grid-column:2/3}}
 /* 아래 미니 플레이어(다른 화면에서도 재생 상태) */
 #mini{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:39;background:var(--deep);color:#fff;box-shadow:0 -8px 22px rgba(11,25,32,.22)}
 #mini[hidden]{display:none}
@@ -254,9 +268,9 @@ body.hasmini #syband{bottom:calc(148px + env(safe-area-inset-bottom))}
 }
 @media (max-width:600px){
   .logo small{display:none}
-  .it{grid-template-columns:22px minmax(0,1fr) 34px 34px}
+  .it{grid-template-columns:22px minmax(0,1fr) 34px 34px 34px}
   .it .en2{grid-column:2/3}
-  .it .ko2{grid-column:2/5}
+  .it .ko2{grid-column:2/6}
   .chs{grid-template-columns:minmax(0,1fr)}
   .stagep{min-height:300px}
 }
@@ -619,7 +633,7 @@ function ensureBase(force) {
   return n;
 }
 ensureBase(false); ls.set("data", D);
-const SET0 = { mode: "k2e", wmode: "we2k", spell: true, wex: true, exReps: 1, exFirst: "en", azMyKey: "", azRegion: "koreacentral", azCap: 450000, reps: 3, faster: true, think: "auto", thinkF: 1, speed: 1, shuffle: false, loop: "off", reveal: true, autoStar: true, gapF: 1,
+const SET0 = { mode: "k2e", wmode: "we2k", spell: true, wex: true, exReps: 1, exFirst: "en", azMyKey: "", azRegion: "koreacentral", azCap: 450000, reps: 3, faster: true, think: "auto", thinkF: 1, speed: 1, shuffle: false, doneMode: "skip", loop: "off", reveal: true, autoStar: true, gapF: 1,
   engine: "device", vKo: "", vEn: "", azUrl: "", azKey: "", azKo: "ko-KR-SunHiNeural", azEn: "en-US-JennyNeural", azChars: {}, gdOn: false, gdEmail: "", gdLast: 0, bkAt: 0, keep: true, keepHQ: false, setAt: 0 };
 /* 「내 음성 서버」는 제이 전용 파일(jay.html)에서만 — 공개판(index.html)에서는 숨김.
    챕터 · 기록 · 다른 설정은 둘이 같이 쓰고, 음성 고르기(engine · 서버 주소 · 앱 암호)만 jay.html이 따로 기억("setj") */
@@ -643,8 +657,13 @@ function setIn(o, at, chars) {
 }
 function touch(ch) { if (ch) ch.at = Date.now(); ls.set("data", D); if (SYNC) SYNC.markDirty(); }
 const STAR = { talk: "__star_talk", word: "__star_word" };
-function starCh(sec) { const items = []; D.chapters.forEach(c => { if (c.sec === sec) c.items.forEach(it => { if (it.star) items.push(it); }); }); return { id: STAR[sec], sec, name: sec === "word" ? "☆ 어려운 단어 모음" : "☆ 어려운 문장 모음", items, virtual: true }; }
-const chById = id => id === STAR.talk ? starCh("talk") : id === STAR.word ? starCh("word") : D.chapters.find(c => c.id === id);
+function starCh(sec) { const items = []; D.chapters.forEach(c => { if (c.sec === sec) c.items.forEach(it => { if (it.star && !it.done) items.push(it); }); }); return { id: STAR[sec], sec, name: sec === "word" ? "☆ 어려운 단어 모음" : "☆ 어려운 문장 모음", items, virtual: true }; }
+/* 11-30 제이: 다 익힌 문장 · 단어는 연습에서 빼기 */
+const DONE = { talk: "__done_talk", word: "__done_word" };
+function doneCh(sec) { const items = []; D.chapters.forEach(c => { if (c.sec === sec) c.items.forEach(it => { if (it.done) items.push(it); }); }); return { id: DONE[sec], sec, name: sec === "word" ? "✓ 익힌 단어 모음" : "✓ 익힌 문장 모음", items, virtual: true, isDone: true }; }
+const qItems = c => { if (!c) return []; if (c.isDone) return c.items.slice(); const m = SET.doneMode || "skip"; return m === "all" ? c.items.slice() : m === "only" ? c.items.filter(i => i.done) : c.items.filter(i => !i.done); };
+const doneN = c => c.items.filter(i => i.done).length;
+const chById = id => id === STAR.talk ? starCh("talk") : id === STAR.word ? starCh("word") : id === DONE.talk ? doneCh("talk") : id === DONE.word ? doneCh("word") : D.chapters.find(c => c.id === id);
 const SECN = { talk: "회화", word: "단어" };
 const unitOf = c => (c && c.sec === "word") ? "단어" : "문장";
 const isAz = () => SET.engine === "azure" || SET.engine === "azkey";
@@ -663,7 +682,7 @@ function rvLabel(c) {
   const due = rvDue(c); if (!due) return "복습 끝(14일)";
   const n = diffD(todayS(), due); return n <= 0 ? `오늘 복습 (${c.rv.stage + 1}/4)` : `다음 복습 ${ymdw(due)}`;
 }
-const dueList = () => D.chapters.filter(c => { const d = rvDue(c); return d && d <= todayS(); });
+const dueList = () => D.chapters.filter(c => { const d = rvDue(c); return d && d <= todayS() && !(c.items.length && doneN(c) >= c.items.length); });
 
 /* ── 화면 상태 ── */
 const U = { scr: "home", sel: new Set(), edit: null, sec: ls.get("sec", "talk") };
@@ -735,13 +754,14 @@ function drawHome() {
   h += `<div class="chs">`;
   const card = (c, virt) => {
     const okn = c.items.reduce((k, i) => k + (i.ok || 0), 0), ngn = c.items.reduce((k, i) => k + (i.ng || 0), 0), rate = okn + ngn ? Math.round(okn * 100 / (okn + ngn)) : null;
-    const due = !virt && rvDue(c) && rvDue(c) <= todayS();
-    return `<div class="ch${U.sel.has(c.id) ? " sel" : ""}${virt ? " star" : ""}">${virt && !c.items.length ? `<span class="ck" style="visibility:hidden"></span>` : `<button class="ck" data-a="sel" data-id="${c.id}" aria-label="고르기">${U.sel.has(c.id) ? svg(IC.check) : ""}</button>`}
-      <button class="tx" data-a="${virt && !c.items.length ? "starhelp" : "open"}" data-id="${c.id}" aria-label="${esc(c.name)} 듣기 화면 열기"><b>${esc(c.name)}${c.base ? '<span class="tag">기본</span>' : ""}</b><small>${virt && !c.items.length ? `듣다가 ☆를 누르면 여기 모여요` : `${c.items.length}${unitOf(c)}${rate != null ? ` · 시험 ${rate}%` : ""}${virt ? ` · 챕터 모두에서 ☆ 표시한 ${unitOf(c)}` : ""}`}${!virt ? `<span class="tag${due ? " due" : ""}">${rvLabel(c)}</span>` : ""}${isAz() && c.items.length ? `<span class="tag aznone" data-ready="${c.id}">고품질 …</span>` : ""}</small></button>
-      ${virt ? "" : `<button class="ed" data-a="edit" data-id="${c.id}" aria-label="고치기">${svg(IC.edit)}</button>`}
+    const dn = virt ? 0 : doneN(c), alld = dn && dn >= c.items.length;
+    const due = !virt && !alld && rvDue(c) && rvDue(c) <= todayS();
+    return `<div class="ch${alld ? " alld" : ""}${U.sel.has(c.id) ? " sel" : ""}${virt ? " star" : ""}">${virt && !c.items.length ? `<span class="ck" style="visibility:hidden"></span>` : `<button class="ck" data-a="sel" data-id="${c.id}" aria-label="고르기">${U.sel.has(c.id) ? svg(IC.check) : ""}</button>`}
+      <button class="tx" data-a="${virt && !c.items.length ? (c.isDone ? "donehelp" : "starhelp") : "open"}" data-id="${c.id}" aria-label="${esc(c.name)} 듣기 화면 열기"><b>${esc(c.name)}${c.base ? '<span class="tag">기본</span>' : ""}</b><small>${virt && !c.items.length ? (c.isDone ? `다 익힌 ${unitOf(c)}에 ✓를 누르면 여기 모이고, 재생에서 빠져요` : `듣다가 ☆를 누르면 여기 모여요`) : `${c.items.length}${unitOf(c)}${dn ? (alld ? " · ✓ 다 익혔어요" : ` · ✓ 익힘 ${dn} · 남은 ${c.items.length - dn}`) : ""}${rate != null ? ` · 시험 ${rate}%` : ""}${virt ? (c.isDone ? ` · 재생에서 빠진 ${unitOf(c)} — 눌러서 다시 연습으로` : ` · 챕터 모두에서 ☆ 표시한 ${unitOf(c)}`) : ""}`}${!virt ? `<span class="tag${due ? " due" : ""}">${rvLabel(c)}</span>` : ""}${isAz() && c.items.length ? `<span class="tag aznone" data-ready="${c.id}">고품질 …</span>` : ""}</small></button>
+      ${dn ? `<i class="dnbar" style="--p:${Math.round(dn * 100 / c.items.length)}%"></i>` : ""}${virt ? "" : `<button class="ed" data-a="edit" data-id="${c.id}" aria-label="고치기">${svg(IC.edit)}</button>`}
       <button class="pl" data-a="play1" data-id="${c.id}" aria-label="${isCur(c.id) && P.playing ? "멈추기" : "듣기"}" ${c.items.length ? "" : "disabled"}>${svg(isCur(c.id) && P.playing ? IC.pause : IC.play)}</button></div>`;
   };
-  h += card(sc, true);
+  h += card(sc, true); h += card(doneCh(sec), true);
   CH.forEach(c => h += card(c));
   h += `</div>`;
   if (!CH.length) h += `<p class="lead" style="margin-top:12px">${SECN[sec]} 챕터가 없어요. 「새 챕터」 · 「붙여넣어 만들기」로 시작하거나, 설정 → 기본 자료에서 기본 챕터를 다시 넣을 수 있어요.</p>`;
@@ -758,8 +778,10 @@ function drawEdit() {
   const W = c.sec === "word", un = unitOf(c);
   let h = `<div class="vh"><div><h2>${virt ? esc(c.name) : (W ? "단어 챕터 고치기" : "회화 챕터 고치기")}</h2><p>${c.items.length}${un} · 20~30${un}이 알맞아요</p></div><div class="row"><button class="btn" data-nav="home">← 챕터</button>${W && c.items.length ? `<button class="btn" data-a="print" data-id="${c.id}">${svg(IC.print)}단어장 인쇄</button>` : ""}${c.items.length ? `<button class="btn go" data-a="play1" data-id="${c.id}">${svg(IC.play)}듣기</button>` : ""}</div></div><div class="card">`;
   if (!virt) h += `<div class="lab">챕터 이름</div><input class="inp" id="chName" value="${esc(c.name)}" maxlength="40" style="margin-bottom:14px">`;
-  h += `<div class="lab"><span>${W ? "단어 · 뜻 · 예문(없어도 됨)" : "문장 (한글 · 영어)"}</span><span>☆ = 어려운 ${un}</span></div><div id="its"${W ? ' class="wlist"' : ""}>`;
-  c.items.forEach((it, i) => { h += itRow(it, i, virt); });
+  h += `<div class="lab"><span>${W ? "단어 · 뜻 · 예문(없어도 됨)" : "문장 (한글 · 영어)"}</span><span>☆ = 어려운 ${un} · ✓ = 다 익힘(재생에서 빠짐)</span></div><div id="its"${W ? ' class="wlist"' : ""}>`;
+  if (c.isDone) c.items.forEach((it, i) => { h += itRow(it, i, virt); });
+  else { const act = c.items.filter(i => !i.done), dns = c.items.filter(i => i.done); act.forEach((it, i) => { h += itRow(it, i, virt); });
+    if (dns.length) h += `<details class="dnfold"${U.dnOpen ? " open" : ""}><summary>✓ 익힌 ${un} ${dns.length}개 ${U.dnOpen ? "접기" : "보기"} — 재생에서 빠져 있어요</summary>${dns.map((it, i) => itRow(it, act.length + i, virt)).join("")}</details>`; }
   h += `</div>`;
   if (!virt) h += `<div class="row" style="margin-top:10px"><button class="btn" data-a="addit">${svg(IC.plus)}${un} 하나 더</button><button class="btn" data-a="paste" data-id="${c.id}">${svg(IC.paste)}여러 줄 붙여넣기</button><span class="sp" style="flex:1"></span><button class="btn red" data-a="delch">${svg(IC.trash)}챕터 지우기</button></div>`;
   h += `</div><p class="hint">고친 내용은 바로 저장돼요. 고품질 음성은 바뀐 ${un}만 새로 만들어요(같은 것은 저장해 둔 음성을 다시 씀).${c.base ? "<br>기본 챕터예요 — 고친 내용은 내 것으로 남아요." : ""}</p>`;
@@ -767,8 +789,8 @@ function drawEdit() {
 }
 function itRow(it, i, virt) {
   const c = findItem(it.id)[0];
-  if (c && c.sec === "word") return `<div class="it w" data-id="${it.id}"><span class="n num">${i + 1}</span><input class="inp wd2" data-f="en" value="${esc(it.en)}" placeholder="단어 (영어)" ${virt ? "readonly" : ""} spellcheck="false" autocapitalize="off"><input class="inp mn2" data-f="ko" value="${esc(it.ko)}" placeholder="뜻" ${virt ? "readonly" : ""}>${virt ? "<span></span>" : `<button class="x" data-a="delit" data-id="${it.id}" aria-label="지우기">${svg(IC.x)}</button>`}<button class="sx${it.star ? " on" : ""}" data-a="star" data-id="${it.id}" aria-label="어려운 단어">${svg(IC.star).replace('class="i"', `class="i" style="fill:${it.star ? "currentColor" : "none"}"`)}</button>${exRows(it).map((x, j) => `<div class="exr" data-j="${j}"><span class="exn num">${j + 1}</span><input class="inp ex2" data-x="e" value="${esc(x.e)}" placeholder="예문 ${j + 1} (영어, 없어도 됨)" ${virt ? "readonly" : ""} spellcheck="false"><input class="inp exk2" data-x="k" value="${esc(x.k)}" placeholder="예문 ${j + 1} 뜻" ${virt ? "readonly" : ""}>${virt ? "" : `<button class="x exd" data-a="delex" data-id="${it.id}" data-j="${j}" aria-label="예문 ${j + 1} 지우기">${svg(IC.x)}</button>`}</div>`).join("")}${virt ? "" : `<button class="exadd" data-a="addex" data-id="${it.id}">${svg(IC.plus)}예문 추가</button>`}</div>`;
-  return `<div class="it" data-id="${it.id}"><span class="n num">${i + 1}</span><input class="inp ko2" data-f="ko" value="${esc(it.ko)}" placeholder="한글 문장" ${virt ? "readonly" : ""}><input class="inp en2" data-f="en" value="${esc(it.en)}" placeholder="English sentence" ${virt ? "readonly" : ""} spellcheck="false" autocapitalize="sentences">${virt ? "<span></span>" : `<button class="x" data-a="delit" data-id="${it.id}" aria-label="지우기">${svg(IC.x)}</button>`}<button class="sx${it.star ? " on" : ""}" data-a="star" data-id="${it.id}" aria-label="어려운 문장">${svg(IC.star).replace('class="i"', `class="i" style="fill:${it.star ? "currentColor" : "none"}"`)}</button></div>`;
+  if (c && c.sec === "word") return `<div class="it w" data-id="${it.id}"><span class="n num">${i + 1}</span><input class="inp wd2" data-f="en" value="${esc(it.en)}" placeholder="단어 (영어)" ${virt ? "readonly" : ""} spellcheck="false" autocapitalize="off"><input class="inp mn2" data-f="ko" value="${esc(it.ko)}" placeholder="뜻" ${virt ? "readonly" : ""}>${virt ? "<span></span>" : `<button class="x" data-a="delit" data-id="${it.id}" aria-label="지우기">${svg(IC.x)}</button>`}<button class="sx${it.star ? " on" : ""}" data-a="star" data-id="${it.id}" aria-label="어려운 단어">${svg(IC.star).replace('class="i"', `class="i" style="fill:${it.star ? "currentColor" : "none"}"`)}</button><button class="dx${it.done ? " on" : ""}" data-a="done" data-id="${it.id}" aria-label="다 익힘">${svg(IC.check)}</button>${exRows(it).map((x, j) => `<div class="exr" data-j="${j}"><span class="exn num">${j + 1}</span><input class="inp ex2" data-x="e" value="${esc(x.e)}" placeholder="예문 ${j + 1} (영어, 없어도 됨)" ${virt ? "readonly" : ""} spellcheck="false"><input class="inp exk2" data-x="k" value="${esc(x.k)}" placeholder="예문 ${j + 1} 뜻" ${virt ? "readonly" : ""}>${virt ? "" : `<button class="x exd" data-a="delex" data-id="${it.id}" data-j="${j}" aria-label="예문 ${j + 1} 지우기">${svg(IC.x)}</button>`}</div>`).join("")}${virt ? "" : `<button class="exadd" data-a="addex" data-id="${it.id}">${svg(IC.plus)}예문 추가</button>`}</div>`;
+  return `<div class="it" data-id="${it.id}"><span class="n num">${i + 1}</span><input class="inp ko2" data-f="ko" value="${esc(it.ko)}" placeholder="한글 문장" ${virt ? "readonly" : ""}><input class="inp en2" data-f="en" value="${esc(it.en)}" placeholder="English sentence" ${virt ? "readonly" : ""} spellcheck="false" autocapitalize="sentences">${virt ? "<span></span>" : `<button class="x" data-a="delit" data-id="${it.id}" aria-label="지우기">${svg(IC.x)}</button>`}<button class="sx${it.star ? " on" : ""}" data-a="star" data-id="${it.id}" aria-label="어려운 문장">${svg(IC.star).replace('class="i"', `class="i" style="fill:${it.star ? "currentColor" : "none"}"`)}</button><button class="dx${it.done ? " on" : ""}" data-a="done" data-id="${it.id}" aria-label="다 익힘">${svg(IC.check)}</button></div>`;
 }
 /* 예문(11-14 제이): 단어마다 예문 여러 개 — it.exs = [{e,k}], 앞 두 개는 예전 칸(ex · exk · ex2 · exk2)에도 같이 둠(예전 판 호환) */
 const exOf = it => (Array.isArray(it.exs) ? it.exs : [{ e: it.ex, k: it.exk }, { e: it.ex2, k: it.exk2 }]).map(x => ({ e: ((x && x.e) || "").trim(), k: ((x && x.k) || "").trim() })).filter(x => x.e);
@@ -897,13 +919,13 @@ function phaseList(mode) {
 
 /* 재생 목록 준비 */
 function setList(ids) {
-  const L = ids.map(chById).filter(c => c && c.items.length);
-  if (!L.length) return toast("들을 문장이 없어요");
+  const A = ids.map(chById).filter(c => c && c.items.length), L = A.filter(c => qItems(c).length);
+  if (!L.length) return toast(A.length ? ((SET.doneMode || "skip") === "only" ? "아직 익힌 문장이 없어요 — 듣기 옵션에서 「빼고 듣기」로 바꿔 주세요" : "모두 익혔어요 — 듣기 옵션에서 「전체」로 바꾸면 다시 들을 수 있어요") : "들을 문장이 없어요");
   stopAll(); P.list = L.map(c => c.id); P.li = 0; loadCh(0); go("play");
 }
 function loadCh(li) {
   const c = chById(P.list[li]); P.ch = c; P.li = li;
-  let q = c.items.slice(); if (SET.shuffle) for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+  let q = qItems(c); if (!q.length) q = c.items.slice(); if (SET.shuffle) for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
   if (P.built) { try { URL.revokeObjectURL(P.built.url); } catch (e) {} }   /* 11-26: 챕터를 넘길 때마다 지난 음성 파일(수십 MB)이 메모리에 남던 것 */
   P.queue = q; P.qi = 0; P.phase = ""; P.built = null; P.mode = modeOf(c);
   const nb = P.nextB; if (nb) { P.nextB = null; if (nb.id === c.id && nb.built.sig === sigOf(nb.queue, P.mode)) { P.queue = nb.queue; P.built = nb.built; } else { try { URL.revokeObjectURL(nb.built.url); } catch (e) {} } }
@@ -1088,13 +1110,13 @@ function confirmFallback() { return SS && window.confirm("고품질 음성을 �
 async function prebuildNext() {
   /* 11-26 제이: 화면을 끄면 챕터가 끝난 뒤 다음 챕터를 못 만들고 멈춤(소리가 없으면 휴대폰이 앱을 재움) → 듣는 동안 다음 챕터 파일을 미리 만들어 둠 */
   const nli = P.li < P.list.length - 1 ? P.li + 1 : (SET.loop === "list" && P.list.length > 1 ? 0 : -1); if (nli < 0 || P.preBusy) return;
-  const c = chById(P.list[nli]); if (!c || !c.items.length || (P.nextB && P.nextB.id === c.id)) return;
+  const c = chById(P.list[nli]); if (!c || !qItems(c).length || (P.nextB && P.nextB.id === c.id)) return;
   const cur = P.ch && P.ch.id, li = P.li, gone = () => !P.ch || P.ch.id !== cur || P.li !== li || !isAz();
-  const mode0 = modeOf(c), have = await idbSet(); let miss = 0; for (const it of c.items) for (const st of stepsFor(it, mode0)) if (st.t === "say" && !have.has((st.lang === "ko" ? SET.azKo : SET.azEn) + "|" + rateQ(st.rate) + "|" + st.text)) miss++;
+  const mode0 = modeOf(c), have = await idbSet(); let miss = 0; for (const it of qItems(c)) for (const st of stepsFor(it, mode0)) if (st.t === "say" && !have.has((st.lang === "ko" ? SET.azKo : SET.azEn) + "|" + rateQ(st.rate) + "|" + st.text)) miss++;
   if (gone() || P.preBusy) return;
   if (miss && audOn() && !SYNC.live() && !SYNC.restore()) { dlog(`다음 챕터 미리 만들기 건너뜀 — 없는 음성 ${miss}개 · 드라이브 연결 쉬는 중`); return; }   /* 한도를 몰래 쓰지 않게 */
   P.preBusy = true;
-  try { const q = c.items.slice(); if (SET.shuffle) for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+  try { const q = qItems(c); if (SET.shuffle) for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
     const mode = modeOf(c), b = await buildChapter(c, q, mode, () => {}, gone);
     if (gone()) { try { URL.revokeObjectURL(b.url); } catch (e) {} }
     else { if (P.nextB) { try { URL.revokeObjectURL(P.nextB.built.url); } catch (e) {} } P.nextB = { id: c.id, queue: q, built: b }; dlog("다음 챕터 미리 만듦 — " + c.name); }
@@ -1152,12 +1174,13 @@ function jump(d) {
 function judge(ok) {
   const it = curIt(); if (!it) return;
   const [, real] = findItem(it.id); const x = real || it;
-  if (ok) x.ok = (x.ok || 0) + 1; else { x.ng = (x.ng || 0) + 1; if (SET.autoStar) x.star = true; }
+  let sug = false; if (ok) { x.ok = (x.ok || 0) + 1; const td = todayS(); x.okd = (x.okd || []).filter(d => d !== td).concat(td).slice(-3); if (x.okd.length >= 3 && !x.done && !x.sug) { x.sug = 1; sug = true; } } else { x.ng = (x.ng || 0) + 1; if (SET.autoStar) x.star = true; }
   const L = dayLog(); if (ok) L.ok++; else L.ng++;
-  const un = unitOf(P.ch); touch(); toast(ok ? (un === "단어" ? "알아요 — 좋아요" : "맞혔어요") : SET.autoStar ? `☆ 어려운 ${un}에 넣었어요` : "다음엔 맞혀요");
+  const un = unitOf(P.ch); touch(); toast(sug ? `서로 다른 날 3번 맞혔어요 — 다 익혔으면 ✓를 눌러 연습에서 빼세요` : ok ? (un === "단어" ? "알아요 — 좋아요" : "맞혔어요") : SET.autoStar ? `☆ 어려운 ${un}에 넣었어요` : "다음엔 맞혀요");
   if (SET.engine === "device" && P.phase === "judge") { P.tok++; if (SS) SS.cancel(); if (advance()) runDevice(); else { P.playing = false; paintPlay(); } }
 }
-function toggleStar(id) { const [c, it] = findItem(id); if (!it) return; it.star = !it.star; touch(c); }
+function toggleStar(id) { const [c, it] = findItem(id); if (!it) return; it.star = !it.star; if (it.star) it.done = 0; touch(c); }
+function toggleDone(id) { const [c, it] = findItem(id); if (!it) return; it.done = it.done ? 0 : Date.now(); if (it.done) it.star = false; touch(c); if (P.ch && P.ch.id === c.id) P.built = null; }
 
 /* ── 기록 ── */
 function dayLog() { const k = todayS(); return D.log[k] = D.log[k] || { ms: 0, n: 0, ok: 0, ng: 0 }; }
@@ -1193,7 +1216,7 @@ addEventListener("resize", () => { clearTimeout(fitLand.t); fitLand.t = setTimeo
 function drawPlay() {
   if (!P.ch) { const c = D.chapters.find(x => x.sec === U.sec && x.items.length) || D.chapters.find(x => x.items.length); if (c) { P.list = [c.id]; loadCh(0); } }
   const c = P.ch, W = !!(c && c.sec === "word"), un = W ? "단어" : "문장";
-  let h = `<div class="pv"><div><div class="stagep" id="stg"></div><div class="ctl"><button data-a="prev" aria-label="이전 문장">${svg(IC.prev)}</button><button class="big" data-a="pp" id="ppb" aria-label="재생"></button><button data-a="next" aria-label="다음 문장">${svg(IC.next)}</button><button class="st" data-a="starcur" id="stb" aria-label="어려운 문장">${svg(IC.star)}</button><button class="fsb" data-a="fs" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="tst" id="tst"></div>`;
+  let h = `<div class="pv"><div><div class="stagep" id="stg"></div><div class="ctl"><button data-a="prev" aria-label="이전 문장">${svg(IC.prev)}</button><button class="big" data-a="pp" id="ppb" aria-label="재생"></button><button data-a="next" aria-label="다음 문장">${svg(IC.next)}</button><button class="st" data-a="starcur" id="stb" aria-label="어려운 문장">${svg(IC.star)}</button><button class="dn" data-a="donecur" id="dnb" aria-label="다 익혔어요">${svg(IC.check)}</button><button class="fsb" data-a="fs" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="tst" id="tst"></div>`;
   h += `<div class="card qlist"><div class="lab"><span>${c ? esc(c.name) : "챕터 없음"}${P.list.length > 1 ? ` · ${P.li + 1}/${P.list.length}번째 챕터` : ""}</span><span>${SET.shuffle ? "섞어서" : "차례대로"}</span></div><div id="ql"></div></div></div>`;
   const seg = (k, opts, cur) => `<div class="seg" data-k="${k}">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
   const row = (lab, body, sub) => `<div class="ogi"><div class="lab"><span>${lab}</span>${sub ? `<small>${sub}</small>` : ""}</div>${body}</div>`;
@@ -1205,7 +1228,7 @@ function drawPlay() {
     + grp(2, "반복", "", row(W ? "단어 따라 말하기" : "영어 반복", seg("reps", [[1, "1번"], [2, "2번"], [3, "3번"]], SET.reps)) + tg("faster", "반복할수록 조금씩 빠르게"))
     + grp(3, "생각 시간 · 말 빠르기", "", row("생각 시간", seg("think", [["auto", "자동"], ["3", "3초"], ["5", "5초"], ["8", "8초"]], SET.think) + (SET.think === "auto" ? `<div style="margin-top:6px">${seg("thinkF", [[0.7, "짧게"], [1, "보통"], [1.4, "넉넉히"]], SET.thinkF)}</div>` : ""), SET.think === "auto" ? "문장 길이에 맞춰" : "") + row("말 빠르기", seg("speed", [[0.8, "느리게"], [0.9, "조금 느리게"], [1, "보통"], [1.1, "빠르게"]], SET.speed)))
     + (W ? grp(4, "철자 · 예문", "", tg("spell", "철자 불러 주기 (F, I, G…)") + tg("wex", "예문도 듣기") + `<div class="${SET.wex ? "" : "ogoff"}">` + row("예문 순서", seg("exFirst", [["en", "영어 먼저 → 한글"], ["ko", "한글 먼저 → 영어"]], SET.exFirst || "en"), (SET.exFirst || "en") === "ko" ? "한글 듣고 영어로 말해 보기" : "") + row("예문 반복", seg("exReps", [[1, "1번"], [2, "2번"], [3, "3번"]], +SET.exReps || 1), "예문마다") + `</div>`) : "")
-    + grp(W ? 5 : 4, "순서 · 화면", "", row("다 들으면", seg("loop", [["off", "멈춤"], ["chapter", "이 챕터 반복"], ["list", "목록 반복"]], SET.loop)) + tg("shuffle", `${un} 섞기`) + tg("reveal", W ? "답(뜻 · 단어)은 들릴 때 보이기" : "영어는 들릴 때 보이기(먼저 가리기)") + tg("autoStar", `시험에서 ${W ? "모르는 단어" : "틀린 문장"}는 ☆로`))
+    + grp(W ? 5 : 4, "순서 · 화면", "", row("다 들으면", seg("loop", [["off", "멈춤"], ["chapter", "이 챕터 반복"], ["list", "목록 반복"]], SET.loop)) + (P.ch && P.ch.isDone ? "" : row(`익힌 ${un}`, seg("doneMode", [["skip", "빼고 듣기"], ["all", "전체"], ["only", "익힌 것만 복습"]], SET.doneMode || "skip"), (SET.doneMode || "skip") === "skip" ? "✓ 누른 것은 재생에서 빠져요" : "")) + tg("shuffle", `${un} 섞기`) + tg("reveal", W ? "답(뜻 · 단어)은 들릴 때 보이기" : "영어는 들릴 때 보이기(먼저 가리기)") + tg("autoStar", `시험에서 ${W ? "모르는 단어" : "틀린 문장"}는 ☆로`))
     + `${engineNote()}</div></div>`;
   $("#main").innerHTML = h; paintPlay();
 }
@@ -1247,7 +1270,7 @@ function paintPlay() {
   if (c.sec === "word") stg.innerHTML = `<div class="top"><span><b>${esc(c.name)}</b></span><span class="num">${P.qi + 1} / ${n}</span></div><div class="phase" id="phs"></div><div class="wdx" id="pwd">${esc(it.en)}</div><div class="mnx" id="pmn">${esc(it.ko)}</div>${exOf(it).length ? `<div class="exx" id="pex">${exOf(it).map(x => [x.e, x.k]).map(([e, k]) => `<p>${esc(e)}${k ? `<small>${esc(k)}</small>` : ""}</p>`).join("")}</div>` : ""}${foot}`;
   else stg.innerHTML = `<div class="top"><span><b>${esc(c.name)}</b></span><span class="num">${P.qi + 1} / ${n}</span></div><div class="phase" id="phs"></div><div class="ko" id="pko">${esc(P.mode === "e2k" ? "" : it.ko)}</div><div class="en" id="pen">${esc(it.en)}</div>${foot}`;
   $("#ppb").innerHTML = svg(P.playing ? IC.pause : IC.play); $("#ppb").setAttribute("aria-label", P.playing ? "멈추기" : "재생");
-  const [, real] = findItem(it.id); $("#stb").classList.toggle("on", !!(real || it).star);
+  const [, real] = findItem(it.id); $("#stb").classList.toggle("on", !!(real || it).star); { const db = $("#dnb"); if (db) db.classList.toggle("on", !!(real || it).done); }
   const ql = $("#ql"); if (ql) { ql.innerHTML = P.queue.map((x, i) => `<div class="qrow${i === P.qi ? " on" : ""}"><button class="qi${i === P.qi ? " on" : ""}" data-a="goq" data-i="${i}"><span class="n num">${i + 1}</span><span class="tx">${c.sec === "word" ? `<b>${esc(x.en)}</b><small>${esc(x.ko)}</small>` : `<b>${esc(x.ko)}</b><small>${esc(x.en)}</small>`}</span></button><button class="qs${(findItem(x.id)[1] || x).star ? " on" : ""}" data-a="qstar" data-id="${x.id}" aria-label="어려운 ${c.sec === "word" ? "단어" : "문장"} 표시">${svg(IC.star).replace('class="i"', `class="i" style="fill:${(findItem(x.id)[1] || x).star ? "currentColor" : "none"}"`)}</button></div>`).join(""); }
   paintPhase(); fitLand();
 }
@@ -1545,7 +1568,7 @@ document.addEventListener("click", async e => {
   const sg = e.target.closest(".seg[data-k] button"); if (sg) {
     const k = sg.parentElement.dataset.k, v = sg.dataset.v; SET[k] = /^-?[\d.]+$/.test(v) && k !== "think" ? +v : v; setTouched();
     if (k === "engine") { stopAll(); P.built = null; drawSet(); return; }
-    if (U.scr === "play") { const was = P.playing; if (was) stopAll(); P.mode = modeOf(P.ch); P.built = null; drawPlay(); if (was) playPause(true); } else render();
+    if (U.scr === "play") { const was = P.playing; if (was) stopAll(); if (k === "doneMode" && P.ch) { if (!qItems(P.ch).length) toast(v === "only" ? "이 챕터에 익힌 문장이 없어 전체를 들어요" : "이 챕터는 모두 익혀서 전체를 들어요"); loadCh(P.li); } P.mode = modeOf(P.ch); P.built = null; drawPlay(); if (was) playPause(true); } else render();
     return;
   }
   const el = e.target.closest("[data-a]"); if (!el) return; const a = el.dataset.a;
@@ -1584,7 +1607,7 @@ document.addEventListener("click", async e => {
     setEx(it, arr.length === 1 && !arr[0].e && !arr[0].k ? [] : arr); touch(c); if (P.ch && P.ch.id === c.id) P.built = null; drawEdit();
     if (a === "addex") { const r = $(`#its .it[data-id="${it.id}"]`), ins = r ? r.querySelectorAll('.exr [data-x="e"]') : []; if (ins.length) ins[ins.length - 1].focus(); } return; }
   if (a === "delit") { saveEdit(); const c = chById(U.edit); c.items = c.items.filter(i => i.id !== el.dataset.id); touch(c); drawEdit(); return; }
-  if (a === "star") { if (U.scr === "edit") saveEdit(); toggleStar(el.dataset.id); if (U.scr === "edit") drawEdit(); return; }
+  if (a === "star") { if (U.scr === "edit") saveEdit(); toggleStar(el.dataset.id); if (U.scr === "edit") { const y = scrollY; drawEdit(); scrollTo(0, y); } return; }
   if (a === "delch") { const c = chById(U.edit); if (!window.confirm(`「${c.name}」 챕터를 지울까요? (${c.items.length}${unitOf(c)})${c.base ? "\n기본 챕터는 설정 → 기본 자료에서 다시 넣을 수 있어요." : ""}`)) return; D.chapters = D.chapters.filter(x => x.id !== c.id); D.gone[c.id] = Date.now(); touch(); if (P.ch && P.ch.id === c.id) { stopAll(); P.ch = null; P.list = []; } go("home"); toast("지웠어요"); return; }
   if (a === "pp") return playPause();
   if (a === "next") return jump(1);
@@ -1592,6 +1615,9 @@ document.addEventListener("click", async e => {
   if (a === "goq") { const i = +el.dataset.i; if (isAz() && P.built) { jump(i - P.qi); } else { const was = P.playing; stopAll(); P.qi = i; P.phase = ""; paintPlay(); if (was) runDevice(); } return; }
   if (a === "engset") { go("set"); setTimeout(() => { const sg = $(".seg[data-k=engine]"); if (sg) sg.scrollIntoView({ block: "center" }); }, 250); return; }
   if (a === "qstar") { toggleStar(el.dataset.id); paintPlay(); return; }
+  if (a === "donehelp") { toast(`듣기 화면의 ✓(다 익혔어요)를 누르면 여기 모이고, 다음 재생부터 빠져요`); return; }
+  if (a === "done") { if (U.scr === "edit") saveEdit(); toggleDone(el.dataset.id); const it = findItem(el.dataset.id)[1]; if (U.scr === "edit") { const y = scrollY; drawEdit(); scrollTo(0, y); } toast(it && it.done ? "✓ 익힌 것으로 옮겼어요 — 재생에서 빠져요" : "✓ 다시 연습에 넣었어요"); return; }
+  if (a === "donecur") { const it = curIt(); if (it) { toggleDone(it.id); paintPlay(); const r = findItem(it.id)[1]; toast(r && r.done ? `✓ 익힌 ${unitOf(P.ch)} 모음으로 옮겼어요 — 다음 재생부터 빠져요` : "✓ 다시 연습에 넣었어요"); } return; }
   if (a === "starhelp") { toast(`듣기 화면의 ☆를 누르거나 시험에서 틀리면 여기 모여요`); return; }
   if (a === "starcur") { const it = curIt(); if (it) { toggleStar(it.id); paintPlay(); toast(findItem(it.id)[1] && findItem(it.id)[1].star ? `☆ 어려운 ${unitOf(P.ch)}에 넣었어요` : "☆ 뺐어요"); } return; }
   if (a === "judge") return judge(el.dataset.v === "1");
@@ -1620,6 +1646,7 @@ function saveEdit() {
     const xr = r.querySelectorAll(".exr"); if (xr.length) { const arr = [...xr].map(x => ({ e: x.querySelector('[data-x="e"]').value.trim(), k: x.querySelector('[data-x="k"]').value.trim() })); const keep = arr.length === 1 && !arr[0].e && !arr[0].k ? [] : arr; if (JSON.stringify(keep) !== JSON.stringify(Array.isArray(it.exs) ? it.exs : exOf(it))) { setEx(it, keep); ch = true; } } });
   if (ch) { touch(c); if (P.ch && P.ch.id === c.id) P.built = null; }
 }
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.classList && d.classList.contains("dnfold")) { U.dnOpen = d.open; const sm = d.querySelector("summary"); if (sm) sm.textContent = sm.textContent.replace(/ (보기|접기) — /, d.open ? " 접기 — " : " 보기 — "); } }, true);
 addEventListener("keydown", e => { if (U.scr === "play" && e.code === "Space" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); playPause(); } });
 addEventListener("pagehide", () => { if (U.scr === "edit") saveEdit(); logTick(); });
 

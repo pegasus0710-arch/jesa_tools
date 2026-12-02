@@ -811,27 +811,32 @@ function findItem(id) { for (const c of D.chapters) { const it = c.items.find(i 
 function parsePaste(txt) {
   const L = txt.replace(/\r/g, "").split("\n").map(s => s.trim()).filter(Boolean), out = [];
   const hasKo = s => /[가-힣]/.test(s);
-  let pend = null;
+  let pend = null, pendEn = null;
   for (const s of L) {
     let p = null;
     const s1 = s.replace(/^[*•·▪◦‣\-–]\s+/, "").replace(/^\d+[.)]\s*/, "");
     /* 11-15 제이: 💡 · ※ 같은 덧붙임 줄, 「I'd like to ~ (~하고 싶어요)」 같은 틀 제목 줄은 건너뜀 */
-    if (/^[^\p{L}\p{N}"'“‘(]/u.test(s1)) { pend = null; continue; }
-    if (/~/.test(s1) && hasKo(s1) && /[A-Za-z]/.test(s1)) { pend = null; continue; }
-    if (/\s*(?:→|->|=>|⇒|➜|➔)\s*/.test(s1)) { let [x, y] = s1.split(/\s*(?:→|->|=>|⇒|➜|➔)\s*/).map(v => v.trim()); if (x && y) { if (!hasKo(x) && hasKo(y)) [x, y] = [y, x]; out.push([x, y]); } pend = null; continue; }
+    if (/^[^\p{L}\p{N}"'“‘(]/u.test(s1)) { pend = pendEn = null; continue; }
+    if (/~/.test(s1) && hasKo(s1) && /[A-Za-z]/.test(s1)) { pend = pendEn = null; continue; }
+    if (/\s*(?:→|->|=>|⇒|➜|➔)\s*/.test(s1)) { let [x, y] = s1.split(/\s*(?:→|->|=>|⇒|➜|➔)\s*/).map(v => v.trim()); if (x && y) { if (!hasKo(x) && hasKo(y)) [x, y] = [y, x]; out.push([x, y]); } pend = pendEn = null; continue; }
     const m = s1.match(/^(.+?)\s*[(（]([^()（）]+)[)）]\s*$/);
-    if (m && hasKo(m[1]) !== hasKo(m[2]) && /[A-Za-z]/.test(m[1] + m[2])) { let [x, y] = [m[1].trim(), m[2].trim()]; if (!hasKo(x)) [x, y] = [y, x]; out.push([x, y]); pend = null; continue; }
+    if (m && hasKo(m[1]) !== hasKo(m[2]) && /[A-Za-z]/.test(m[1] + m[2])) { let [x, y] = [m[1].trim(), m[2].trim()]; if (!hasKo(x)) [x, y] = [y, x]; out.push([x, y]); pend = pendEn = null; continue; }
     if (s.includes("\t")) p = s.split("\t").map(x => x.trim()).filter(Boolean);
     else if (/\s\|\s|\s\/\/\s/.test(s)) p = s.split(/\s\|\s|\s\/\/\s/).map(x => x.trim());
-    if (p && p.length >= 2) { let [a, b] = p; if (!hasKo(a) && hasKo(b)) [a, b] = [b, a]; out.push([a.replace(/^\d+[.)]\s*/, ""), b]); pend = null; continue; }
+    if (p && p.length >= 2) { let [a, b] = p; if (!hasKo(a) && hasKo(b)) [a, b] = [b, a]; out.push([a.replace(/^\d+[.)]\s*/, ""), b]); pend = pendEn = null; continue; }
     const t = s1;
     /* 11-15 제이: 한 줄에 「영어 문장 한글 뜻」 · 「한글 뜻 영어 문장」(구분 기호 없이 띄어쓰기만) */
     const isSent = e => e.split(/\s+/).length >= 2 || /[.?!]$/.test(e);
-    if (/^[A-Za-z"'“‘(]/.test(t) && hasKo(t)) { const i = t.search(/[가-힣]/), en = t.slice(0, i).trim(), ko = t.slice(i).trim(); if (/[A-Za-z]/.test(en) && isSent(en) && ko) { out.push([ko, en]); pend = null; continue; } }
-    if (/^[가-힣]/.test(t) && /[A-Za-z]/.test(t)) { const i = t.search(/\s[A-Z"'“‘]/); if (i > 0) { const ko = t.slice(0, i).trim(), en = t.slice(i).trim(); if (!hasKo(en) && isSent(en)) { out.push([ko, en]); pend = null; continue; } } }
-    if (hasKo(t)) { pend = t; } else if (pend) { out.push([pend, t]); pend = null; }
+    if (/^[A-Za-z"'“‘(]/.test(t) && hasKo(t)) { const i = t.search(/[가-힣]/), en = t.slice(0, i).trim(), ko = t.slice(i).trim(); if (/[A-Za-z]/.test(en) && isSent(en) && ko) { out.push([ko, en]); pend = pendEn = null; continue; } }
+    if (/^[가-힣]/.test(t) && /[A-Za-z]/.test(t)) { const i = t.search(/\s[A-Z"'“‘]/); if (i > 0) { const ko = t.slice(0, i).trim(), en = t.slice(i).trim(); if (!hasKo(en) && isSent(en)) { out.push([ko, en]); pend = pendEn = null; continue; } } }
+    /* 12-02 제이: 영어 줄이 먼저 오는 「영어 줄 / 한글 줄」 번갈아도 — 예전엔 첫 영어 줄을 버려 한 줄씩 밀림 */
+    if (hasKo(t)) { if (pendEn) { out.push([t, pendEn]); pendEn = null; } else pend = t; }
+    else if (pend) { out.push([pend, t]); pend = null; }
+    else pendEn = t;
   }
-  return out;
+  /* 12-02 제이: 대화문 앞 화자 표시 「A: · B:」는 빼고 저장(소리로 「에이」라고 읽지 않게) */
+  const spk = x => x.replace(/^[A-Z]\s*[:：]\s*/, "");
+  return out.map(([ko, en]) => [spk(ko), spk(en)]);
 }
 /* 단어: 「단어[탭]뜻[탭]예문[탭]예문 뜻」 · 「단어 | 뜻 | 예문」 · 「단어 - 뜻」 */
 function parseWords(txt) {

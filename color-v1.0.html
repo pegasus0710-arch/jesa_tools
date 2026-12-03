@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>색상표 | Blog J</title><meta name="description" content="Blog J 색상표 — 전체 색 한눈에 · 한국 전통색 · Blog J가 직접 고른 배색 42가지 · 사진에서 색 뽑기 · 글자 대비 검사, HEX · RGB 바로 복사" />
+<meta name="robots" content="noindex" />
+<style>
+:root{--board:#F0E8DB;--panel:#f7f2ea;--card:#fcf9f4;--in:#ece3d5;--press:#f3ece1;--ink:#1f2125;--sub:#5b5547;--sub2:#6f6857;--app:#195455;--app2:#12403f;--glow:#F56D03;--red:#c23a2b;
+--up:9px 10px 22px rgba(160,140,108,.38),-7px -7px 18px rgba(255,255,255,.85);--upc:3px 4px 9px rgba(160,140,108,.34),-3px -3px 8px rgba(255,255,255,.88);
+--inset:inset 3px 3px 8px rgba(160,140,108,.34),inset -3px -3px 8px rgba(255,255,255,.8);--pressd:inset 3px 3px 7px rgba(150,128,95,.42),inset -2px -2px 5px rgba(255,255,255,.72);--hair:0 0 0 1px rgba(90,74,50,.09),0 1px 2px rgba(90,74,50,.06)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--board);color:var(--ink);font-family:"Pretendard","SUIT","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#root{min-height:100vh;padding-bottom:28px}
+.num{font-variant-numeric:tabular-nums}
+/* 위 */
+.top{display:flex;align-items:center;gap:12px;padding:14px 24px;flex-wrap:wrap}
+.lg{width:34px;height:34px;border-radius:9px;background:var(--app);color:#fff;font:italic 800 19px/34px Georgia,serif;text-align:center;position:relative;flex-shrink:0}
+.lg i{position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:var(--glow);border:2px solid var(--board)}
+.tname{font-size:20px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}.tname small{font-size:13px;font-weight:600;color:var(--sub2);margin-left:8px}
+.findw{margin-left:auto;position:relative;width:min(380px,100%)}
+.find{width:100%;height:40px;border-radius:10px;border:0;background:var(--card);box-shadow:0 0 0 1px rgba(90,74,50,.14);padding:0 14px;font-size:14.5px;outline:none}
+.find:focus{box-shadow:0 0 0 1.5px var(--app),0 0 0 5px rgba(25,84,85,.12)}
+.sres{position:absolute;left:0;right:0;top:44px;background:var(--card);border-radius:12px;box-shadow:0 10px 26px rgba(90,70,40,.22),0 0 0 1px rgba(90,74,50,.1);z-index:30;max-height:340px;overflow:auto;padding:6px}
+.sres button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;text-align:left;font-size:14px}
+.sres button:hover{background:var(--press)}
+.sres i{width:22px;height:22px;border-radius:6px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sres small{margin-left:auto;color:var(--sub2);font-size:12.5px}
+.sres .none{padding:10px;color:var(--sub2);font-size:13.5px}
+.tabs{display:flex;gap:6px;padding:0 24px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:9px 15px;border-radius:10px;font-size:15px;font-weight:700;color:var(--sub);background:var(--panel);box-shadow:var(--hair);white-space:nowrap}
+.tab.on{background:var(--app);color:#fff}
+.tab.home{padding:9px 12px}
+/* 판 */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:16px 24px 0;align-items:start}
+.wrap.three{grid-template-columns:220px minmax(0,1fr) 360px}
+.panel{background:var(--panel);border-radius:18px;box-shadow:var(--up);padding:18px 20px;min-width:0}
+.lab{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--sub2);margin:0 0 10px}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}.head b{font-size:19px}.head span{font-size:13.5px;color:var(--sub2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:700;background:var(--card);box-shadow:0 0 0 1px rgba(90,74,50,.12);color:var(--sub)}
+.chip.on{background:var(--app);color:#fff}
+.side{position:sticky;top:12px}
+/* 홈 */
+.hero{text-align:center;padding:22px 16px 0}.hero h1{font-size:30px;margin:0;letter-spacing:-.5px}.hero p{font-size:15.5px;color:var(--sub);margin:8px 0 0}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1180px;margin:26px auto 0;padding:0 24px}
+.hcard{background:var(--panel);border-radius:18px;box-shadow:var(--up);padding:18px;display:flex;gap:16px;align-items:center;text-align:left;width:100%;transition:transform .12s}
+.hcard:hover{box-shadow:var(--up),0 0 0 2px var(--app)}
+.hcard:active{box-shadow:var(--pressd),0 0 0 2px var(--app)}
+.hcard .pv{width:112px;height:86px;border-radius:12px;overflow:hidden;flex-shrink:0;display:grid}
+.hcard b{display:block;font-size:17.5px}.hcard small{display:block;font-size:13.5px;color:var(--sub);margin-top:5px;line-height:1.5}.hcard em{display:block;font-style:normal;font-size:13px;font-weight:800;color:var(--app);margin-top:7px}
+.recent{max-width:1132px;margin:24px auto 0;border-radius:16px;background:var(--panel);box-shadow:var(--inset);display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+.recent .p{width:36px;height:36px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.recent .r{margin-left:auto;font-size:13px;color:var(--sub2)}
+/* 전체 판 */
+.gl{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.gl b{width:44px;font-size:13px;color:var(--sub);flex-shrink:0}
+.cells{flex:1;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;min-width:0}
+.ch{height:40px;border-radius:7px;position:relative;font-size:10.5px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;letter-spacing:-.02em;overflow:hidden}
+.ch:hover{transform:scale(1.06);z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.ch.sel{outline:3px solid var(--app);outline-offset:2px;z-index:3}
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.sw{background:var(--card);border-radius:13px;box-shadow:var(--upc);overflow:hidden;text-align:left}
+.sw .c{height:66px}.sw .t{padding:8px 11px 10px;font-size:14px;font-weight:700}.sw .t small{display:block;font-weight:600;color:var(--sub2);font-size:12.5px;margin-top:2px}
+.sw.sel{box-shadow:var(--pressd),0 0 0 2px var(--app)}
+.grp{display:flex;align-items:baseline;gap:10px;margin:4px 0 12px;flex-wrap:wrap}.grp b{font-size:17.5px}.grp span{font-size:13.5px;color:var(--sub2)}
+.note{font-size:12.5px;color:var(--sub2);line-height:1.6;margin-top:12px;padding-left:10px;border-left:3px solid var(--in)}
+/* 고른 색 */
+.big{height:130px;border-radius:14px;margin-bottom:12px;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.big span{position:absolute;left:14px;bottom:11px;font-weight:800;font-size:20px}.big em{position:absolute;right:14px;bottom:13px;font-style:normal;font-size:12.5px;opacity:.85}
+.row{display:flex;align-items:center;height:40px;border-radius:10px;background:var(--card);box-shadow:var(--hair);padding:0 6px 0 12px;margin-bottom:7px}
+.row b{width:54px;font-size:12.5px;color:var(--sub2);flex-shrink:0}.row span{flex:1;font-size:15px;font-weight:700;min-width:0}.row span small{font-size:11.5px;color:var(--sub2);font-weight:600;margin-left:6px}
+.cp{font-size:12.5px;font-weight:700;color:#fff;background:var(--app);border-radius:8px;padding:6px 10px;flex-shrink:0}
+.cp:hover{background:var(--app2)}
+.ct{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.cb{border-radius:11px;padding:10px 12px;font-size:14px;font-weight:700}.cb small{display:block;font-size:12.5px;margin-top:3px;font-weight:700}
+.near{display:flex;gap:6px;margin:0 0 12px}.near button{flex:1;height:32px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.near button.on{outline:2px solid var(--app);outline-offset:1px}
+.btn{height:44px;border-radius:10px;background:var(--app);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;width:100%;padding:0 20px}
+.btn:hover{background:var(--app2)}
+.btn2{height:40px;border-radius:10px;background:var(--card);color:var(--app);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(90,74,50,.14);width:100%;padding:0 12px}
+.btn2:hover{box-shadow:0 0 0 1.5px var(--app)}
+.empty{color:var(--sub2);font-size:14px;line-height:1.7;padding:30px 6px;text-align:center}
+/* 배색 모음 */
+.g1{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;border-radius:12px;font-size:14.5px;font-weight:700;margin-bottom:6px;background:var(--card);box-shadow:var(--upc);text-align:left}
+.g1 span{font-size:12.5px;color:var(--sub2)}
+.g1.on{box-shadow:var(--pressd),0 0 0 2px var(--app);color:var(--app)}
+.g1.auto{background:transparent;box-shadow:none;border:1.5px dashed #b8ad98;margin-top:12px;display:block;line-height:1.45}
+.g1.auto small{display:block;font-size:12.5px;color:var(--sub2);font-weight:600}
+.g1.auto.on{border-color:var(--app);box-shadow:none;background:var(--press)}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pc{background:var(--card);border-radius:14px;box-shadow:var(--upc);overflow:hidden;text-align:left;width:100%}
+.pc.sel{box-shadow:var(--pressd),0 0 0 2px var(--app)}
+.st{display:flex;height:52px}.st i{display:block}
+.pt{padding:9px 12px 10px;position:relative}.pt b{font-size:15px;display:block;padding-right:56px}.pt small{font-size:12.5px;color:var(--sub2);font-weight:600}
+.dots{position:absolute;right:12px;top:12px;display:flex;gap:4px}.dots u{width:10px;height:10px;border-radius:50%}
+u.g{background:#3e8b52}u.y{background:#d39b2a}u.r{background:var(--red)}
+.legend{font-size:12.5px;color:var(--sub2);margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.legend u{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.why{font-size:13px;color:var(--sub);line-height:1.6;margin:0 0 12px;padding-left:10px;border-left:3px solid var(--app)}
+.prev{display:grid;gap:10px;margin-bottom:12px}
+.slide{height:150px;border-radius:8px;position:relative;padding:16px 18px 16px 24px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.slide h4{font-size:19px;font-weight:800;margin:0}.slide p{font-size:12px;margin:6px 0 0;line-height:1.5}
+.slide .bd{position:absolute;left:0;top:0;bottom:0;width:7px}
+.slide .kp{position:absolute;right:16px;bottom:14px;display:flex;gap:7px}.slide .kp div{width:64px;height:44px;border-radius:6px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.chart{height:116px;border-radius:8px;padding:28px 14px 10px;display:flex;align-items:flex-end;gap:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08);position:relative}
+.chart .g{display:flex;gap:3px;align-items:flex-end;flex:1;height:100%}.chart .g i{flex:1;border-radius:3px 3px 0 0}
+.chart .t{position:absolute;left:14px;top:8px;font-size:12px;font-weight:800}
+.thumb{height:104px;border-radius:8px;padding:14px 16px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.thumb b{font-size:20px;font-weight:800;display:block;line-height:1.25}
+.thumb .tg{position:absolute;left:16px;bottom:12px;font-size:12px;font-weight:800;border-radius:5px;padding:3px 8px}
+.role{display:flex;align-items:center;gap:9px;margin-bottom:6px;background:var(--card);border-radius:10px;padding:6px 6px 6px 9px;box-shadow:var(--hair)}
+.role .c{width:28px;height:28px;border-radius:7px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.role .n{font-size:13px;font-weight:800;width:40px;flex-shrink:0}.role .h{font-size:13px;font-weight:700;width:66px;flex-shrink:0}
+.ok{margin-left:auto;font-size:12px;font-weight:800;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.ok.g{background:#e4efe8;color:var(--app)}.ok.y{background:#f6ecd7;color:#8a5a1e}.ok.r{background:#f6e1dd;color:var(--red)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.basew{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px;box-shadow:var(--hair);margin-bottom:14px;flex-wrap:wrap}
+.cpick{position:relative;width:46px;height:46px;border-radius:10px;overflow:hidden;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.cpick input{position:absolute;inset:-8px;width:62px;height:62px;opacity:0;cursor:pointer}
+.hexin{width:110px;height:38px;border-radius:9px;border:0;background:#fff;box-shadow:0 0 0 1px rgba(90,74,50,.16);padding:0 10px;font-size:15px;font-weight:700;text-transform:uppercase;outline:none}
+.hexin:focus{box-shadow:0 0 0 1.5px var(--app)}
+/* 사진 */
+.drop{border:2px dashed #b8ad98;border-radius:16px;padding:34px 16px;text-align:center;color:var(--sub);background:var(--card);cursor:pointer}
+.drop.over{border-color:var(--app);background:#eef5f3}
+.drop b{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
+.photo{position:relative;border-radius:12px;overflow:hidden;background:#ddd;cursor:crosshair}
+.photo canvas{display:block;width:100%;height:auto}
+.pal5{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+.pal5 button{flex:1;min-width:70px;border-radius:10px;overflow:hidden;background:var(--card);box-shadow:var(--upc);text-align:left}
+.pal5 button i{display:block;height:46px}.pal5 button span{display:block;padding:5px 8px;font-size:12.5px;font-weight:700}
+.pal5 button.sel{box-shadow:var(--pressd),0 0 0 2px var(--app)}
+/* 대비 */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.cbox{background:var(--card);border-radius:12px;box-shadow:var(--hair);padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cbox label{font-size:13px;font-weight:800;color:var(--sub);width:100%}
+.demo{border-radius:14px;padding:22px 24px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);margin-bottom:12px}
+.demo .l{font-size:30px;font-weight:800;line-height:1.3}.demo .m{font-size:17px;margin-top:8px;line-height:1.6}.demo .s{font-size:13px;margin-top:6px}
+.ratio{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 10px}.ratio b{font-size:40px;font-weight:800;color:var(--app)}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.fix{margin-top:8px;padding:12px;border-radius:12px;background:#fff6ea;font-size:13.5px;line-height:1.6;color:#6a4a1c}
+.fix button{margin-left:6px;vertical-align:middle}
+/* 내 팔레트 */
+.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mi{background:var(--card);border-radius:13px;box-shadow:var(--upc);overflow:hidden;position:relative}
+.mi .c{height:70px}.mi .t{padding:8px 11px 10px;font-size:14px;font-weight:700}.mi .t small{display:block;color:var(--sub2);font-size:12.5px;font-weight:600}
+.mi .x{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.88);font-size:15px;font-weight:800;color:var(--sub);line-height:26px;text-align:center}
+.strip{margin:18px 24px 0;border-radius:16px;background:var(--panel);box-shadow:var(--inset);display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+.strip .p{width:38px;height:38px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.strip .add{width:38px;height:38px;border-radius:9px;border:2px dashed #b8ad98;color:#8a8170;font-size:20px;line-height:34px;text-align:center}
+.strip .act{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.strip .act button{font-size:13px;font-weight:700;color:var(--app);background:var(--card);border-radius:9px;padding:8px 11px;box-shadow:0 0 0 1px rgba(90,74,50,.12)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1f2125;color:#fff;font-size:14px;font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:99;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{max-width:1132px;margin:22px auto 0;padding:0 24px;font-size:12.5px;color:var(--sub2);line-height:1.7}
+.sclose{display:none}
+@media (max-width:1180px){.wrap.three{grid-template-columns:200px minmax(0,1fr)}.wrap.three .side{grid-column:1/-1;position:static}.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media (max-width:720px){
+ .top{padding:12px 16px}.findw{width:100%;margin-left:0}.tabs{padding:0 16px}.wrap,.wrap.three{grid-template-columns:minmax(0,1fr);padding:12px 16px 0;gap:14px}.panel{padding:14px}
+ .hgrid{grid-template-columns:minmax(0,1fr);padding:0 16px;gap:12px}.hero h1{font-size:24px}.recent{margin:16px}
+ .cells{grid-template-columns:repeat(8,minmax(0,1fr))}.gl{align-items:flex-start}.gl b{width:36px;padding-top:12px}
+ .pgrid{grid-template-columns:minmax(0,1fr)}.cgrid{grid-template-columns:minmax(0,1fr)}
+ .ch{font-size:0;height:34px}
+ .grpbox{display:flex;flex-wrap:wrap;gap:6px;padding:12px}.grpbox .lab{width:100%;margin-bottom:2px}.grpbox .g1{width:auto;margin:0;padding:7px 11px;font-size:13.5px;gap:6px}.grpbox .g1.auto{margin:0;display:flex}.grpbox .g1.auto small{display:none}
+ .wrap .side.sheet,.wrap.three .side.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(90,70,40,.28);max-height:62vh;overflow:auto;padding:12px 14px 18px}
+ .side.sheet .sclose{display:block;margin:0 auto 10px;width:44px;height:5px;border-radius:3px;background:#cfc5b2}
+ .side.sheet.hide{display:none}
+ .strip{margin:14px 16px 0}.strip .act{margin-left:0;width:100%}
+ .big{height:90px}
+}
+/* 블로그 경유 잠금 — 막힘 화면 */
+.bj-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#faf6ee;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.bj-gate-in{max-width:520px;text-align:center;background:#fff;border:1px solid #e7e5dc;border-radius:20px;padding:36px 30px;box-shadow:0 10px 30px rgba(11,61,74,0.08)}
+.bj-gate-mark{width:64px;height:64px;border-radius:18px;background:#0b3d4a;color:#fff;font:italic 800 34px/64px Georgia,serif;margin:0 auto 18px;position:relative}
+.bj-gate-mark i{position:absolute;right:9px;bottom:10px;width:11px;height:11px;border-radius:50%;background:#e07a4f}
+.bj-gate h1{font-size:21px;color:#20241f;margin:0 0 12px;letter-spacing:-.3px}
+.bj-gate p{font-size:15px;color:#5c6259;line-height:1.7;margin:0}
+.bj-gate b{color:#20241f}
+.bj-gate-btn{display:inline-block;margin:22px 0 16px;background:#e07a4f;color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:13px 26px;font-size:15.5px}
+.bj-gate-s{font-size:12.5px!important;color:#5f6b7a!important}
+.bj-gate-s a{color:#0b3d4a;font-weight:700}
+
+</style></head><body>
+<div id="root"></div>
+<div id="toast"></div>
+<script>
+/* ══════════ 색 계산 ══════════ */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hx2 = n => ("0" + Math.round(clamp(n, 0, 255)).toString(16)).slice(-2).toUpperCase();
+const rgbHex = (r, g, b) => "#" + hx2(r) + hx2(g) + hx2(b);
+function hexRgb(h) { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function normHex(s) { s = (s || "").trim().replace(/^#/, ""); if (/^[0-9a-f]{3}$/i.test(s)) s = s.split("").map(c => c + c).join(""); return /^[0-9a-f]{6}$/i.test(s) ? "#" + s.toUpperCase() : null; }
+function hslHex(h, s, l) { h = ((h % 360) + 360) % 360; s = clamp(s, 0, 1); l = clamp(l, 0, 1);
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return rgbHex((r + m) * 255, (g + m) * 255, (b + m) * 255); }
+function hexHsl(hex) { let [r, g, b] = hexRgb(hex).map(v => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0, s = 0; const l = (mx + mn) / 2;
+  if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); }
+  return [(h + 360) % 360, s, l]; }
+function cmyk(hex) { const [r, g, b] = hexRgb(hex).map(v => v / 255), k = 1 - Math.max(r, g, b); if (k >= 1) return [0, 0, 0, 100];
+  return [(1 - r - k) / (1 - k), (1 - g - k) / (1 - k), (1 - b - k) / (1 - k), k].map(v => Math.round(v * 100)); }
+function lum(hex) { return hexRgb(hex).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); }
+function ratio(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+const r1 = v => (Math.floor(v * 10) / 10).toFixed(1);   /* 대비 숫자는 내려서(4.49는 4.4) — 기준을 넘는 것처럼 보이지 않게 */
+const verdict = v => v >= 4.5 ? "g" : v >= 3 ? "y" : "r";
+const VTXT = { g: "글자 좋음", y: "큰 글자만", r: "면 · 선에만" };
+const textOn = hex => ratio(hex, "#FFFFFF") >= ratio(hex, "#1F2125") ? "#FFFFFF" : "#1F2125";
+const hslTxt = hex => { const [h, s, l] = hexHsl(hex); return `${Math.round(h)}°, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%`; };
+const rgbTxt = hex => hexRgb(hex).join(", ");
+
+/* ══════════ 자료 ══════════ */
+/* 오방색 · 오간색 — 이름 · 방위 · 섞임은 전통 오행 설명을 따름. 색 값은 화면용 대표 표현값(자료 · 재료마다 다름) */
+const TRAD = [
+  { g: "오방색 五方色", d: "동 · 서 · 남 · 북 · 가운데를 뜻하는 다섯 가지 기본색", list: [
+    ["청", "靑", "#2C5E9E", "동쪽 · 나무(木) · 봄"], ["백", "白", "#F4F1EA", "서쪽 · 쇠(金) · 가을"], ["적", "赤", "#B8322B", "남쪽 · 불(火) · 여름"],
+    ["흑", "黑", "#2B2A28", "북쪽 · 물(水) · 겨울"], ["황", "黃", "#E3B23C", "가운데 · 흙(土)"]] },
+  { g: "오간색 五間色", d: "오방색 사이의 색 — 두 가지 오방색이 섞인 색", list: [
+    ["녹", "綠", "#4F8A5B", "청 + 황 · 동쪽 사이"], ["벽", "碧", "#7FB3C8", "청 + 백 · 서쪽 사이"], ["홍", "紅", "#D9606A", "적 + 백 · 남쪽 사이"],
+    ["유황", "硫黃", "#C9A227", "황 + 흑 · 가운데 사이"], ["자", "紫", "#6B3E75", "적 + 흑 · 북쪽 사이"]] }];
+const TRAD_ALL = TRAD.flatMap(g => g.list.map(x => ({ hex: x[2], name: `${x[0]} ${x[1]}`, sub: `${g.g.split(" ")[0]} · ${x[3]}`, key: x[0] })));
+
+/* CSS 이름 색 — 값은 브라우저가 직접 계산(틀린 값을 적어 둘 일이 없게) */
+const WEBN = "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkturquoise darkviolet deeppink deepskyblue dimgray dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightpink lightsalmon lightseagreen lightskyblue lightslategray lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen".split(" ");
+let WEB = [];
+function buildWeb() { const cv = document.createElement("canvas").getContext("2d"); const seen = new Set();
+  WEB = WEBN.map(n => { cv.fillStyle = "#000"; cv.fillStyle = n; return { name: n, hex: String(cv.fillStyle).toUpperCase() }; })
+    .filter(x => /^#[0-9A-F]{6}$/.test(x.hex))
+    .sort((a, b) => { const A = hexHsl(a.hex), B = hexHsl(b.hex), ga = A[1] < 0.12, gb = B[1] < 0.12; if (ga !== gb) return ga ? 1 : -1; if (ga) return B[2] - A[2]; return (A[0] - B[0]) || (B[2] - A[2]); });
+  WEB.forEach(x => { if (seen.has(x.hex)) x.dup = true; seen.add(x.hex); }); }
+
+/* 전체 판: 색 계열 14줄 × 밝기 16단계 */
+const ROWS = [["빨강", 2], ["주황", 24], ["노랑", 48], ["연두", 85], ["초록", 135], ["청록", 175], ["하늘", 200], ["파랑", 218], ["남색", 235], ["보라", 275], ["자주", 310], ["분홍", 340], ["갈색", 25], ["무채색", null]];
+const GRID = ROWS.map(([nm, h]) => ({ nm, cells: Array.from({ length: 16 }, (_, i) => h === null ? hslHex(0, 0, 0.97 - i * 0.062) : nm === "갈색" ? hslHex(h, 0.42, 0.86 - i * 0.05) : hslHex(h, i > 2 ? 0.62 : 0.75, 0.93 - i * 0.055)) }));
+const PASTEL = [["분홍", 345], ["살구", 18], ["레몬", 50], ["연두", 95], ["민트", 155], ["하늘", 195], ["파랑", 220], ["라벤더", 260], ["연보라", 285]].map(([nm, h]) => ({ nm, cells: [0.92, 0.88, 0.84, 0.80, 0.76].map((l, i) => hslHex(h, [0.75, 0.7, 0.62, 0.55, 0.5][i], l)) }));
+
+/* Blog J 배색 모음 — 직접 고른 배색. [이름, 쓸 곳, 바탕, 제목, 본문, 강조, 포인트, 쓰는 요령] */
+const SETS = [
+ { id: "report", n: "회사 보고서 · 차트", d: "오래 읽는 문서 · 표 · 차트 — 차분하고 구분이 잘 되게", list: [
+  ["차분한 남색 보고서", "결재 · 주간 보고", "#F7F5F0", "#1F3A5F", "#2B2A28", "#4A7FB0", "#C8553D", "남색은 제목, 본문은 먹색, 주홍은 「꼭 볼 숫자」 한 곳에만."],
+  ["먹과 회색 한 점", "정리된 문서 · 표", "#FFFFFF", "#222222", "#555555", "#9AA3AD", "#D24D3E", "거의 흑백으로 두고 빨강은 경고 · 마감처럼 딱 한 곳만."],
+  ["숲 초록 실적표", "실적 · 성장 보고", "#F6F7F2", "#1E4D3A", "#2B2A28", "#6BA368", "#E0A43B", "초록 두 단계로 막대를 나누고, 금색은 목표선 · 강조 칸에."],
+  ["남색 · 하늘 차트", "막대 · 꺾은선 차트", "#FFFFFF", "#14325C", "#3F72AF", "#8EB8E5", "#DBE7F4", "한 계열 네 단계 — 차트 계열이 많아도 정돈돼 보여요. 옅은 두 색은 글자로 쓰지 마세요."],
+  ["따뜻한 베이지", "제안서 · 소개서", "#F3EDE3", "#5A3E2B", "#2B2A28", "#B07D4F", "#2F6F73", "갈색 제목에 청록 포인트 — 딱딱하지 않은 제안서용."],
+  ["또렷한 대비", "숫자가 많은 표", "#FFFFFF", "#1B1B1B", "#4D6E9A", "#E2A93B", "#9C3B3B", "밝기가 서로 많이 달라 칸 구분이 쉬워요. 노랑은 칸 바탕으로만."],
+  ["보라 회의 자료", "회의 · 교육 자료", "#F8F6FB", "#3D2C5E", "#2B2A28", "#7E6BB2", "#E58F65", "보라 제목 · 살구 포인트 — 흔한 남색 보고서와 다르게."],
+  ["청록 · 산호", "IT · 서비스 소개", "#F5FAFA", "#0F4C5C", "#2B2A28", "#5FA8A0", "#E36A5C", "청록 바탕 계열에 산호색 단추 · 강조."]] },
+ { id: "ppt", n: "발표 PPT", d: "멀리서 봐도 읽히게 — 큰 글자 · 강한 대비", list: [
+  ["깊은 바다 (어두운 슬라이드)", "표지 · 장 나눔", "#0B3D4A", "#FFFFFF", "#CFE3E6", "#F2A65A", "#7FC8C2", "어두운 바탕에 흰 제목 — 강조 주황은 큰 숫자에."],
+  ["모래 · 바다", "Blog J 기본", "#F0E8DB", "#195455", "#1F2125", "#0C737D", "#F56D03", "Blog J 도구 색 그대로. 주황은 점 · 선 같은 작은 표시에만."],
+  ["흑백에 노랑 한 줄", "핵심만 짧게", "#FFFFFF", "#111111", "#444444", "#FFC83D", "#8A8A8A", "노랑은 형광펜처럼 글자 뒤 바탕으로 — 노랑 글씨는 안 보여요."],
+  ["코랄 스타트업", "제품 · 서비스 발표", "#FFF8F5", "#2D2A32", "#4A4650", "#FF6B57", "#FFB4A2", "코랄은 제목보다 단추 · 아이콘 · 큰 숫자에."],
+  ["밤하늘 네이비 (어두운)", "강당 · 큰 화면", "#121A2E", "#F5F3EE", "#C9CED8", "#5B8DEF", "#F2C14E", "어두운 강당에서 눈이 덜 부셔요. 노랑은 한 장에 한 곳."],
+  ["올리브 내추럴", "생활 · 환경 주제", "#F4F1E8", "#3B4A2A", "#333333", "#8A9A5B", "#D98E4A", "올리브와 주황빛 — 부드럽고 차분한 발표."],
+  ["교육 · 강의 파랑", "수업 · 사내 교육", "#F7FAFF", "#123B6D", "#2B2A28", "#2F80ED", "#F2994A", "파랑 강조는 큰 글자 제목 · 단계 번호에."],
+  ["와인 격식", "행사 · 기념 발표", "#FBF7F4", "#5C1A2B", "#2B2A28", "#A23E48", "#C9A66B", "와인 제목에 금색 선 — 시상 · 기념식 자료."]] },
+ { id: "thumb", n: "블로그 · 유튜브 썸네일", d: "작은 화면에서도 한눈에 — 큰 글자 두 줄", list: [
+  ["검정에 노랑", "경고 · 꿀팁 · 비교", "#111111", "#FFD400", "#FFFFFF", "#FF4D2E", "#3A3A3A", "노랑 큰 제목 + 흰 둘째 줄. 빨강은 꼬리표 바탕."],
+  ["깊은 바다 썸네일", "Blog J 썸네일", "#0B3D4A", "#FFFFFF", "#CFE3E6", "#F2A65A", "#E07A4F", "흰 첫 줄 + 주황 둘째 줄 — Blog J 썸네일 그대로."],
+  ["흰 바탕 빨강", "뉴스 · 정보 정리", "#FFFFFF", "#D7263D", "#1B1B1B", "#1B998B", "#F4D35E", "빨강 제목은 굵고 크게. 노랑은 밑줄 · 띠로만."],
+  ["네이비 · 민트", "IT · 앱 소개", "#0E2A47", "#FFFFFF", "#B8E6D8", "#3DDC97", "#FF9F1C", "민트는 둘째 줄 · 아이콘에, 주황은 「무료」 꼬리표에."],
+  ["보라 밤 (어두운)", "게임 · 재미 · 이벤트", "#1A1033", "#FFFFFF", "#D6CCF5", "#B388FF", "#4DD0E1", "흰 제목에 보라 · 하늘 빛 — 밝은 썸네일 사이에서 눈에 띄어요."],
+  ["크림 · 주황", "생활 · 요리 · 살림", "#FFF4E0", "#1F2125", "#3A3A3A", "#F26B21", "#2A9D8F", "따뜻한 크림 바탕에 먹색 제목, 주황 큰 글자 한 줄."]] },
+ { id: "season", n: "계절 4가지", d: "봄 · 여름 · 가을 · 겨울 — 안내문 · 카드 · 블로그 글", list: [
+  ["봄 벚꽃", "봄 안내문 · 초대", "#FFF7F8", "#6B2E3F", "#3A2E33", "#E8879C", "#9CC69B", "분홍은 그림 · 장식에, 제목은 짙은 자주로."],
+  ["봄 새싹", "새 학기 · 시작", "#F7FBF2", "#2F5233", "#333333", "#8CC152", "#F6D365", "연두 장식 · 노랑 포인트 — 새 학기 안내문."],
+  ["여름 바다", "여름 휴가 · 행사", "#F2FAFC", "#0B4F6C", "#263238", "#01BAEF", "#FFB703", "바다 파랑 제목, 하늘색은 물결 · 띠로."],
+  ["여름 수박", "여름 이벤트", "#FFFDF7", "#1F5F3A", "#2B2A28", "#F25C54", "#6BBF59", "수박 빨강 · 초록 — 아이들 행사 · 여름 모임."],
+  ["가을 단풍", "가을 행사 · 단풍", "#FBF5EE", "#6B2D0F", "#2B2A28", "#D9480F", "#E9A23B", "단풍 주황은 큰 글자로, 금색은 장식으로."],
+  ["가을 들녘", "추수 · 차분한 가을", "#F6F1E4", "#4A3B1F", "#333333", "#B5893C", "#7A8B5A", "갈색 · 황금 · 올리브 — 조용한 가을 안내."],
+  ["겨울 눈밤", "겨울 안내 · 연말", "#F4F7FA", "#1E2A3A", "#2B2A28", "#5E81AC", "#B48EAD", "차가운 남색 제목에 푸른 회색 · 연보라."],
+  ["겨울 성탄", "크리스마스", "#FBF8F2", "#1E4D2B", "#2B2A28", "#C0392B", "#D4A017", "초록 제목 · 빨강 강조 · 금색 별 — 성탄 카드 · 공지."]] },
+ { id: "trad", n: "한국 전통 배색", d: "오방색 · 오간색 대표값으로 만든 배색 — 명절 · 행사 · 전통 주제", list: [
+  ["오방색 기본", "명절 · 전통 행사", "#F4F1EA", "#2B2A28", "#2C5E9E", "#B8322B", "#E3B23C", "백 바탕 · 흑 제목 · 청 본문, 적 · 황은 장식에."],
+  ["단청 느낌", "전통 건축 · 문화 주제", "#F4F1EA", "#2B2A28", "#4F8A5B", "#B8322B", "#2C5E9E", "녹 · 적 · 청을 띠 · 테두리에 번갈아 — 실제 단청 색을 옮긴 것은 아니에요."],
+  ["색동", "돌잔치 · 아이 행사", "#FFFFFF", "#2B2A28", "#B8322B", "#E3B23C", "#4F8A5B", "색동 줄무늬는 띠로만, 글자는 먹색."],
+  ["조각보", "공예 · 담백한 전통", "#F4F1EA", "#6B3E75", "#2B2A28", "#7FB3C8", "#D9606A", "자주 제목에 벽 · 홍 조각 — 은은하게."],
+  ["한복 홍 · 남", "혼례 · 잔치 초대", "#FBF6F0", "#1F3A5F", "#2B2A28", "#D9606A", "#C9A227", "남색 제목 · 홍 강조 · 유황 금색 장식."],
+  ["먹 · 한지", "제사 · 의례 안내", "#F4EFE4", "#2B2A28", "#4A4640", "#B8322B", "#8C8578", "한지 바탕에 먹 글씨 — 붉은 색은 도장 자리만."]] },
+ { id: "event", n: "행사 · 카드", d: "초대장 · 인사 카드 · 안내문", list: [
+  ["설 · 추석 인사", "명절 인사 카드", "#FBF6EE", "#7A1E1E", "#2B2A28", "#C9A227", "#2C5E9E", "짙은 홍 제목에 금색 장식 — 명절 문자 이미지."],
+  ["청첩장 은은한", "결혼 · 초대장", "#FFFDF9", "#5B4A3F", "#4A4440", "#C7A27C", "#E8D5C4", "갈색 글씨 · 베이지 장식 — 금색은 선 · 이름에."],
+  ["돌잔치 파스텔", "돌잔치 · 백일", "#FFF9F2", "#4B5A7A", "#3A3A3A", "#F4A7B9", "#A8D8EA", "분홍 · 하늘은 그림으로, 글자는 남회색."],
+  ["연말 · 송년 (어두운)", "송년회 · 시상", "#141B2D", "#F5F3EE", "#C9CED8", "#D4A017", "#C0392B", "어두운 바탕에 흰 글씨 · 금색 — 송년회 초대."],
+  ["감사 · 축하", "감사 카드 · 축하", "#FFFFFF", "#1F4E5F", "#2B2A28", "#F08A4B", "#F6C85F", "청록 제목에 주황 · 노랑 — 밝은 축하."],
+  ["조문 · 근조", "부고 · 조문 안내", "#F5F5F3", "#222222", "#4A4A4A", "#6E6E6E", "#9A9A9A", "검정 · 회색만 — 색을 넣지 않는 것이 예의예요."]] }];
+const ROLES = ["바탕", "제목", "본문", "강조", "포인트"];
+SETS.forEach(g => g.list.forEach((p, i) => p.id = g.id + i));
+
+/* ══════════ 상태 · 저장 ══════════ */
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const S = { view: "home", sel: null, gridMode: "all", grp: "report", pal: "report0", base: "#1F3A5F", autoSel: 0, photo: null, photoSel: null, fg: "#E3B23C", bg: "#FFFFFF", q: "", sheet: true,
+  mine: LS.get("bj-color-mine", []), recent: LS.get("bj-color-recent", []) };
+const VIEWS = [["home", "처음"], ["all", "전체 색 한눈에"], ["trad", "한국 전통색"], ["web", "웹 기본색"], ["pal", "Blog J 배색 모음"], ["photo", "사진에서 색 뽑기"], ["contrast", "글자 · 바탕 대비"], ["mine", "내 팔레트"]];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1600); }
+async function copy(text, msg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+  if (!ok) { try { const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e) {} }
+  toast(ok ? (msg || text + " 복사했어요") : "복사가 막혀 있어요 — 글자를 직접 선택해 복사해 주세요");
+}
+function pushRecent(hex) { S.recent = [hex, ...S.recent.filter(x => x !== hex)].slice(0, 10); LS.set("bj-color-recent", S.recent); }
+function addMine(hex, name) { if (S.mine.some(m => m.hex === hex)) { toast("이미 내 팔레트에 있어요"); return; } S.mine.push({ hex, name: name || hex }); LS.set("bj-color-mine", S.mine); toast("내 팔레트에 담았어요"); keep(render); }
+function select(hex, name, sub) { S.sel = { hex, name: name || hex, sub: sub || "" }; S.sheet = true; pushRecent(hex); keep(render); }
+
+/* 스크롤 자리 지키기 (지침 7번) */
+function keep(fn) { const y = window.scrollY, ks = [...document.querySelectorAll("[data-ks]")].map(e => [e.dataset.ks, e.scrollTop, e.scrollLeft]);
+  fn(); ks.forEach(([k, t, l]) => { const e = document.querySelector(`[data-ks="${k}"]`); if (e) { e.scrollTop = t; e.scrollLeft = l; } }); window.scrollTo(0, y); }
+function go(v, extra) { S.view = v; Object.assign(S, extra || {}); const q = new URLSearchParams(location.search); q.set("tab", v === "home" ? "home" : v); if (v === "pal") q.set("g", S.grp); else q.delete("g");
+  try { history.replaceState(null, "", location.pathname + "?" + q.toString()); } catch (e) {} render(); window.scrollTo(0, 0); }
+
+/* ══════════ 그리기 ══════════ */
+function topBar() {
+  return `<div class="top"><div class="lg">J<i></i></div><div class="tname">색상표<small>Blog J 무료 도구</small></div>
+  <div class="findw"><input class="find" id="find" placeholder="색 이름 · #코드 · 「청」 「coral」로 찾기" value="${esc(S.q)}" autocomplete="off" />${searchBox()}</div></div>
+  ${S.view === "home" ? "" : `<div class="tabs" data-ks="tabs">${VIEWS.map(([k, n]) => `<button type="button" class="tab${k === "home" ? " home" : ""}${S.view === k ? " on" : ""}" data-go="${k}">${n}</button>`).join("")}</div>`}`;
+}
+function searchBox() {
+  const q = S.q.trim(); if (!q) return "";
+  const h = normHex(q), ql = q.toLowerCase(), out = [];
+  if (h) out.push({ hex: h, name: h, sub: "이 코드로 보기" });
+  TRAD_ALL.forEach(t => { if (t.name.includes(q) || t.key === q || t.sub.includes(q)) out.push({ hex: t.hex, name: t.name, sub: "한국 전통색" }); });
+  WEB.forEach(w => { if (!w.dup && (w.name.includes(ql) || w.hex.toLowerCase().includes(ql.replace("#", "")))) out.push({ hex: w.hex, name: w.name, sub: "웹 기본색" }); });
+  SETS.forEach(g => g.list.forEach(p => { if (p[0].includes(q) || p[1].includes(q)) out.push({ pal: p.id, grp: g.id, hex: p[3], name: p[0], sub: "배색 · " + g.n }); }));
+  return `<div class="sres" data-ks="sres">${out.length ? out.slice(0, 30).map((o, i) => `<button type="button" data-sr="${i}"><i style="background:${o.hex}"></i>${esc(o.name)}<small>${esc(o.sub)}</small></button>`).join("") : `<div class="none">찾는 색이 없어요 — #FF8800처럼 코드로 넣어도 돼요</div>`}</div>`;
+}
+let SR = [];
+function srList() { const q = S.q.trim(); SR = []; if (!q) return; const h = normHex(q), ql = q.toLowerCase();
+  if (h) SR.push({ hex: h, name: h }); TRAD_ALL.forEach(t => { if (t.name.includes(q) || t.key === q || t.sub.includes(q)) SR.push({ hex: t.hex, name: t.name, sub: t.sub }); });
+  WEB.forEach(w => { if (!w.dup && (w.name.includes(ql) || w.hex.toLowerCase().includes(ql.replace("#", "")))) SR.push({ hex: w.hex, name: w.name, sub: "웹 기본색" }); });
+  SETS.forEach(g => g.list.forEach(p => { if (p[0].includes(q) || p[1].includes(q)) SR.push({ pal: p.id, grp: g.id }); })); }
+
+function home() {
+  const mini = (cols, rows, list) => `<div class="pv" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${list.map(c => `<i style="background:${c}"></i>`).join("")}</div>`;
+  const g8 = []; for (let r = 0; r < 5; r++) [2, 30, 50, 135, 200, 230, 275, 340].forEach(h => g8.push(hslHex(h, 0.6, 0.85 - r * 0.15)));
+  const cards = [
+    ["all", mini(8, 5, g8), "전체 색 한눈에", "색 계열 14줄 × 밝기 16단계<br>누르면 코드 복사", "색 224개"],
+    ["trad", mini(5, 1, TRAD[0].list.map(x => x[2])), "한국 전통색", "오방색 · 오간색 — 방위 · 뜻<br>대표 색 값", "전통색 보기"],
+    ["pal", mini(5, 1, SETS[0].list[0].slice(2, 7)), "Blog J 배색 모음", "직접 고른 배색 42가지<br>PPT · 차트 · 썸네일에 입혀 보기", "배색 고르기"],
+    ["photo", `<div class="pv" style="background:linear-gradient(160deg,#9fc3d6 0 40%,#e8c79a 40% 62%,#6b8f5a 62% 100%)"></div>`, "사진에서 색 뽑기", "사진을 넣으면 주요 색 최대 6개<br>업로드 없이 이 브라우저 안에서", "사진 넣기"],
+    ["contrast", `<div class="pv" style="grid-template-columns:1fr 1fr"><i style="background:#1F3A5F;color:#fff;font:800 22px/86px sans-serif;text-align:center;font-style:normal">가</i><i style="background:#F7F2EA;color:#E3B23C;font:800 22px/86px sans-serif;text-align:center;font-style:normal">가</i></div>`, "글자 · 바탕 대비", "이 글자, 잘 읽힐까?<br>대비 숫자와 「좋음 · 큰 글자만」", "대비 검사"],
+    ["mine", mini(5, 1, (S.mine.length ? S.mine.map(m => m.hex) : ["#B8322B", "#2C5E9E", "#E3B23C", "#195455", "#F4F1EA"]).slice(0, 5)), "내 팔레트", `담아 둔 색 ${S.mine.length}개 · 이 기기에 저장<br>HEX · CSS · PNG로 받기`, "팔레트 열기"]];
+  return `<div class="hero"><h1>무엇을 할까요?</h1><p>색을 찾고, 어울리는 배색을 고르고, PPT · 엑셀 · 썸네일에 바로 쓰세요.</p></div>
+  <div class="hgrid">${cards.map(c => `<button type="button" class="hcard" data-go="${c[0]}">${c[1]}<div><b>${c[2]}</b><small>${c[3]}</small><em>${c[4]} ›</em></div></button>`).join("")}</div>
+  ${S.recent.length ? `<div class="recent"><span class="lab" style="margin:0 6px 0 0">최근 고른 색</span>${S.recent.slice(0, 8).map(h => `<button type="button" class="p" style="background:${h}" title="${h}" data-pick="${h}"></button>`).join("")}<span class="r">누르면 코드가 복사돼요</span></div>` : ""}
+  <div class="foot">사진 · 색 정보는 이 브라우저 안에서만 다뤄지고 어디에도 올라가지 않아요. 내 팔레트 · 최근 고른 색은 이 기기 브라우저에만 저장돼요(사이트 데이터를 지우면 함께 지워짐).</div>`;
+}
+function selPanel() {
+  const s = S.sel;
+  if (!s) return `<div class="panel side"><div class="lab">고른 색</div><div class="empty">색을 누르면 여기에서<br>HEX · RGB · HSL · CMYK를 복사하고<br>글자로 써도 되는지 볼 수 있어요.</div></div>`;
+  const h = s.hex, t = textOn(h), [hh, ss, ll] = hexHsl(h), w = ratio(h, "#FFFFFF"), k = ratio(h, "#1F2125"), b = ratio(h, "#F7F2EA");
+  const near = [-0.24, -0.12, 0, 0.12, 0.24].map(d => d === 0 ? h : hslHex(hh, ss, clamp(ll + d, 0.05, 0.96)));
+  const c = cmyk(h);
+  return `<div class="panel side${S.sheet ? " sheet" : " sheet hide"}"><button type="button" class="sclose" data-sclose aria-label="닫기"></button><div class="lab">고른 색</div>
+  <div class="big" style="background:${h};color:${t}"><span>${esc(s.name)}</span><em>${esc(s.sub)}</em></div>
+  <div class="row num"><b>HEX</b><span>${h}</span><button type="button" class="cp" data-copy="${h}">복사</button></div>
+  <div class="row num"><b>RGB</b><span>${rgbTxt(h)}</span><button type="button" class="cp" data-copy="${rgbTxt(h)}">복사</button></div>
+  <div class="row num"><b>HSL</b><span>${hslTxt(h)}</span><button type="button" class="cp" data-copy="hsl(${hslTxt(h).replace(/°/, "")})">복사</button></div>
+  <div class="row num"><b>CMYK</b><span>${c.join(", ")}<small>근사값</small></span><button type="button" class="cp" data-copy="${c.join(", ")}">복사</button></div>
+  <div class="lab" style="margin-top:12px">글자로 써 보면</div>
+  <div class="ct"><div class="cb num" style="background:${h};color:#fff">흰 글자<small>${r1(w)} : 1 · ${VTXT[verdict(w)]}</small></div><div class="cb num" style="background:${h};color:#1F2125">검은 글자<small>${r1(k)} : 1 · ${VTXT[verdict(k)]}</small></div></div>
+  <div class="cb num" style="background:#F7F2EA;color:${h};box-shadow:0 0 0 1px rgba(0,0,0,.06);margin-bottom:12px">밝은 바탕 위 이 색 글자<small>${r1(b)} : 1 · ${VTXT[verdict(b)]}</small></div>
+  <div class="lab">밝기만 바꾼 비슷한 색</div>
+  <div class="near">${near.map(n => `<button type="button" style="background:${n}" title="${n}" class="${n === h ? "on" : ""}" data-pick="${n}"></button>`).join("")}</div>
+  <div style="display:grid;gap:7px"><button type="button" class="btn" data-add="${h}" data-name="${esc(s.name)}">＋ 내 팔레트에 담기</button>
+  <div class="btns" style="margin-top:0"><button type="button" class="btn2" data-tocontrast="${h}">대비 검사로</button><button type="button" class="btn2" data-tomatch="${h}">이 색으로 배색</button></div></div></div>`;
+}
+function allView() {
+  const modes = [["all", "모두"], ["pastel", "파스텔"]];
+  let body = "";
+  if (S.gridMode === "pastel") body = PASTEL.map(r => `<div class="gl"><b>${r.nm}</b><div class="cells" style="grid-template-columns:repeat(5,minmax(0,1fr))">${r.cells.map(c => cell(c, r.nm + " 파스텔")).join("")}</div></div>`).join("");
+  else body = GRID.map(r => `<div class="gl"><b>${r.nm}</b><div class="cells">${r.cells.map((c, i) => cell(c, `${r.nm} ${i + 1}단계`)).join("")}</div></div>`).join("");
+  return `<div class="wrap"><div class="panel"><div class="head"><b>${S.gridMode === "pastel" ? "파스텔 색" : "전체 색 한눈에"}</b><span>${S.gridMode === "pastel" ? "옅고 부드러운 색 45개 — 바탕 · 카드 · 아이 행사" : "색 224개 · 가로 = 밝기(밝은 → 어두운), 세로 = 색 계열"}</span></div>
+  <div class="chips">${modes.map(([k, n]) => `<button type="button" class="chip${S.gridMode === k ? " on" : ""}" data-mode="${k}">${n}</button>`).join("")}<button type="button" class="chip" data-go="trad">한국 전통색 ›</button><button type="button" class="chip" data-go="web">웹 기본색 ›</button></div>
+  ${body}<div class="note">칸을 누르면 코드가 복사되고 오른쪽에서 RGB · CMYK · 대비를 볼 수 있어요. 이 판의 색은 계열 · 밝기를 고르게 나눈 Blog J 단계 색이에요.</div></div>${selPanel()}</div>`;
+}
+function cell(c, nm) { return `<button type="button" class="ch num${S.sel && S.sel.hex === c ? " sel" : ""}" style="background:${c};color:${textOn(c)}" data-cell="${c}" data-name="${esc(nm)}" title="${c}">${c.slice(1)}</button>`; }
+function tradView() {
+  return `<div class="wrap"><div class="panel">${TRAD.map(g => `<div class="grp"><b>${g.g}</b><span>${g.d}</span></div><div class="sw-grid" style="margin-bottom:22px">${g.list.map(x => `<button type="button" class="sw${S.sel && S.sel.hex === x[2] ? " sel" : ""}" data-cell="${x[2]}" data-name="${x[0]} ${x[1]}" data-sub="${esc(x[3])}"><div class="c" style="background:${x[2]};${x[2] === "#F4F1EA" ? "box-shadow:inset 0 -1px 0 #e3dccd" : ""}"></div><div class="t">${x[0]} ${x[1]}<small class="num">${x[2]} · ${esc(x[3])}</small></div></button>`).join("")}</div>`).join("")}
+  <div class="note">이름 · 방위 · 섞임(녹 = 청 + 황 등)은 전통 오행 설명을 따랐어요. 전통색은 염료 · 안료와 자료마다 색이 조금씩 달라서, 여기 값은 <b>화면에서 쓰기 좋게 고른 대표 표현값</b>이에요. 공식 표준 색 값이 필요하면 국가기술표준원 「한국전통표준색명」 자료를 확인해 주세요.</div>
+  <div class="btns" style="max-width:440px;margin-top:14px"><button type="button" class="btn2" data-go2="pal" data-grp="trad">전통 배색 6가지 보기 ›</button><button type="button" class="btn2" data-addall="trad">10색 모두 팔레트에 담기</button></div></div>${selPanel()}</div>`;
+}
+function webView() {
+  return `<div class="wrap"><div class="panel"><div class="head"><b>웹 기본색</b><span>CSS · HTML에서 이름으로 쓰는 색 ${WEB.filter(w => !w.dup).length}가지 — 색 계열 순</span></div>
+  <div class="sw-grid">${WEB.filter(w => !w.dup).map(w => `<button type="button" class="sw${S.sel && S.sel.hex === w.hex ? " sel" : ""}" data-cell="${w.hex}" data-name="${w.name}" data-sub="웹 기본색"><div class="c" style="background:${w.hex};box-shadow:inset 0 -1px 0 rgba(0,0,0,.06)"></div><div class="t">${w.name}<small class="num">${w.hex}</small></div></button>`).join("")}</div>
+  <div class="note">이름(예: coral)을 그대로 CSS에 쓰거나 HEX를 복사해 엑셀 · PPT에 넣으면 돼요. 같은 색의 다른 이름(gray · grey 등)은 하나만 보여요.</div></div>${selPanel()}</div>`;
+}
+/* 배색 */
+function curSet() { if (S.grp === "auto") return { id: "auto", n: "내 색에 맞추기", d: "기준 색으로 자동 계산한 배색 — 직접 고른 배색이 아니라 계산 결과예요", list: autoSets(S.base) }; return SETS.find(g => g.id === S.grp) || SETS[0]; }
+function autoSets(base) {
+  const [h, s0] = hexHsl(base), s = Math.max(0.35, Math.min(0.8, s0)), title = hslHex(h, s, 0.26), body = "#2B2A28";
+  const mk = (n, u, cols, why) => { const p = [n, u, ...cols, why]; p.id = "auto" + n; return p; };
+  return [
+    mk("같은 계열 (차분하게)", "밝기만 바꾼 톤온톤", [hslHex(h, s * 0.3, 0.965), title, body, hslHex(h, s, 0.45), hslHex(h, s * 0.6, 0.78)], "한 가지 색의 밝기만 바꿔 정돈돼 보여요. 옅은 색은 바탕 · 띠로."),
+    mk("비슷한 색 (자연스럽게)", "양옆 30° 색", [hslHex(h, s * 0.25, 0.965), title, body, hslHex(h + 30, s, 0.45), hslHex(h - 30, s, 0.55)], "색상환 양옆 색 — 부드럽게 이어져요."),
+    mk("반대 색 (눈에 띄게)", "보색 강조 한 곳", [hslHex(h, s * 0.2, 0.97), title, body, base, hslHex(h + 180, s, 0.5)], "반대편 색은 단추 · 숫자 한 곳에만 — 많이 쓰면 어지러워요."),
+    mk("세 가지 (골고루)", "삼각 배색", [hslHex(h, s * 0.15, 0.975), title, body, hslHex(h + 120, s, 0.42), hslHex(h + 240, s, 0.5)], "세 색을 비슷한 비율로 — 차트 계열 · 아이콘 묶음에.")];
+}
+function palById(id) { const g = curSet(); return g.list.find(p => p.id === id) || g.list[0]; }
+function palCard(p) {
+  const bg = p[2], oks = [3, 4, 5, 6].map(i => verdict(ratio(p[i], bg)));
+  return `<button type="button" class="pc${S.pal === p.id ? " sel" : ""}" data-pal="${p.id}"><div class="st">${p.slice(2, 7).map((c, k) => `<i style="background:${c};flex:${[3, 2, 2, 1.4, 1][k]}"></i>`).join("")}</div>
+  <div class="pt"><b>${esc(p[0])}</b><small>${esc(p[1])}</small><div class="dots" title="제목 · 본문 · 강조 · 포인트 글자 판정">${oks.map(o => `<u class="${o}"></u>`).join("")}</div></div></button>`;
+}
+function palDetail(p) {
+  const [bg, ti, bo, ac, po] = p.slice(2, 7), dark = lum(bg) < 0.2;
+  const kp = (c) => `background:${c};color:${textOn(c)}`;
+  const rows = ROLES.map((r, k) => { const c = p[2 + k]; if (!k) return `<div class="role"><div class="c" style="background:${c}"></div><div class="n">${r}</div><div class="h num">${c}</div><span class="ok g">기준</span><button type="button" class="cp" style="margin-left:6px" data-copy="${c}">복사</button></div>`;
+    const v = ratio(c, bg), o = verdict(v); return `<div class="role"><div class="c" style="background:${c}"></div><div class="n">${r}</div><div class="h num">${c}</div><span class="ok ${o} num">${r1(v)} : 1 ${VTXT[o]}</span><button type="button" class="cp" style="margin-left:6px" data-copy="${c}">복사</button></div>`; }).join("");
+  const bars = [[40, 55, ac], [62, 48, ac], [75, 66, ac], [70, 82, po]];
+  return `<div class="panel side${S.sheet ? " sheet" : " sheet hide"}"><button type="button" class="sclose" data-sclose aria-label="닫기"></button><div class="lab">${esc(p[0])}</div><div class="why">${esc(p[7])}</div>
+  <div class="prev">
+   <div class="slide" style="background:${bg}"><div class="bd" style="background:${ti}"></div><h4 style="color:${ti}">12월 주간 보고</h4><p style="color:${bo}">지난주 대비 매출 증가,<br>신규 거래처 3곳 계약</p><div class="kp"><div style="${kp(ti)}">+12%</div><div style="${kp(po)}">3곳</div></div></div>
+   <div class="chart" style="background:${bg}"><div class="t" style="color:${ti}">지점별 실적</div>${bars.map(b => `<div class="g"><i style="height:${b[0]}%;background:${ti}"></i><i style="height:${b[1]}%;background:${b[2]}"></i></div>`).join("")}</div>
+   <div class="thumb" style="background:${dark ? bg : ti}"><b style="color:${dark ? ti : bg}">사진 용량<br><span style="color:${dark ? ac : po}">한 번에 줄이기</span></b><div class="tg" style="${kp(dark ? po : ac)}">무료 · 설치 없이</div></div>
+  </div>
+  ${rows}
+  <div class="btns"><button type="button" class="btn" data-palcopy="rgb">엑셀 · PPT RGB 복사</button><button type="button" class="btn2" data-palcopy="hex">HEX 5개 복사</button><button type="button" class="btn2" data-palcopy="css">CSS 변수 복사</button><button type="button" class="btn2" data-paladd>내 팔레트에 담기</button></div>
+  <div class="note">미리보기는 제목 · 본문 · 강조 · 포인트를 위 역할 그대로 입힌 예시예요. 「큰 글자만」은 굵은 18pt(약 24px) 이상 제목에만 쓰세요.</div></div>`;
+}
+function palView() {
+  const g = curSet(); if (!g.list.some(p => p.id === S.pal)) S.pal = g.list[0].id; const p = palById(S.pal);
+  return `<div class="wrap three"><div class="panel grpbox"><div class="lab">어디에 쓸까요</div>
+  ${SETS.map(x => `<button type="button" class="g1${S.grp === x.id ? " on" : ""}" data-grp="${x.id}">${x.n}<span>${x.list.length}</span></button>`).join("")}
+  <button type="button" class="g1 auto${S.grp === "auto" ? " on" : ""}" data-grp="auto">내 색에 맞추기<small>로고 · 사진에서 고른 색을 기준으로 자동 계산</small></button></div>
+  <div class="panel"><div class="head"><b>${esc(g.n)}</b><span>${esc(g.d)}</span></div>
+  ${S.grp === "auto" ? `<div class="basew"><div class="cpick" style="background:${S.base}"><input type="color" id="basepick" value="${S.base.toLowerCase()}" aria-label="기준 색 고르기" /></div><div><b style="font-size:14.5px">기준 색</b><div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input class="hexin num" id="basehex" value="${S.base}" maxlength="7" /><span style="font-size:12.5px;color:var(--sub2)">로고 색 코드를 넣거나 왼쪽 색을 눌러 고르세요</span></div></div></div>` : ""}
+  <div class="pgrid">${g.list.map(palCard).join("")}</div>
+  <div class="legend">점 = 제목 · 본문 · 강조 · 포인트를 바탕 위 글자로 쓸 때 <span><u class="g"></u>좋음</span><span><u class="y"></u>큰 글자만</span><span><u class="r"></u>면 · 선에만</span></div>
+  ${S.grp !== "auto" ? `<div class="note">Blog J가 직접 고르고 PPT · 차트 미리보기로 확인한 배색이에요. ${S.grp === "trad" ? "전통 배색은 오방색 · 오간색 대표 표현값으로 만든 것으로, 특정 문화재의 색을 그대로 옮긴 것은 아니에요." : ""}</div>` : ""}</div>
+  ${palDetail(p)}</div>`;
+}
+/* 사진 */
+function photoView() {
+  const P = S.photo;
+  const left = !P ? `<label class="drop" id="drop"><b>사진을 여기에 끌어 놓거나 눌러서 고르세요</b>JPG · PNG · WEBP — 사진은 이 브라우저 안에서만 쓰고 어디에도 올라가지 않아요<input type="file" id="pfile" accept="image/*" hidden /></label>`
+    : `<div class="photo" id="photo"><canvas id="pcv" width="${P.w}" height="${P.h}"></canvas></div>
+       <div class="lab" style="margin-top:12px">이 사진의 주요 색 (많은 순 · 최대 6개)</div>
+       <div class="pal5">${P.colors.map(c => `<button type="button" class="${S.sel && S.sel.hex === c.hex ? "sel" : ""}" data-cell="${c.hex}" data-name="사진 색 ${c.pct}%" data-sub="사진에서 뽑은 색"><i style="background:${c.hex}"></i><span class="num">${c.hex}<br>${c.pct}%</span></button>`).join("")}</div>
+       <div class="btns" style="max-width:560px"><button type="button" class="btn2" data-photoall>뽑은 색 모두 팔레트에 담기</button><button type="button" class="btn2" data-tomatch="${P.colors[0].hex}">첫 색으로 배색 맞추기</button><button type="button" class="btn2" data-photonew>다른 사진</button></div>
+       <div class="note">사진을 누르면 그 자리의 색을 바로 고를 수 있어요. 주요 색은 사진을 작게 줄여 비슷한 색끼리 묶은 계산값이에요.</div>`;
+  return `<div class="wrap"><div class="panel"><div class="head"><b>사진에서 색 뽑기</b><span>풍경 · 제품 · 로고 사진에서 쓸 색을 찾아요</span></div>${left}</div>${selPanel()}</div>`;
+}
+function loadPhoto(file) {
+  if (!file || !/^image\//.test(file.type)) { toast("사진 파일을 골라 주세요"); return; }
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const W = Math.min(900, img.naturalWidth), H = Math.round(img.naturalHeight * W / img.naturalWidth);
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0, W, H);
+    const sw = 120, sh = Math.max(1, Math.round(H * sw / W)), sc = document.createElement("canvas"); sc.width = sw; sc.height = sh; const sx = sc.getContext("2d"); sx.drawImage(img, 0, 0, sw, sh);
+    const d = sx.getImageData(0, 0, sw, sh).data, px = []; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) px.push([d[i], d[i + 1], d[i + 2]]);
+    S.photo = { w: W, h: H, src: cv, colors: kmeans(px, 6) }; URL.revokeObjectURL(url); S.sel = null; render();
+  };
+  img.onerror = () => { toast("이 사진은 열 수 없어요"); URL.revokeObjectURL(url); };
+  img.src = url;
+}
+function kmeans(px, k) {
+  if (!px.length) return [{ hex: "#888888", pct: 100 }];
+  const step = Math.max(1, Math.floor(px.length / k)); let cs = Array.from({ length: k }, (_, i) => px[Math.min(px.length - 1, i * step + (step >> 1))].slice());
+  let as = new Array(px.length).fill(0);
+  for (let it = 0; it < 12; it++) {
+    for (let i = 0; i < px.length; i++) { let b = 0, bd = 1e9; for (let j = 0; j < k; j++) { const c = cs[j], dd = (px[i][0] - c[0]) ** 2 + (px[i][1] - c[1]) ** 2 + (px[i][2] - c[2]) ** 2; if (dd < bd) { bd = dd; b = j; } } as[i] = b; }
+    const sum = Array.from({ length: k }, () => [0, 0, 0, 0]); for (let i = 0; i < px.length; i++) { const s = sum[as[i]]; s[0] += px[i][0]; s[1] += px[i][1]; s[2] += px[i][2]; s[3]++; }
+    cs = cs.map((c, j) => sum[j][3] ? [sum[j][0] / sum[j][3], sum[j][1] / sum[j][3], sum[j][2] / sum[j][3]] : c);
+  }
+  const cnt = new Array(k).fill(0); as.forEach(a => cnt[a]++);
+  const out = cs.map((c, j) => ({ hex: rgbHex(...c), n: cnt[j] })).filter(x => x.n).sort((a, b) => b.n - a.n);
+  const merged = []; out.forEach(x => { const m = merged.find(y => { const a = hexRgb(x.hex), b = hexRgb(y.hex); return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 < 400; }); if (m) m.n += x.n; else merged.push({ ...x }); });
+  return merged.map(x => ({ hex: x.hex, pct: Math.max(1, Math.round(x.n / px.length * 100)) }));
+}
+/* 대비 */
+function fixFor(fg, bg) {
+  const [h, s, l] = hexHsl(fg), dir = lum(bg) > 0.35 ? -1 : 1;
+  for (let i = 1; i <= 40; i++) { const c = hslHex(h, s, clamp(l + dir * i * 0.02, 0, 1)); if (ratio(c, bg) >= 4.5) return c; }
+  return dir < 0 ? "#1F2125" : "#FFFFFF";
+}
+function contrastView() {
+  const v = ratio(S.fg, S.bg), o = verdict(v), fix = o !== "g" ? fixFor(S.fg, S.bg) : null;
+  const box = (id, lab, val) => `<div class="cbox"><label>${lab}</label><div class="cpick" style="background:${val}"><input type="color" id="${id}pick" value="${val.toLowerCase()}" aria-label="${lab} 고르기" /></div><input class="hexin num" id="${id}hex" value="${val}" maxlength="7" /></div>`;
+  return `<div class="wrap"><div class="panel"><div class="head"><b>글자 · 바탕 대비</b><span>이 글자, 잘 읽힐까? — 색 두 개만 고르세요</span></div>
+  <div class="cgrid">${box("fg", "글자 색", S.fg)}${box("bg", "바탕 색", S.bg)}</div>
+  <div class="demo" style="background:${S.bg};color:${S.fg}"><div class="l">큰 제목 글자 — 2027 계획</div><div class="m">본문 글자는 이 정도 크기로 길게 읽어요. 보고서 · 안내문 · 블로그 글에서 흔히 쓰는 크기예요.</div><div class="s">작은 설명 글자 · 각주 · 출처 표시</div></div>
+  <div class="ratio num"><b>${r1(v)} : 1</b><span class="ok ${o}" style="font-size:14px">${o === "g" ? (v >= 7 ? "작은 글자까지 아주 잘 읽혀요" : "본문 글자도 잘 읽혀요") : o === "y" ? "큰 글자(제목)만 괜찮아요" : "글자로 쓰기엔 흐려요 — 면 · 선에만"}</span></div>
+  <div class="vrow"><span class="ok ${v >= 4.5 ? "g" : "r"}">본문 글자 4.5 : 1 ${v >= 4.5 ? "통과" : "미달"}</span><span class="ok ${v >= 3 ? "g" : "r"}">큰 글자 3 : 1 ${v >= 3 ? "통과" : "미달"}</span><span class="ok ${v >= 7 ? "g" : "y"}">작은 글자까지 7 : 1 ${v >= 7 ? "통과" : "미달"}</span></div>
+  ${fix ? `<div class="fix">본문 글자로 쓰려면 글자 색을 조금 ${lum(S.bg) > 0.35 ? "어둡게" : "밝게"} 바꿔 보세요 → <b class="num">${fix}</b> (${r1(ratio(fix, S.bg))} : 1)<button type="button" class="cp" data-usefix="${fix}">이 색으로</button></div>` : ""}
+  <div class="btns" style="max-width:420px"><button type="button" class="btn2" data-swap>글자 ↔ 바탕 바꾸기</button><button type="button" class="btn2" data-copy="${S.fg} / ${S.bg}">두 코드 복사</button></div>
+  <div class="note">대비 숫자는 웹 접근성 지침(WCAG 2.x)의 계산식으로 구했어요. 본문 4.5 : 1, 큰 글자(굵은 18pt · 일반 24pt 이상) 3 : 1이 흔히 쓰는 기준이에요.</div></div>${selPanel()}</div>`;
+}
+/* 내 팔레트 */
+function mineView() {
+  return `<div class="wrap"><div class="panel"><div class="head"><b>내 팔레트</b><span>담아 둔 색 ${S.mine.length}개 — 이 기기 브라우저에 저장</span></div>
+  ${S.mine.length ? `<div class="mine">${S.mine.map((m, i) => `<div class="mi"><button type="button" style="display:block;width:100%;text-align:left" data-cell="${m.hex}" data-name="${esc(m.name)}" data-sub="내 팔레트"><div class="c" style="background:${m.hex}"></div><div class="t">${esc(m.name)}<small class="num">${m.hex}</small></div></button><button type="button" class="x" data-del="${i}" aria-label="빼기">×</button></div>`).join("")}</div>
+  <div class="btns" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:16px"><button type="button" class="btn" data-mexp="hex">HEX 전부 복사</button><button type="button" class="btn2" data-mexp="rgb">RGB 전부 복사</button><button type="button" class="btn2" data-mexp="css">CSS 변수로 복사</button><button type="button" class="btn2" data-mexp="png">PNG 팔레트 받기</button><button type="button" class="btn2" data-mclear>모두 비우기</button></div>`
+    : `<div class="empty">아직 담은 색이 없어요.<br>색을 고르고 「＋ 내 팔레트에 담기」를 누르면 여기에 모여요.</div>`}
+  <div class="note">이 기기 브라우저에만 저장돼요 — 사이트 데이터를 지우거나 다른 기기에서는 보이지 않아요. 오래 쓸 팔레트는 「HEX 전부 복사」로 메모해 두세요.</div></div>${selPanel()}</div>`;
+}
+function strip() {
+  if (S.view === "home" || S.view === "mine") return "";
+  return `<div class="strip"><span class="lab" style="margin:0 4px 0 0">내 팔레트</span>${S.mine.slice(-12).map(m => `<button type="button" class="p" style="background:${m.hex}" title="${m.hex}" data-pick="${m.hex}"></button>`).join("")}${S.mine.length ? "" : `<span style="font-size:13px;color:var(--sub2)">고른 색을 담아 두면 여기에 모여요</span>`}
+  <div class="act">${S.mine.length ? `<button type="button" data-mexp="hex">HEX 전부 복사</button><button type="button" data-mexp="css">CSS 변수로 복사</button><button type="button" data-go="mine">팔레트 열기 ›</button>` : ""}</div></div>`;
+}
+function render() {
+  const v = S.view;
+  const body = v === "home" ? home() : v === "all" ? allView() : v === "trad" ? tradView() : v === "web" ? webView() : v === "pal" ? palView() : v === "photo" ? photoView() : v === "contrast" ? contrastView() : mineView();
+  $("#root").innerHTML = topBar() + body + strip();
+  if (v === "photo" && S.photo) { const c = $("#pcv"); if (c) c.getContext("2d").drawImage(S.photo.src, 0, 0); }
+  bindLive(); postH();
+}
+function postH() { try { if (window.parent !== window) window.parent.postMessage({ blogj: "height", h: Math.min(9000, Math.max(200, $("#root").scrollHeight)) }, "https://luvbong.tistory.com"); } catch (e) {} }
+
+/* 입력 칸 · 파일은 다시 그릴 때마다 연결 */
+function bindLive() {
+  const f = $("#find"); if (f) { f.oninput = () => { S.q = f.value; const pos = f.selectionStart; const sr = document.querySelector(".sres"); srList(); const w = f.parentNode; if (sr) sr.remove(); w.insertAdjacentHTML("beforeend", searchBox()); };
+    f.onkeydown = e => { if (e.key === "Enter") { srList(); if (SR[0]) pickSR(0); } if (e.key === "Escape") { S.q = ""; keep(render); } }; }
+  const pf = $("#pfile"), dr = $("#drop");
+  if (pf) pf.onchange = () => loadPhoto(pf.files[0]);
+  if (dr) { dr.ondragover = e => { e.preventDefault(); dr.classList.add("over"); }; dr.ondragleave = () => dr.classList.remove("over"); dr.ondrop = e => { e.preventDefault(); dr.classList.remove("over"); loadPhoto(e.dataTransfer.files[0]); }; }
+  const pc = $("#pcv"); if (pc) pc.onclick = e => { const r = pc.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) * pc.width / r.width), y = Math.floor((e.clientY - r.top) * pc.height / r.height);
+    const d = pc.getContext("2d").getImageData(x, y, 1, 1).data; const h = rgbHex(d[0], d[1], d[2]); copy(h); select(h, "사진에서 고른 색", "사진을 눌러 고름"); };
+  const pair = (id, key, after) => { const p = $("#" + id + "pick"), t = $("#" + id + "hex");
+    if (p) p.oninput = () => { S[key] = p.value.toUpperCase(); keep(render); };
+    if (t) t.onchange = () => { const h = normHex(t.value); if (h) { S[key] = h; keep(render); } else { toast("#1F3A5F처럼 6자리 코드로 넣어 주세요"); t.value = S[key]; } }; };
+  pair("fg", "fg"); pair("bg", "bg");
+  const bp = $("#basepick"), bh = $("#basehex");
+  if (bp) bp.oninput = () => { S.base = bp.value.toUpperCase(); S.pal = "auto같은 계열 (차분하게)"; keep(render); };
+  if (bh) bh.onchange = () => { const h = normHex(bh.value); if (h) { S.base = h; keep(render); } else { toast("#1F3A5F처럼 6자리 코드로 넣어 주세요"); bh.value = S.base; } };
+}
+function pickSR(i) { const o = SR[i]; if (!o) return; S.q = "";
+  if (o.pal) { S.grp = o.grp; S.pal = o.pal; go("pal"); return; }
+  if (S.view === "home") S.view = "all"; copy(o.hex); select(o.hex, o.name, o.sub || ""); }
+function palExport(list, kind) {
+  if (kind === "hex") return list.map(x => x.hex).join(", ");
+  if (kind === "rgb") return list.map(x => `${x.name}\t${hexRgb(x.hex).join("\t")}`).join("\n");
+  return ":root{\n" + list.map((x, i) => `  --color-${i + 1}: ${x.hex};${x.name && x.name !== x.hex ? " /* " + x.name + " */" : ""}`).join("\n") + "\n}";
+}
+function pngPalette(list) {
+  const n = list.length, W = Math.max(600, n * 160), cv = document.createElement("canvas"); cv.width = W; cv.height = 300; const c = cv.getContext("2d");
+  c.fillStyle = "#F0E8DB"; c.fillRect(0, 0, W, 300); const w = W / n;
+  list.forEach((x, i) => { c.fillStyle = x.hex; c.fillRect(i * w, 0, w, 220); c.fillStyle = "#1F2125"; c.font = "700 20px sans-serif"; c.textAlign = "center"; c.fillText(x.hex, i * w + w / 2, 254); c.fillStyle = "#6F6857"; c.font = "500 15px sans-serif"; c.fillText(String(x.name || "").slice(0, 16), i * w + w / 2, 280); });
+  const a = document.createElement("a"); a.download = "내팔레트_BlogJ.png"; a.href = cv.toDataURL("image/png"); a.click(); toast("PNG 팔레트를 받았어요");
+}
+
+/* 누르기 — 한 곳에서 처리 */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,[data-cell]"); if (!t) { if (!e.target.closest(".findw") && S.q) { S.q = ""; keep(render); } return; }
+  const d = t.dataset;
+  if (d.go) { S.q = ""; return go(d.go); }
+  if (d.go2) { S.grp = d.grp; return go(d.go2); }
+  if (d.sr !== undefined) { srList(); return pickSR(+d.sr); }
+  if (d.cell) { copy(d.cell); return select(d.cell, d.name, d.sub); }
+  if (d.pick) { copy(d.pick); return select(d.pick, d.pick, ""); }
+  if (d.copy) return copy(d.copy);
+  if (d.add) return addMine(d.add, d.name);
+  if (d.sclose !== undefined) { S.sheet = false; return keep(render); }
+  if (d.mode) { S.gridMode = d.mode; return keep(render); }
+  if (d.grp) { S.grp = d.grp; S.pal = curSet().list[0].id; S.sheet = false; const q = new URLSearchParams(location.search); q.set("g", d.grp); try { history.replaceState(null, "", location.pathname + "?" + q); } catch (er) {} return keep(render); }
+  if (d.pal) { S.pal = d.pal; S.sheet = true; return keep(render); }
+  if (d.palcopy) { const p = palById(S.pal), list = ROLES.map((r, k) => ({ name: r, hex: p[2 + k] })); return copy(palExport(list, d.palcopy), d.palcopy === "rgb" ? "역할 · R · G · B 를 표 모양으로 복사했어요 — 엑셀에 붙여넣기" : "복사했어요"); }
+  if (d.paladd !== undefined) { const p = palById(S.pal); let n = 0; ROLES.forEach((r, k) => { const h = p[2 + k]; if (!S.mine.some(m => m.hex === h)) { S.mine.push({ hex: h, name: `${p[0]} · ${r}` }); n++; } }); LS.set("bj-color-mine", S.mine); toast(n ? `${n}색을 내 팔레트에 담았어요` : "이미 모두 담겨 있어요"); return keep(render); }
+  if (d.addall === "trad") { let n = 0; TRAD_ALL.forEach(x => { if (!S.mine.some(m => m.hex === x.hex)) { S.mine.push({ hex: x.hex, name: x.name }); n++; } }); LS.set("bj-color-mine", S.mine); toast(n ? `${n}색을 담았어요` : "이미 모두 담겨 있어요"); return keep(render); }
+  if (d.photoall !== undefined) { let n = 0; S.photo.colors.forEach((x, i) => { if (!S.mine.some(m => m.hex === x.hex)) { S.mine.push({ hex: x.hex, name: "사진 색 " + (i + 1) }); n++; } }); LS.set("bj-color-mine", S.mine); toast(n ? `${n}색을 담았어요` : "이미 모두 담겨 있어요"); return keep(render); }
+  if (d.photonew !== undefined) { S.photo = null; S.sel = null; return keep(render); }
+  if (d.tocontrast) { S.fg = d.tocontrast; return go("contrast"); }
+  if (d.tomatch) { S.base = d.tomatch; S.grp = "auto"; S.pal = "auto같은 계열 (차분하게)"; return go("pal"); }
+  if (d.usefix) { S.fg = d.usefix; return keep(render); }
+  if (d.swap !== undefined) { [S.fg, S.bg] = [S.bg, S.fg]; return keep(render); }
+  if (d.del !== undefined) { S.mine.splice(+d.del, 1); LS.set("bj-color-mine", S.mine); return keep(render); }
+  if (d.mclear !== undefined) { if (!S.mine.length) return; const keepList = S.mine.slice(); S.mine = []; LS.set("bj-color-mine", S.mine); keep(render); toast("비웠어요"); undoBar(keepList); return; }
+  if (d.mexp) { if (!S.mine.length) return toast("담은 색이 없어요"); if (d.mexp === "png") return pngPalette(S.mine); return copy(palExport(S.mine, d.mexp), "내 팔레트를 복사했어요"); }
+});
+function undoBar(list) { const el = $("#toast"); el.innerHTML = `비웠어요 · <u style="cursor:pointer;pointer-events:auto" id="undo">되돌리기</u>`; el.style.pointerEvents = "auto"; el.classList.add("on");
+  const u = $("#undo"); if (u) u.onclick = () => { S.mine = list; LS.set("bj-color-mine", S.mine); el.classList.remove("on"); el.style.pointerEvents = "none"; keep(render); };
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.classList.remove("on"); el.style.pointerEvents = "none"; }, 5000); }
+document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { const f = $("#find"); if (f) { e.preventDefault(); f.focus(); } } });
+if (window.ResizeObserver) new ResizeObserver(postH).observe(document.documentElement);
+</script>
+<script>
+/* ══════════ Blog J 블로그 경유 잠금 + 새 창으로 열기 (공통) ══════════
+   허용: ① luvbong.tistory.com 글 속 프로그램 창(iframe)  ② 그 창이 "새 창으로 열기"로 연 창
+   그 밖(주소 복사·공유 링크·즐겨찾기·직접 입력·다른 사이트에 퍼가기)은 막고 해당 글로 안내.
+   서버 없는 브라우저 안 확인이라 일반 사용자의 건너뛰기를 막는 수준(의도적 우회는 못 막음). */
+const BJ_BLOG = "https://luvbong.tistory.com";
+const BJ_GATE = (() => {
+  const S = "bjgate:";                       /* 새 창 안에서만 유지되는 확인 표시(sessionStorage) */
+  const tokens = new Map();                  /* 글 속 도구가 발급한 일회용 확인값 */
+  const approved = new Set();                /* 확인을 마친 새 창 — 이 창에만 작업을 넘겨줌 */
+  let provider = null, handoff = null;       /* 넘겨줄 작업을 만드는 함수 / 새 창이 받은 작업 */
+  const inFrame = window.parent !== window;
+  const dev = (location.protocol === "file:" || location.hostname === "localhost") && new URLSearchParams(location.search).get("bjdev") === "1";
+  const fromBlog = () => { try { const a = location.ancestorOrigins; if (a && a.length) return a[a.length - 1] === BJ_BLOG; } catch (e) {}
+    return (document.referrer || "").startsWith(BJ_BLOG + "/"); };
+  let embedOK = false;
+
+  /* 글 속 도구: 새 창이 보내는 확인 요청에 답함 */
+  window.addEventListener("message", e => {
+    const d = e.data; if (!d || d.bjgate !== "verify" || e.origin !== location.origin) return;
+    const t = tokens.get(d.t); tokens.delete(d.t);
+    const ok = embedOK && t && Date.now() - t.at < 30000 && e.source === t.win;
+    if (ok) approved.add(e.source);
+    try { e.source.postMessage({ bjgate: ok ? "ok" : "no", t: d.t }, location.origin); } catch (err) {}
+  });
+  window.addEventListener("message", e => {   /* 새 창이 작업을 달라고 할 때 (확인된 창에만) */
+    const d = e.data; if (!d || d.bjhand !== "req" || e.origin !== location.origin || !approved.has(e.source)) return;
+    approved.delete(e.source);
+    let data = null; try { data = provider ? provider() : null; } catch (err) {}
+    try { e.source.postMessage({ bjhand: "data", data }, location.origin); } catch (err) {}
+  });
+
+  /* 새 창으로 열기 (글 속 도구에서만) */
+  function openWindow(key, params, file) {
+    const t = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const q = new URLSearchParams(params || {}); q.delete("embed"); q.set("bjt", t);
+    const path = file ? location.pathname.replace(/[^/]*$/, file) : location.pathname;
+    const url = path + "?" + q.toString();
+    const w = window.open(url, "bj_" + key + "_" + (q.get("tab") || "all"), "popup,width=1320,height=920");
+    if (!w) return false;
+    tokens.set(t, { at: Date.now(), win: w });
+    return true;
+  }
+
+  /* 막힘 화면 */
+  async function blocked(key, tab, why) {
+    const post = BJ_BLOG + "/";     /* 막힘 화면은 늘 블로그 첫 화면으로 (글마다 주소를 적을 필요 없음) */
+    const root = document.getElementById("root");
+    root.innerHTML = `<div class="bj-gate"><div class="bj-gate-in">
+      <div class="bj-gate-mark">J<i></i></div>
+      <h1>Blog J 블로그 글에서 열어 주세요</h1>
+      <p>이 도구는 <b>Blog J 블로그 글</b>을 통해서만 쓸 수 있어요.<br>글 안의 도구에서 <b>새 창으로 열기</b>를 누르면 광고 없이 도구만 크게 띄워 쓸 수 있습니다.</p>
+      <a class="bj-gate-btn" href="${post}" target="_top" rel="noopener">Blog J 이동하기 ›</a>
+      <p class="bj-gate-s">${why === "frame" ? "다른 사이트에 넣은 도구는 열리지 않아요." : "주소를 직접 입력하거나, 즐겨찾기·공유받은 링크로는 열리지 않아요."} · 설치·가입 없는 무료 도구 모음 <a href="${BJ_BLOG}/" target="_top" rel="noopener">Blog J</a></p>
+    </div></div>`;
+    document.title = "Blog J 블로그 글에서 열어 주세요";
+    return false;
+  }
+
+  /* 시작할 때 확인: true면 도구를 띄움 */
+  async function check(key, tab, opts) {
+    if (dev || (() => { try { return localStorage.getItem("bj-owner") === "1"; } catch (e) { return false; } })()) { embedOK = inFrame && (dev || fromBlog()); return true; }   /* 11-10: 주인 시험 모드 — 테스트 허브(jhub.html)에서 이 기기에 켠 경우만 */
+    /* 예전 글 호환: 블로그 글의 링크를 눌러 들어온 경우 허용 (프로그램 창 → 실행 카드로 바꾸기 전까지만) */
+    if (!inFrame && opts && opts.legacyReferrer && (document.referrer || "").startsWith(BJ_BLOG + "/")) return true;
+    if (inFrame) { embedOK = fromBlog(); return embedOK ? true : blocked(key, tab, "frame"); }
+    try { const v = sessionStorage.getItem(S + key);
+      if (v) { if (v !== "1" && v !== (tab || "all")) { const q = new URLSearchParams(location.search); q.set("tab", v); location.replace(location.pathname + "?" + q.toString()); return false; } return true; } } catch (e) {}
+    const q = new URLSearchParams(location.search), t = q.get("bjt");
+    if (t && window.opener) {
+      const ok = await new Promise(res => {
+        const on = e => { if (e.origin === location.origin && e.data && e.data.t === t && (e.data.bjgate === "ok" || e.data.bjgate === "no")) { window.removeEventListener("message", on); res(e.data.bjgate === "ok"); } };
+        window.addEventListener("message", on);
+        try { window.opener.postMessage({ bjgate: "verify", t }, location.origin); } catch (e) { res(false); }
+        setTimeout(() => { window.removeEventListener("message", on); res(false); }, 3000);
+      });
+      if (ok) { try { sessionStorage.setItem(S + key, tab || "all"); } catch (e) {}
+        const op = window.opener;
+        handoff = await new Promise(res => {
+          const on = e => { if (e.origin === location.origin && e.source === op && e.data && e.data.bjhand === "data") { window.removeEventListener("message", on); res(e.data.data || null); } };
+          window.addEventListener("message", on);
+          try { op.postMessage({ bjhand: "req" }, location.origin); } catch (e) { res(null); }
+          setTimeout(() => { window.removeEventListener("message", on); res(null); }, 4000);
+        });
+        q.delete("bjt"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : ""));
+        try { window.opener = null; } catch (e) {}
+        return true; }
+    }
+    return blocked(key, tab, "direct");
+  }
+  return { check, openWindow, embedded: () => { embedOK = inFrame && (dev || fromBlog()); return embedOK; }, inFrame: () => inFrame, setProvider: fn => { provider = fn; }, takeHandoff: () => { const h = handoff; handoff = null; return h; } };
+})();
+</script>
+<script>
+const GATE_ON = Date.now() >= Date.parse("2099-01-01T09:00:00+09:00");   // 대표 글 공개 시각으로 바꿀 것(지금은 잠금 꺼 둠 — 글 · tools.json에 링크가 없어 사실상 비공개)
+(async () => { const p = new URLSearchParams(location.search), T = p.get("tab") || "home"; if (GATE_ON && !(await BJ_GATE.check("color", T))) return;
+  buildWeb();
+  const ok = ["home", "all", "trad", "web", "pal", "photo", "contrast", "mine"]; S.view = ok.includes(T) ? T : "home";
+  const g = p.get("g"); if (g && (g === "auto" || SETS.some(x => x.id === g))) S.grp = g; S.pal = curSet().list[0].id;
+  const c = normHex(p.get("c") || ""); if (c) { S.base = c; S.fg = c; S.sel = { hex: c, name: c, sub: "" }; }
+  if (S.view === "pal" || S.view === "home") S.sheet = window.innerWidth > 720;
+  render(); })();
+</script></body></html>

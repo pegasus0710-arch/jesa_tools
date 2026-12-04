@@ -110,10 +110,10 @@ u.g{background:#3e8b52}u.y{background:#d39b2a}u.r{background:var(--red)}
 .thumb{height:104px;border-radius:8px;padding:14px 16px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .thumb b{font-size:20px;font-weight:800;display:block;line-height:1.25}
 .thumb .tg{position:absolute;left:16px;bottom:12px;font-size:12px;font-weight:800;border-radius:5px;padding:3px 8px}
-.role{display:flex;align-items:center;gap:9px;margin-bottom:6px;background:var(--card);border-radius:10px;padding:6px 6px 6px 9px;box-shadow:var(--hair)}
+.role{display:flex;align-items:center;gap:5px;margin-bottom:6px;background:var(--card);border-radius:10px;padding:6px 6px 6px 9px;box-shadow:var(--hair)}
 .role .c{width:28px;height:28px;border-radius:7px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
-.role .n{font-size:13px;font-weight:800;width:40px;flex-shrink:0}.role .h{font-size:13px;font-weight:700;width:66px;flex-shrink:0}
-.ok{margin-left:auto;font-size:12px;font-weight:800;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.role .n{font-size:13px;font-weight:800;width:42px;flex-shrink:0;white-space:nowrap}.role .h{font-size:13px;font-weight:700;width:62px;flex-shrink:0}.role .ok{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:3px 6px}
+.ok{margin-left:auto;font-size:12.5px;font-weight:800;border-radius:6px;padding:3px 7px;white-space:nowrap}
 .ok.g{background:#e4efe8;color:var(--app)}.ok.y{background:#f6ecd7;color:#8a5a1e}.ok.r{background:#f6e1dd;color:var(--red)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
 .basew{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px;box-shadow:var(--hair);margin-bottom:14px;flex-wrap:wrap}
@@ -206,6 +206,7 @@ function ratio(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.
 const r1 = v => (Math.floor(v * 10) / 10).toFixed(1);   /* 대비 숫자는 내려서(4.49는 4.4) — 기준을 넘는 것처럼 보이지 않게 */
 const verdict = v => v >= 4.5 ? "g" : v >= 3 ? "y" : "r";
 const VTXT = { g: "글자 좋음", y: "큰 글자만", r: "면 · 선에만" };
+const VSHORT = { g: "좋음", y: "큰 글자", r: "면 · 선" };
 const textOn = hex => ratio(hex, "#FFFFFF") >= ratio(hex, "#1F2125") ? "#FFFFFF" : "#1F2125";
 const hslTxt = hex => { const [h, s, l] = hexHsl(hex); return `${Math.round(h)}°, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%`; };
 const rgbTxt = hex => hexRgb(hex).join(", ");
@@ -409,8 +410,8 @@ function palCard(p) {
 function palDetail(p) {
   const [bg, ti, bo, ac, po] = p.slice(2, 7), dark = lum(bg) < 0.2;
   const kp = (c) => `background:${c};color:${textOn(c)}`;
-  const rows = ROLES.map((r, k) => { const c = p[2 + k]; if (!k) return `<div class="role"><div class="c" style="background:${c}"></div><div class="n">${r}</div><div class="h num">${c}</div><span class="ok g">기준</span><button type="button" class="cp" style="margin-left:6px" data-copy="${c}">복사</button></div>`;
-    const v = ratio(c, bg), o = verdict(v); return `<div class="role"><div class="c" style="background:${c}"></div><div class="n">${r}</div><div class="h num">${c}</div><span class="ok ${o} num">${r1(v)} : 1 ${VTXT[o]}</span><button type="button" class="cp" style="margin-left:6px" data-copy="${c}">복사</button></div>`; }).join("");
+  const rows = ROLES.map((r, k) => { const c = p[2 + k]; if (!k) return `<div class="role"><div class="c" style="background:${c}"></div><div class="n">${r}</div><div class="h num">${c}</div><span class="ok g">기준</span><button type="button" class="cp" data-copy="${c}">복사</button></div>`;
+    const v = ratio(c, bg), o = verdict(v); return `<div class="role"><div class="c" style="background:${c}"></div><div class="n">${r}</div><div class="h num">${c}</div><span class="ok ${o} num">${r1(v)} : 1 ${VSHORT[o]}</span><button type="button" class="cp" data-copy="${c}">복사</button></div>`; }).join("");
   const bars = [[40, 55, ac], [62, 48, ac], [75, 66, ac], [70, 82, po]];
   return `<div class="panel side${S.sheet ? " sheet" : " sheet hide"}"><button type="button" class="sclose" data-sclose aria-label="닫기"></button><div class="lab">${esc(p[0])}</div><div class="why">${esc(p[7])}</div>
   <div class="prev">
@@ -671,7 +672,7 @@ const BJ_GATE = (() => {
 })();
 </script>
 <script>
-const GATE_ON = Date.now() >= Date.parse("2099-01-01T09:00:00+09:00");   // 대표 글 공개 시각으로 바꿀 것(지금은 잠금 꺼 둠 — 글 · tools.json에 링크가 없어 사실상 비공개)
+const GATE_ON = Date.now() >= Date.parse("2026-12-09T09:00:00+09:00");   // 대표 글 공개 시각(2026-12-09(수) 09:00)부터 블로그 경유 잠금
 (async () => { const p = new URLSearchParams(location.search), T = p.get("tab") || "home"; if (GATE_ON && !(await BJ_GATE.check("color", T))) return;
   buildWeb();
   const ok = ["home", "all", "trad", "web", "pal", "photo", "contrast", "mine"]; S.view = ok.includes(T) ? T : "home";

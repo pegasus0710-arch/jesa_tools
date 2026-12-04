@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>만능 계산기 | Blog J</title>
+<meta name="description" content="나이 · 띠 · 사주 · 음력 · 평수 · 부가세 · D-day · 한글 금액까지 46가지 계산을 찾기 칸 하나로. 설치하면 인터넷 없이, 광고 · 가입 없이 쓰는 무료 계산기 앱">
+<meta name="theme-color" content="#0B3D4A">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:"SUIT Variable";src:url("https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--sand:#FAF6EE;--sand2:#F3EEE3;--proof:#F0EADF;--cloud:#fff;--line:#CDD3DC;--ink:#14202B;--sub:#5F6B7A;--sea:#0C737D;--sea2:#0A5C66;--sealt:#EEF6F7;--deep:#0B3D4A;--deepsub:#CFE3E6;--sky:#2B5FA0;--glow:#E07A4F;--glowtx:#B4532A;--red:#C23A2B;--redlt:#FBECEA;--fs:15px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--sand);color:var(--ink);font-family:"SUIT Variable","SUIT","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body.big{--fs:17px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+a{color:var(--sky)}
+svg{display:block;flex-shrink:0}
+[hidden]{display:none!important}
+.num,.mv,.iv,.tbl td{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+/* 머리띠 */
+.top{background:var(--deep);color:#fff;position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top)}
+.topin{display:flex;align-items:center;gap:12px;height:60px;padding:0 20px;max-width:1480px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:11px;min-width:0}
+.appic{width:34px;height:34px;border-radius:9px;background:var(--sea);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.appic::after{content:"";position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-radius:50%;background:var(--glow)}
+.logo b{font-size:19px;font-weight:850;letter-spacing:-.02em;white-space:nowrap}
+.logo small{font-size:13px;color:var(--deepsub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.tbtn{background:rgba(255,255,255,.12);color:#fff;border-radius:9px;height:38px;padding:0 13px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.2)}
+.tbtn.on{background:#fff;color:var(--deep)}
+/* 틀 */
+.wrap{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr) 340px;gap:22px;padding:20px 20px 40px;align-items:start}
+.side{position:sticky;top:80px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 100px);overflow:auto}
+.side h4{font-size:12.5px;color:var(--sub);margin:8px 10px 6px;font-weight:700}
+.gi{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;font-weight:650;font-size:15px;text-align:left;width:100%;color:var(--ink)}
+.gi:hover{background:var(--sand2)}
+.gi .n{margin-left:auto;font-size:13px;color:var(--sub);font-weight:600}
+.gi.on{background:var(--sea);color:#fff}.gi.on .n{color:var(--deepsub)}
+.gi.lnk{font-size:14px;color:var(--sky)}
+main{min-width:0}
+.gcp{position:sticky;top:80px}
+/* 찾기 */
+.srch{background:var(--cloud);border:2px solid var(--sea);border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;height:58px;box-shadow:0 2px 0 rgba(12,115,125,.14)}
+.srch input{border:0;outline:0;font-size:19px;font-weight:650;flex:1;min-width:0;background:transparent;height:100%}
+.srch input::placeholder{color:#8A94A1;font-weight:500;font-size:17px}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.out .it{background:var(--cloud);box-shadow:0 0 0 1px var(--line)}
+.mv.sm{font-size:clamp(24px,3.4vw,32px)}
+.kbd{font-size:12.5px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:3px 7px;white-space:nowrap}
+.xq{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+.xq:hover{background:var(--sand2)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:9px;padding:0 12px;height:36px;font-weight:650;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{box-shadow:0 0 0 2px var(--sea)}
+.chip .st{color:var(--glow)}
+.chip.ex{background:var(--sand2);box-shadow:none;color:var(--sub);font-weight:550}
+.chip.ex:hover{color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.sec{margin-top:22px}
+.sec h3{font-size:17px;font-weight:850;margin:0 0 10px;display:flex;align-items:baseline;gap:8px;letter-spacing:-.01em}
+.sec h3 small{font-size:13px;color:var(--sub);font-weight:550}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+.tile{background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:12px;padding:13px;display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;min-width:0}
+.tile:hover{box-shadow:0 0 0 2px var(--sea)}
+.ti{width:36px;height:36px;border-radius:10px;background:var(--sealt);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--sea)}
+.tile b{font-size:15px;font-weight:750;display:block;line-height:1.35}
+.tile span{font-size:13px;color:var(--sub);display:block;margin-top:3px;line-height:1.4}
+.tile>div{min-width:0}
+/* 계산기 화면 */
+.chd{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.back{height:38px;padding:0 10px 0 6px;border-radius:9px;display:inline-flex;align-items:center;gap:2px;color:var(--sub);font-weight:700;font-size:14px}
+.back:hover{background:var(--sand2);color:var(--ink)}
+.chd h2{font-size:21px;font-weight:850;margin:0;letter-spacing:-.02em;min-width:0}
+.star{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#A7B0BB;font-size:22px;flex-shrink:0}
+.star.on{color:var(--glow)}
+.star:hover{background:var(--sand2)}
+.cbody{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.form{background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.fld>label,.fld>.fl{display:block;font-size:13.5px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.fld .opt{font-weight:500;color:#8A94A1}
+.inp{width:100%;height:48px;border-radius:10px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--cloud);padding:0 13px;font-size:17px;font-weight:650;outline:0}
+.inp:focus{box-shadow:inset 0 0 0 2px var(--sea)}
+textarea.inp{height:140px;padding:11px 13px;line-height:1.5;resize:vertical;font-size:15.5px}
+select.inp{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;font-size:16px}
+.iu{position:relative}
+.iu .u{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--sub);font-weight:650;pointer-events:none}
+.iu .inp{padding-right:52px}
+.dbox{position:relative}
+.dbox .inp{padding-right:52px}
+.dcal{position:absolute;right:4px;top:4px;width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--sea);overflow:hidden}
+.dcal:hover{background:var(--sealt)}
+.dcal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.dnote{font-size:13px;color:var(--sea2);margin-top:5px;font-weight:600;min-height:18px}
+.dnote.bad{color:var(--red)}
+.seg{display:flex;background:var(--sand2);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;height:38px;border-radius:8px;font-weight:650;font-size:14.5px;color:var(--sub);white-space:nowrap;padding:0 8px}
+.seg button.on{background:var(--cloud);color:var(--sea2);box-shadow:0 1px 2px rgba(20,32,43,.12),0 0 0 1px var(--line)}
+.segs{margin-bottom:7px}
+.chk{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;cursor:pointer;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:var(--sea)}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px;align-items:center}
+.row .inp{height:42px;font-size:15px;padding:0 9px;min-width:0}
+.row select.inp{padding-right:26px;background-position:right 7px center}
+.rowh{display:flex;gap:6px;font-size:12.5px;color:var(--sub);font-weight:700;padding:0 2px}
+.rdel{width:34px;height:34px;border-radius:8px;color:#8A94A1;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.rdel:hover{background:var(--redlt);color:var(--red)}
+.radd{height:38px;border-radius:9px;box-shadow:0 0 0 1px dashed var(--line);border:1px dashed var(--line);color:var(--sea2);font-weight:700;font-size:14px}
+/* 결과 */
+.out{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mc{background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:18px}
+.ml{font-size:14px;color:var(--sub);font-weight:650;line-height:1.45}
+.mv{font-size:clamp(30px,5vw,42px);font-weight:900;color:var(--deep);letter-spacing:-.02em;line-height:1.2;margin:4px 0 2px;word-break:keep-all;overflow-wrap:anywhere}
+.ms{font-size:14px;color:var(--sea2);font-weight:650}
+.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.ab{height:38px;padding:0 13px;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--cloud);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.ab:hover{box-shadow:0 0 0 2px var(--sea)}
+.ab.pri{background:var(--sea);color:#fff;box-shadow:none}
+.ab.pri:hover{background:var(--sea2)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.it{background:var(--sand);border-radius:11px;padding:11px 13px;min-width:0}
+.it small{display:block;font-size:12.5px;color:var(--sub);font-weight:650}
+.iv{display:block;font-size:20px;font-weight:850;margin-top:3px;overflow-wrap:anywhere}
+.it em{display:block;font-style:normal;font-size:12.5px;color:var(--sub);margin-top:2px;line-height:1.4}
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.pills.p3{grid-template-columns:repeat(3,1fr)}
+.pill{border:1.5px solid var(--sea);border-radius:11px;text-align:center;padding:8px 4px;background:var(--cloud)}
+.pill small{font-size:12.5px;color:var(--sub);font-weight:650;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill b{font-size:23px;font-weight:850;display:block;color:var(--deep);letter-spacing:2px;line-height:1.3}
+.pill em{font-style:normal;font-size:13.5px;color:var(--sea2);font-weight:700}
+.why{font-size:14px;color:var(--sub);line-height:1.65;background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:12px;padding:12px 14px}
+.why b{color:var(--ink);font-weight:800;margin-right:6px}
+.warn{font-size:14px;color:var(--glowtx);font-weight:650;background:#FCF1EB;border-radius:10px;padding:10px 12px;line-height:1.5}
+.hint{background:var(--sealt);border-radius:12px;padding:16px;color:var(--sea2);font-weight:650;line-height:1.6}
+.err{background:var(--redlt);border-radius:12px;padding:14px 16px;color:var(--red);font-weight:700;line-height:1.5}
+.tblw{background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:12px;overflow:auto;max-height:520px}
+.tblw h5{margin:0;padding:11px 14px 0;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{position:sticky;top:0;background:var(--proof);text-align:left;font-size:12.5px;color:var(--sub);padding:8px 12px;font-weight:750;white-space:nowrap}
+.tbl td{white-space:nowrap;padding:8px 12px;border-top:1px solid #E6E9EE;vertical-align:top}
+.tbl td:first-child{font-weight:700}
+.tbl td:last-child:not(:first-child){white-space:normal;min-width:120px}
+.tbl tr.hl td{background:var(--sealt);color:var(--sea2)}
+.more{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.more>span{font-size:13px;color:var(--sub);font-weight:700;margin-right:2px}
+/* 찾기 결과 */
+.qline{font-size:14.5px;color:var(--sub);margin:12px 2px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qline b{color:var(--ink)}
+.qseg{display:inline-flex;background:var(--sand2);border-radius:9px;padding:2px}
+.qseg button{height:32px;padding:0 11px;border-radius:7px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.qseg button.on{background:var(--cloud);color:var(--sea2);box-shadow:0 0 0 1px var(--line)}
+.rcs{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.rc{background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:16px 18px}
+.rch{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.rch b{font-size:16px;font-weight:850}
+.tag{font-size:12.5px;font-weight:700;color:var(--sea2);background:var(--sealt);border-radius:6px;padding:3px 8px}
+.rc .mv{font-size:clamp(24px,3.6vw,32px)}
+.rc .items{margin-top:10px}
+.rc .why{box-shadow:none;background:none;padding:10px 0 0;border-top:1px dashed var(--line);border-radius:0;margin-top:12px}
+.empty{color:var(--sub);padding:20px 4px;line-height:1.6}
+/* 일반 계산기 */
+.gc{background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.gch{display:flex;justify-content:space-between;align-items:center}
+.gch b{font-size:15px;font-weight:850}
+.gch button{font-size:13px;font-weight:700;color:var(--sea2);padding:4px 6px;border-radius:6px}
+.tape{background:var(--sand2);border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--sub);display:flex;flex-direction:column;gap:5px;min-height:44px;max-height:150px;overflow:auto}
+.tape button{display:flex;justify-content:space-between;gap:10px;text-align:left;width:100%;border-radius:5px}
+.tape button:hover{color:var(--ink)}
+.tape button b{color:var(--ink);font-weight:750;white-space:nowrap}
+.tape .e{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.disp{text-align:right;padding:2px 2px}
+.disp input{width:100%;border:0;outline:0;text-align:right;font-size:16px;color:var(--sub);font-weight:600;background:transparent;font-variant-numeric:tabular-nums}
+.disp .dv{font-size:36px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere;line-height:1.15;min-height:42px}
+.disp .dk{font-size:13px;color:var(--sea2);font-weight:650;min-height:18px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.k{height:52px;border-radius:11px;background:var(--sand2);display:flex;align-items:center;justify-content:center;font-weight:750;font-size:20px;user-select:none}
+.k:active{transform:translateY(1px);background:#E9E2D4}
+.k.op{background:var(--sealt);color:var(--sea2)}
+.k.eq{background:var(--sea);color:#fff}
+.k.sm{font-size:16px}
+/* 기록 · 설정 */
+.panel{background:var(--cloud);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:6px 16px;margin-bottom:14px}
+.panel h3{font-size:15px;margin:12px 0 4px}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E6E9EE;min-height:56px}
+.li:first-of-type{border-top:0}
+.li .lt{flex:1;min-width:0}
+.li .lt b{display:block;font-size:15px;font-weight:750}
+.li .lt span{display:block;font-size:13px;color:var(--sub);margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+.hli{width:100%;text-align:left}
+.hli:hover b{color:var(--sea2)}
+.hday{font-size:13px;font-weight:800;color:var(--sub);margin:16px 2px 6px}
+.tg{width:48px;height:28px;border-radius:14px;background:#C9CFD8;position:relative;flex-shrink:0}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.tg.on{background:var(--sea)}.tg.on::after{left:23px}
+.small{font-size:13px;color:var(--sub);line-height:1.6}
+/* 아래 막대 (휴대폰) */
+.tabs{display:none}
+/* 시트 */
+#sheet{position:fixed;inset:0;background:rgba(11,25,32,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.sh{background:var(--cloud);border-radius:16px;width:min(440px,100%);max-height:86vh;overflow:auto;padding:18px}
+.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.shh b{font-size:17px;font-weight:850}
+.iapp{display:flex;gap:12px;align-items:center;margin:6px 0 14px}
+.iapp img{border-radius:12px}
+.iapp b{display:block;font-size:16px}.iapp span{font-size:13px;color:var(--sub)}
+.isteps{padding-left:20px;line-height:1.75;margin:10px 0}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,32,43,.94);color:#fff;font-weight:650;font-size:14.5px;padding:11px 18px;border-radius:999px;z-index:70;max-width:calc(100vw - 32px);text-align:center}
+/* 반응형 */
+@media (max-width:1180px){.wrap{grid-template-columns:200px minmax(0,1fr) 300px;gap:16px}}
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding:14px 16px calc(84px + env(safe-area-inset-bottom))}
+  .side,.gcp{display:none}
+  .topin{padding:0 14px;height:56px}
+  .logo small,.tbtn.pc{display:none}
+  .cbody{grid-template-columns:minmax(0,1fr)}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--deep);z-index:40;padding-bottom:env(safe-area-inset-bottom)}
+  .tabs button{height:62px;color:var(--deepsub);font-size:12.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+  .tabs button.on{color:#fff}
+  .tabs button.on::before{content:"";position:absolute;top:7px;width:5px;height:5px;border-radius:50%;background:var(--glow)}
+  .srch{height:54px}.srch input{font-size:17px}.srch input::placeholder{font-size:15.5px}
+  input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.out .it{background:var(--cloud);box-shadow:0 0 0 1px var(--line)}
+.mv.sm{font-size:clamp(24px,3.4vw,32px)}
+.kbd{display:none}
+  .grid{grid-template-columns:1fr 1fr}
+  .tile{flex-direction:column;gap:8px;padding:12px}
+  .gcm .keys .k{height:60px}
+}
+@media (max-width:420px){.grid{grid-template-columns:1fr 1fr;gap:7px}.tile b{font-size:14.5px}.pill b{font-size:19px;letter-spacing:1px}.mc{padding:16px}}
+@media print{.top,.side,.gcp,.tabs,.acts,.srch,.chips,.back,.star{display:none!important}.wrap{display:block}}
+</style></head>
+<body>
+<header class="top"><div class="topin">
+ <button class="logo" type="button" data-home="1" aria-label="처음 화면"><span class="appic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01M9 18.5h6"/></svg></span><b>만능 계산기</b><small id="tsub"></small></button>
+ <span class="sp"></span>
+ <button class="tbtn" type="button" id="binst" hidden data-inst-open="1">앱 설치</button>
+ <button class="tbtn pc" type="button" data-view="hist">기록</button>
+ <button class="tbtn pc" type="button" data-view="set">설정</button>
+</div></header>
+<div class="wrap">
+ <nav class="side" id="side" data-ks="side"></nav>
+ <main id="main"><div id="sbox"></div><div id="body"></div></main>
+ <aside class="gcp" id="gcp"></aside>
+</div>
+<nav class="tabs" id="tabs">
+ <button type="button" data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+ <button type="button" data-tab="gc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h6"/></svg>계산기</button>
+ <button type="button" data-tab="hist"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>기록</button>
+ <button type="button" data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
+</nav>
+<div id="sheet" hidden></div>
+<script>
+const LUN=[[30,8,5842,13],[414,0,1874,12],[768,0,3749,12],[1123,5,5706,13],[1506,0,1611,12],[1860,0,2715,12],[2215,4,5462,13],[2599,0,1386,12],[2953,0,2905,12],[3308,2,5970,13],[3692,0,1874,12],[4046,6,6949,13],[4430,0,2853,12],[4784,0,2635,12],[5138,5,4763,13],[5522,0,2733,12],[5877,0,1386,12],[6231,2,2921,13],[6615,0,2985,12],[6970,7,6994,13],[7354,0,3474,12],[7708,0,3365,12],[8062,5,6733,13],[8446,0,2390,12],[8800,0,693,12],[9154,4,5549,13],[9539,0,1748,12],[9893,0,3497,12],[10248,2,7570,13],[10632,0,3730,12],[10986,6,3366,13],[11369,0,1319,12],[11723,0,2647,12],[12078,5,4790,13],[12462,0,2778,12],[12817,0,1748,12],[13171,3,3753,13],[13555,0,1865,12],[13909,7,5779,13],[14293,0,2707,12],[14647,0,1323,12],[15001,6,2651,13],[15385,0,2413,12],[15740,0,2922,12],[16095,4,6996,13],[16479,0,2980,12],[16833,0,2889,12],[17187,2,6803,13],[17571,0,2709,12],[17925,7,5419,13],[18309,0,1325,12],[18663,0,2733,12],[19018,5,5482,13],[19402,0,3506,12],[19757,0,3492,12],[20111,3,7497,13],[20495,0,3402,12],[20849,8,6805,13],[21233,0,2710,12],[21587,0,1366,12],[21941,6,2741,13],[22325,0,2773,12],[22680,0,1746,12],[23034,4,3749,13],[23418,0,3749,12],[23773,0,3658,12],[24127,3,3222,13],[24510,0,2715,12],[24865,7,5462,13],[25249,0,1386,12],[25603,0,2905,12],[25958,5,5970,13],[26342,0,1874,12],[26696,0,1829,12],[27050,4,5707,13],[27434,0,2635,12],[27788,8,4779,13],[28172,0,685,12],[28526,0,1387,12],[28881,6,2921,13],[29265,0,3497,12],[29620,0,3474,12],[29974,4,6949,13],[30358,0,3365,12],[30712,10,6733,13],[31096,0,2646,12],[31450,0,694,12],[31804,6,5549,13],[32189,0,1748,12],[32543,0,3497,12],[32898,5,7570,13],[33282,0,3730,12],[33636,0,3366,12],[33990,3,2646,13],[34373,0,2647,12],[34728,8,4790,13],[35112,0,2906,12],[35467,0,1748,12],[35821,5,3785,13],[36205,0,1865,12],[36559,0,1683,12],[36913,4,5415,13],[37297,0,1323,12],[37651,0,2651,12],[38006,2,5466,13],[38390,0,874,12],[38744,7,6997,13],[39129,0,2980,12],[39483,0,2889,12],[39837,5,6803,13],[40221,0,2709,12],[40575,0,1325,12],[40929,3,2653,13],[41313,0,2733,12],[41668,9,5546,13],[42052,0,1490,12],[42406,0,3493,12],[42761,5,7498,13],[43145,0,3402,12],[43499,0,2709,12],[43853,4,5421,13],[44237,0,1366,12],[44591,0,2741,12],[44946,2,5546,13],[45330,0,1746,12],[45684,6,3749,13],[46068,0,3749,12],[46423,0,3658,12],[46777,5,3222,13],[47160,0,3227,12],[47515,0,1370,12],[47869,3,2773,13],[48253,0,2921,12],[48608,11,5970,13],[48992,0,1874,12],[49346,0,2853,12],[49700,6,5707,13],[50084,0,2635,12],[50438,0,1195,12],[50792,5,1371,13],[51176,0,1389,12],[51531,0,2921,12],[51886,2,6994,13],[52270,0,3474,12],[52624,7,7461,13],[53008,0,3365,12],[53362,0,2637,12],[53716,5,5293,13],[54100,0,694,12],[54454,0,1461,12],[54809,3,1449,11]];
+const JQ0=1,JQS="0005p3000m280012gr001iyd001zjl002g9r002x4s003e5f003vav004cl4004tyq005bf3005swa006adc006rse00794j007qcg0087fk008odd00955v009ltf00a2cn00aisj00az6500bfit00bvvs00ccaf00csrw00d9da00dq3b00e6yk00enz100f54q00fmes00g3so00gl8r00h2q700hk6z00i1ma00iiy700j06a00jh9800jy7600kezm00kvna00lc6h00lsmg00m90000mpcr00n5pn00nm4e00o2lr00oj7700ozx400pgsd00pxss00qeye00qw8h00rdm700rv2f00scjm00su0l00tbfm00tsrt00u9zm00ur2v00v80l00votb00w5gt00wm0b00x2g500xitz00xz6j00yfjp00yvy700zcfs00zt0y0109r2010qm10117mm011os1012629012nfv0134w4013mdc0143ua014l9f0152lh015jti0160wj016huh016ymz017fap017vtx018c9z018snk01990d019pd901a5s001am9c01b2ur01bjkm01c0fu01chg601cylu01dfvs01dx9o01eepr01ew7701fdo101fv3b01gcfc01gtnd01haqg01hrob01i8gv01ip4g01j5nr01jm3p01k2hd01kiu301kz7301lflr01lw3801mcol01mtel01na9q01nra701o8fq01oppv01p73h01pojr01q60v01qnhx01r4ww01rm9401s3gx01skk501t1hv01tiaj01tyy101ufhg01uvxa01vcb301vsnp01w90v01wpff01x5x201xmic01y38g01yk3j01z14301zi9k01zzjo020gxc020ydh021fur021xbk022eqr022w2p023das023udq024bbq024s460258ry025pb50265r9026m4t0272hn027iui027z9a028fqm028wc3029d1w029tx602aaxh02as3502b9d302bqqw02c86y02cpob02d75502dokb02e5wf02en4e02f47k02fl5e02g1y302gilo02gz5402hfkz02hvyr02icbd02isog02j92z02jpkh02k65p02kmvr02l3qr02lkrb02m1wq02mj6y02n0kj02ni0v02nzi002ogz202oye202pfq802pwy402qe1a02quz202rbro02rsfa02s8ym02spej02t5s902tm4x02u2hy02uiwk02uze202vfzc02vwpc02wdkh02wukx02xbqi02xt0k02yaed02yruh02z9bv02zqso03087y030pjv0316ry031nuw0324sv032lla033291033is8033z8a034flv034vyp035cbm035sqf03697s036pt80376j2037nea0384el038lk70392u6039k7w03a1o003aj5903b0m603bi1903bzdf03cgla03cxoi03dem903dvez03ec2h03esly03f91s03fpfn03g5s803gm5f03h2jy03hj1k03hzmq03igcu03ix7s03je8b03jvdo03kcnu03ku1d03lbhn03lsys03mafs03mruw03n97003nqf103o7i503oog203p58m03plwb03q2fj03qivj03qz9503rflv03rvyt03scdh03ssuv03t9g803tq6503u71c03uo1o03v57b03vmh903w3v303wlb403x2sk03xk9d03y1op03yj0p03z08t03zhbv03zy9u040f2e040vq2041c9c041spa04292w042pfl0435sj043m760442ok044j9w044zzt045guz045xve046f0y046wb1047dop047v4x048cm2048u33049bi3049suc04aa2604ar5g04b83704bovy04c5jh04cm2z04d2it04diwm04dz9604efmb04ew0t04fcid04ft3j04g9tm04gqol04h7p504houk04i64p04inib04j4yj04jmfr04k3wm04klbt04l2nt04ljvw04m0yx04mhwy04myph04nfdb04nvwk04occp04osqa04p93404ppfz04q5up04qmbz04r2xc04rjn304s0i904shig04syo204tfxy04txbs04uert04uw9704vdq204vv5b04wche04wtph04xasn04xrqk04y8j904yp6x04z5qd04zm6b0502k3050iwr050z9t051fod051w5t052cr1052tgy053abx053rcc0548hp054prt05575d055olo05662t056njx0574yy057mb80583j4058kme0591k7059icx059z0i05afjx05avzu05bcdm05bsq905c93d05cphx05d5zg05dmko05e3ap05ek5p05f16505fibl05fzlm05ggzb05gyfe05hfwq05hxdj05iesu05iw4t05jdcz05jug005kbe205ks6j05l8uc05lpdk05m5to05mm7905n2k405nix005nzbt05oft405owek05pd4d05ptzl05qazt05qs5e05r9f905rqsy05s88z05spq805t77305tom705u5yd05un6b05v49l05vl7g05w20805winu05wz7e05xfna05xw1505ycdr05ysqw05z95f05zpmz060685060my70613t4061ktm0621yy062j930630mk063i2t063zjw064h0w064yfy065fs4065x03066e3b066v19067btx067shn068911068ph10695ur069m7g06a2kg06aiz206azgg06bg1r06bwrn06cdmq06cun306dbsn06dt2l06eage06erwf06f9du06fqum06g89y06gplx06h6u206hnx406i4v506ilno06j2bg06jiur06jzau06kfog06kw1906lce606lssw06m9a706mpvl06n6le06nngk06o4gw06olmg06p2wg06pka506q1qb06qj7i06r0oi06ri3j06rzfr06sgnl06sxqv06teom06tvhe06uc4x06usog06v94b06vpi706w5us06wm7z06x2mi06xj4406xzp906ygfc06yxaa06zeas06zvg4070cqa070u3u071bk2071t19072ai7072rxd07399g073qhi0747kl074oil0755b4075lyx0762i7076iya076zbw077foq077w1m078cgc078sxn0799j0079q8s07a73x07ao4507b59q07bmjl07c3xe07clde07d2uu07dkbo07e1r007ej3307f0b907fhef07fycf07gf5207gvss07hcc507hss407i95t07ipih07j5vg07jma107k2rf07kjco07l02k07lgxl07lxxy07mf3d07mwdg07ndr107nv7b07ocoh07ou5l07pbko07pswz07qa4x07qr8a07r86407royw07s5mh07sm5y07t2ls07tizl07tzc507ufp807uw3o07vcl607vt6b07w9wc07wqra07x7rr07xox507y67807ynkw07z51107zmic0803z8080lej0812ql081jys08211v082hzz082ysj083fge083vzn084cfs084stc085966085pj00865xq086mey08730b087jq10880l6088hlc088yqw089g0q089xeh08aeuh08awbt08bdso08bv7w08cck108cts308dave08drtc08e8m608ep9v08f5tf08fm9e08g2n908gizw08gzcz08hfri08hw8y08icu208itjz08jaeu08jrf708k8kh08kpuj08l78008looa08m65d08mnmg08n51j08nmdt08o3lt08okp408p1n308pifu08pz3k08qfn108qw3208rcgu08rstj08s96k08spl408t62j08tmnp08u3dk08uk8i08v18s08vie708vzo408wh1t08wyhu08xfz808xxg208yevf08yw7h08zdfp08zuit090bgx090s9i0918xd091pgo0925wt092maf0932na093j06093zew094fw6094whj095d7a095u2f096b2m096s840979hz097qvm0988bo098psv09979t099oow09a61509an9309b4cg09blab09c23509ciqr09czac09dfq809dw4409ecgq09estw09f98f09fppz09g6b409gn1509h3w109hkwh09i21q09ijbt09j0pa09ji5g09jzmj09kh3h09kyik09lfuq09lx2s09me5z09mv4109nbwp09nskk09o93y09opk209p5xr09pmaj09q2nh09qj2409qzjg09rg4q09rwui09sdpk09supr09tbv909tt5309uait09urys09v9g509vqwx09w8c809wpoa09x6wh09xnzn09y4xq09ylqf09z2e909zixo09zzds0a0frh0a0w490a1ch60a1svt0a29d40a2pyd0a36o50a3nj60a44jg0a4lov0a52yu0a5kcf0a61sm0a6j9s0a70qt0a7i5v0a7zi60a8gq20a8xtf0a9er90a9vk30aac7p0aasra0ab9760abpl20ac5xn0acmas0ad2p90adj6s0adzrv0aeghv0aexcq0afed60afvih0agcsk0agu650ahbmb0aht3k0aiakh0airzp0aj9bs0ajqjx0ak7n10akol30al5do0alm1i0am2kt0amj0z0amzel0anfrg0anw4c0aocj30aot0d0ap9lq0apqbf0aq76j0aqo6o0ar5c60armly0as3zp0aslfn0at2x00atkdu0au1t30auj580av0dc0avhgl0avyek0awf7c0awvv20axcek0axsuk0ay98d0aypl20az5y40azmco0b02u30b0jfa0b10550b1h020b1y0e0b2f5o0b2wfo0b3dt50b3v9d0b4cqh0b4u7k0b5bmn0b5syz0b6a700b6rae0b788b0b7p150b85ot0b8m8b0b92o80b9j210b9zem0bafro0baw650bbcnl0bbt8p0bc9yl0bcqti0bd7tv0bdoz80be6970benmu0bf52x0bfmka0bg4150bglgj0bh2sm0bhk0w0bi1410bii280biyuu0bjfiq0bjw210bkci60bksvq0bl98j0blplc0bm6010bmmh80bn32k0bnjs90bo0nd0bohnj0boyt20bpg2x0bpxgm0bqewn0bqwdx0brduu0brva10bscm90bstub0btaxo0btrvm0bu8oi0bupc70bv5vs0bvmbq0bw2pl0bwj270bwzfa0bxftq0bxwb70bycw90bytm70bzah00bzrhe0c08mn0c0pwq0c17a60c1oqf0c267j0c2nol0c353o0c3mfx0c43o00c4krb0c51pd0c5ii50c5z600c6fpi0c6w5l0c7cjd0c7sw30c89920c8pnm0c964x0c9mq20ca3fs0cakap0cb1av0cbig90cbzq20cch3r0ccyjr0cdg160cdxi00ceexf0cew9j0cfdhu0cful10cgbj80cgsbx0ch8zv0chpja0ci5zh0cimd50cj2pz0cjj2w0cjzhj0ckfyr0ckwjz0cld9n0clu4m0cmb4q0cmsa40cn9jz0cnqxk0co8do0copuw0cp7by0cpor30cq63g0cqnbh0cr4ex0crlcu0cs25r0csite0cszd00ctfsx0ctw6u0cucjf0cuswl0cv9b10cvpsk0cw6dm0cwn3k0cx3yc0cxkyq0cy23x0cyjdy0cz0rf0czi7l0czzor0d0h5q0d0ykx0d1fx40d1x5b0d2e8k0d2v6q0d3bzf0d3snc0d496p0d4pmv0d560k0d5mde0d62qb0d6j500d6zma0d7g7l0d7wxa0d8dsb0d8usf0d9bxu0d9t7k0daal80das140db9if0dbqz70dc8ei0dcpqm0dd6yu0ddo240de5090delt30df2gz0dfj0i0dfzgm0dgfuf0dgw760dhck60dhsys0di9g40diq1a0dj6r20djnlz0dk4m70dklrh0dl31e0dlkeu0dm1v00dmjc20dn0t40dni860dnzki0dogsj0doxvz0dpety0dpvmw0dqcam0dqsu90dr9a80drpo50ds60r0dsmdv0dt2sa0dtj9r0dtzus0dugko0duxfh0dveft0dvvl30dwcv20dwu8m0dxboq0dxt600dyamv0dys260dz9ea0dzqmj0e07pp0e0onw0e15gj0e1m4i0e22nv0e2j430e2zhq0e3fum0e3w7h0e4cm70e4t3e0e59op0e5qed0e679f0e6o9i0e75f00e7mos0e842h0e8lig0e92zq0e9kgl0ea1vt0eaj7z0eb0g20ebhjd0ebyhd0ecfa70ecvxy0edchj0edsxj0ee9bf0eepo40ef6180efmfr0eg2x80egjic0eh0880ehh320ehy3e0eif8l0eiwil0ejdw00ejvc80ekcta0ekuad0elbpf0elt1q0ema9r0emrd40en8b40enp3y0eo5rr0eomba0ep2rc0epj550epzhu0eqfuv0eqw9e0ercqr0ertbv0esa1o0esqwk0et7wr0etp220eu6bx0eunpj0ev55i0evmmv0ew43q0ewlj40ex2v80exk3l0ey16s0eyi510eyyxp0ezflo0ezw510f0cl80f0syu0f19bo0f1poi0f26360f2mkc0f335l0f3jv80f40q90f4hqc0f4yvs0f5g5l0f5xj80f6eza0f6wgj0f7dxj0f7vcq0f8cp20f8tx40f9b0l0f9ryk0fa8rh0fapf60fb5ys0fbmep0fc2sl0fcj550fczi80fdfwm0fdwe30fecz30fetp00ffajr0ffrk50fg8pc0fgpze0fh7cu0fhot20fi6a70finr80fj56e0fjmio0fk3qu0fkku50fl1sb0flil20flz8z0fmfsg0fmw8l0fncma0fnsz20fo9bz0fopqk0fp67t0fpmsz0fq3in0fqkdk0fr1dn0frij00frzsr0fsh6f0fsymc0ftg3p0ftxkh0fuezv0fuwbz0fvdk90fvunj0fwblr0fwsek0fx92j0fxpm20fy6290fymg10fz2su0fzj5s0fzzkd0g0g1l0g0wmq0g1dcd0g1u780g2b7c0g2scl0g39mf0g3qzw0g48g00g4px50g57e80g5otd0g665s0g6ndu0g74hc0g7lfc0g828c0g8iw20g8zfr0g9fvq0g9w9o0gacm90gasze0gb9ds0gbpv80gc6g70gcn610gd40r0gdl100ge2660gejg30gf0tk0gfi9o0gfzqw0ggh7v0ggyn60ghfze0ghx7p0gieaz0giv980gjc1y0gjspx0gk99b0gkppj0gl6370glmg20gm2sx0gmj7l0gmzot0gnga20gnwzo0goduo0gouup0gpc040gpt9s0gqang0gqs3b0gr9km0grr1g0gs8gq0gspsx0gt7140gto4h0gu52m0gulvi0gv2jc0gvj2y0gvzj00gwfwv0gww9l0gxcmn0gxt160gy9ik0gyq3o0gz6th0gznob0h04oj0h0ltq0h133n0h1kh00h21x60h2je70h30v80h3iab0h3zmn0h4gup0h4xy70h5ew90h5vp80h6cd20h6swq0h79cs0h7pqo0h863b0h8mgd0h92ut0h9jc60h9zx60hagmz0haxhq0hbehx0hbvn50hccx00hcuaj0hdbqj0hdt7t0heaoo0hes420hf9g60hfqoj0hg7rs0hgoq40hh5iv0hhm6x0hi2qc0hij6m0hizka0hjfx60hjwa00hkcon0hkt5s0hl9r00hlqgk0hm7bj0hmobj0hn5gx0hnmqo0ho44b0holkb0hp31l0hpkij0hq1xs0hqja20hr0i60hrhln0hryjn0hsfcm0hsw0d0htck10htt020hu9dz0hupqm0hv63q0hvmi60hw2zl0hwjkm0hx0ag0hxh560hxy5h0hyfam0hywkm0hzdy00hzve80i0cvc0i0uce0i1brk0i1t3v0i2ac00i2rfe0i38dh0i3p6c0i45u80i4mdr0i52tv0i5j7o0i5zkg0i6fxg0i6wc10i7ctc0i7teg0i8a450i8qz00i97z20i9p4d0ia6e30ianro0ib57k0ibmox0ic45q0icll50id2x90idk5m0ie18w0iei770ieyzz0iffnz0ifw7h0igcnp0igt1f0ih9ea0ihpr60ii65u0iimn10ij3880ijjxu0ik0sr0ikhss0ikyy20ilg7u0ilxlc0imf1d0imwij0indzl0inves0iocr70iotzb0ipb2w0ips0x0iq8ty0iqphq0ir61e0irmhd0is2va0isj7u0iszky0itfzb0itwgq0iud1o0iutri0ivam70ivrmh0iw8rm0iwq1l0ix7f00ixov60iy6cc0iyntd0iz58n0izmky0j03t90j0kwm0j11uw0j1inp0j1zbq0j2fv60j2wbd0j3cp10j3t1u0j49ep0j4pta0j56ag0j5mvm0j63l80j6kg60j71g70j7ill0j7zva0j8h8y0j8you0j9g660j9xmz0jaf2c0jawei0jbdmt0jbuq60jcboe0jcshb0jd95a0jdpov0je6510jemiv0jf2vm0jfj8l0jfzn50jgg4e0jgwph0jhdf50jhu9y0jiba20jisf90jj9p40jjr2j0jk8io0jkpzr0jl7gt0jlovx0jm68c0jmngf0jn4jz0jnli10jo2b30joiyy0jozip0jpfys0jpwcr0jqcpe0jqt2h0jr9gv0jrpy80js6j50jsn8v0jt43i0jtl3o0ju28r0jujim0jv0w20jvic40jvztd0jwhab0jwypp0jxg1x0jxxab0jyedn0jyvc00jzc4s0jzssw0k09cd0k0pso0k166d0k1mja0k22w50k2jas0k2zrx0k3gd30k3x2l0k4dxi0k4uxf0k5c2r0k5tcd0k6apz0k6s5w0k79n80k7r440k88jg0k8pvr0k973z0k9o7g0ka55l0kalyk0kb2mf0kbj620kbzm50kcg010kcwcp0kdcps0kdt4a0ke9ln0keq6o0kf6wg0kfnr60kg4re0kglwh0kh36e0khkjq0ki1zv0kijgx0kj0y00kjid40kjzpi0kkgxn0kky150klezb0klvs90kmcg60kmszt0kn9fx0knpts0ko66i0komjj0kp2y10kpjfd0kq00f0kqgq40kqxkw0krekz0krvq60ksczw0ksudd0ktbt90kttai0kuarb0kus6o0kv9it0kvqr80kw7uj0kwosw0kx5lq0kxm9v0ky2te0kyj9p0kyzng0kzg0c0kzwd70l0cru0l0t8z0l19u50l1qjo0l27ek0l2oej0l35jt0l3mth0l44700l4lmy0l53450l5kl30l620a0l6jco0l70kt0l7hoe0l7ymh0l8ffj0l8w3d0l9cn40l9t350la9h40laptq0lb66u0lbml70lc32l0lcjnh0ld0da0ldh7w0ldy850lefd70lewn50lfe0j0lfvgp0lgcxt0lguev0lhbu30lht6e0liaen0liri20lj8ga0ljp950lk5x50lkmgo0ll2ww0lljan0llzng0lmg0e0lmwey0lncw60lntha0loa6w0lor1q0lp81q0lpp710lq6gp0lqnub0lr5a70lrmrj0ls48c0lslnq0lt2zv0ltk870lu1bi0lui9s0luz2n0lvfqn0lvwa70lwcqf0lwt470lx9h10lxptz0ly68l0lympt0lz3ay0lzk0k0m00vd0m0hve0m0z0l0m1gad0m1xns0m2f3u0m2wky0m3e200m3vh60m4ctl0m4u1p0m5b5a0m5s3d0m68wg0m6pk90m76400m7mk10m82xz0m8jal0m8zno0m9g210m9wje0mad4a0matu20mbaoo0mbrou0mc8tw0mcq3q0md7h40mdox70me6ef0menve0mf5as0mfmn30mg3vi0mgkyw0mh1xa0mhiq50mhze80mifxp0miwdz0mjcrn0mjt4h0mk9ha0mkpvw0ml6cz0mlmy40mm3nl0mmkig0mn1id0mninp0mnzxb0mohax0moyqu0mpg860mpxp20mqf4g0mqwgr0mrdp30mrusk0msbqt0mssjt0mt97r0mtpre0mu67i0mumlc0mv2y10mvjb00mvzpg0mwg6p0mwwro0mxdhc0mxuc10mybc60mysha0mz9r50mzr4i0n08ko0n0q1r0n17iv0n1oy00n26ah0n2nin0n34m90n3lkf0n42di0n4j1f0n4zl60n5g1a0n5wf70n6crv0n6t4x0n79jc0n7q0m0n86lj0n8nb60n945t0n9l5u0na2ax0najko0nb0y30nbie10nbzvb0nchc60ncyrl0ndg3s0ndxc90neefm0neve20nfc6y0nfsv50ng9eq0ngpv40nh68v0nhmlt0ni2yo0nijdb0nizud0njgfh0njx4w0nkdzp0nkuzj0nlc4r0nlteb0nmaru0nms7q0nn9oz0nnr5x0no8l80nopxn0np75x0npo9j0nq57q0nqm0u0nr2oq0nrj8i0nrzom0nsg2l0nswf90ntcsd0ntt6r0nu9o30nuq900nv6yp0nvnta0nw4te0nwlye0nx3890nxklj0ny21o0nyjiq0nz0zu0nzif20nzzri0o0gzs0o0y3c0o1f1m0o1vum0o2cim0o2t290o39ig0o3pwb0o46930o4mm20o530l0o5jhu0o602w0o6gsi0o6xn90o7en90o7vsg0o8d220o8ufk0o9bvd0o9tcn0oaatf0oas8u0ob9l00obqtf0oc7wt0ocov70od5o40odmc90oe2vu0oejc60oezpz0ofg2v0ofwfr0ogcue0ogtbk0oh9wq0ohqm90oi7h30oioh10oj5m80ojmvw0ok49b0oklp90ol36c0olknc0om22h0omjew0on0n20onhqp0onyou0oofi10oow5y0opcps0opt5w0oq9jw0oqpwj0or69n0ormo00os35d0osjq70ot0fx0othah0otyan0ouffn0ouwph0ove2t0ovviw0owd000owuh00oxbwa0oxt8m0oyagz0oyrkg0oz8iu0ozpbr0p05zw0p0mji0p12zt0p1jdl0p1zqg0p2g3c0p2whx0p3cz10p3tk40p4a9l0p4r4e0p584a0p5p9k0p66j60p6nwr0p75cn0p7mtz0p84at0p8lq80p932g0p9kat0pa1e80paicj0paz5h0pbfti0pbwd50pcctd0pct780pd9k00pdpwz0pe6bj0pemsr0pf3dt0pfk3e0pg0y50pghy60pgz3a0phgd30phxqg0pif6k0piwnn0pje4r0pjvjx0pkcwe0pku4j0plb850pls690pm8zc0pmpn80pn66z0pnmn30po3120pojdq0pozqu0ppg590ppwmm0pqd7i0pqtx70prars0prrrv0ps8wv0psq6m0pt7jz0ptozy0pu6h60puny30pv5dh0pvmpr0pw3y70pwl1m0px2020pxisx0pxzh40pyg0n0pywh00pzcuq0pzt7m0q09kg0q0pz30q16g60q1n1b0q23qq0q2klk0q31le0q3iqm0q40060q4hdp0q4ytk0q5gav0q5xrs0q6f750q6wjj0q7drw0q7uvh0q8btr0q8smu0q99as0q9pui0qa6al0qamoh0qb3140qbje50qbzsi0qcg9s0qcwuo0qddkc0qduey0qebf20qesk20qf9tx0qfr780qg8ne0qgq4h0qh7lm0qhp0t0qi6dc0qinll0qj4p80qjlni0qk2gl0qkj4l0qkzoa0qlg4g0qlwia0qmcuz0qmt7x0qn9mb0qnq3j0qo6og0qone10qp48p0qpl8p0qq2du0qqjni0qr10z0qrigw0qrzy60qshf00qsyug0qtg6n0qtxf50queij0quvh00qvc9x0qvsy50qw9hq0qwpy40qx6bv0qxmos0qy31m0qyjg70qyzx90qzgic0qzx7q0r0e2i0r0v2c0r1c7i0r1th30r2auk0r2sah0r39ro0r3r8o0r48nx0r4q0d0r578m0r5oca0r65ai0r6m3q0r72ro0r7jbk0r7zro0r8g5q0r8wid0r9cvg0r9t9r0ra9r10raqbt0rb71f0rbnvw0rc4vx0rcm0t0rd3am0rdknu0re23y0rejl20rf1260rfihh0rfztx0rgh2c0rgy5x0rhf4b0rhvxc0riclh0rit550rj9lg0rjpz90rk6c30rkmp00rl33i0rljkn0rm05m0rmgv20rmxpr0rnepk0rnvup0rod480rouhq0rpbxk0rptew0rqavr0rqsb80rr9ni0rrqvz0rs7zg0rsoxw0rt5qw0rtmf00ru2yn0rujey0ruzsr0rvg5l0rvwii0rwcx30rwte80rx9za0rxqos0ry7jh0ryoje0rz5oh0rzmy50s04bh0s0lrh0s138j0s1kpl0s224r0s2jha0s30ph0s3ht70s3yrf0s4fkn0s4w8l0s5csg0s5t8k0s69mm0s6pz90s76cd0s7mqq0s83820s8jsv0s90ij0s9hd00s9yd20safhz0sawrp0sbe4y0sbvkw0scd200scuix0sdby90sdtak0seaj10sermj0sf8l10sfpe10sg62b0sgmly0sh32e0shjg60shzt40sig5z0siwkk0sjd1m0sjtmo0skac10skr6s0sl86k0slpbq0sm6l80smnyq0sn5ei0snmvs0so4cn0sols10sp34c0spkcr0sq1gc0sqiep0sqz7t0srfvv0srwfn0sscvw0sst9t0st9mk0stpzk0su6e00sumv70sv3g40svk5o0sw1090swi080swz580sxgf00sxxsa0syf8e0sywpg0sze6k0szvlr0t0cya0t0u6i0t1ba60t1s8f0t291l0t2ppl0t369d0t3mpk0t433j0t4jg80t4zta0t5g7p0t5woz0t6d9u0t6tzg0t7au10t7ru10t88z10t8q8p0t97m30t9p1z0ta6j80tao020tb5fh0tbmrq0tc4070tcl3m0td2240tdiv10tdzj90teg2u0tewj90tfcx10tfta00tg9mv0tgq1i0th6il0thn3p0ti3t40tiknv0tj1no0tjisu0tk02c0tkhfs0tkyvn0tlgcv0tlxtt0tmf940tmwlj0tndtv0tnuxj0tobvt0tosp00tp9cz0tppwt0tq6cy0tqmqy0tr33m0trjgo0trzv00tsgca0tswx40ttdmq0ttuh80tubh90tusm60tv9vy0tvr960tw8pa0twq6d0tx7nh0txp2r0ty6fa0tynno0tz4rd0tzlpr0u02iv0u0j6z0u0zqp0u1g6y0u1wks0u2cxj0u2tag0u39ov0u3q600u46qx0u4ngf0u54b20u5lax0u62g20u6jpn0u71340u7iiz0u800c0u8hh60u8ywo0u9g8y0u9xhi0uael00uavji0ubcci0ubt0q0uc9kd0ucq0q0ud6eh0udmrc0ue3460uejip0uezzr0ufgks0ufxa60uge4w0ugv4q0uhc9v0uhtjh0uiaww0uiscv0uj9u10ujrb30uk8qc0ukq2v0ul7b40uloev0um5d50umm6e0un2ue0unjeb0unzug0uog8j0uowl60upcya0uptck0uq9tu0uqqel0ur7460urnyk0us4yk0usm3f0ut3d50utkqd0uu26e0uujni0uv14j0uvijv0uvzwa0uwh4r0uwy8d0uxf6v0uxvzy0uyco80uyt7y0uz9od0uzq280v06f50v0ms10v136l0v1jnm0v208l0v2gxx0v2xsk0v3esa0v3vxd0v4d6s0v4uk90v5c010v5thc0v6ay80v6sdq0v79q30v7qyl0v88270v8p0o0v95ts0v9mhx0va31o0vajhz0vazvv0vbg8o0vbwln0vcd040vcth90vda260vdqrn0ve7m70veom30vf5r20vfn0p0vg4dy0vgltz0vh3b10vhks60vi27e0vijk00vj0sb0vjhw30vjyue0vkfnn0vkwbo0vlcvj0vltbp0vm9pp0vmq2d0vn6fg0vnmts0vo3b30vojvw0vp0li0vphg00vpyfz0vqfkw0vqwuk0vre7t0vrvnp0vsd4u0vsulq0vtc140vttdf0vualy0vurpg0vv8o10vvph10vw65c0vwmp00vx35g0vxjj90vxzw70vyg920vywno0vzd4p0vztpr0w0af40w0r9u0w189k0w1pep0w26o50w2o1k0w35hc0w3myk0w44fe0w4lur0w53740w5kfj0w61j70w6ihl0w6zat0w7fyx0w7wit0w8cz20w8td20w99pr0w9q2s0wa6h50wamyc0wb3j40wbk8n0wc1340wci320wcz7y0wdgho0wdxuv0wefay0wewrz0wfe940wfvoc0wgd0w0wgu980whbcy0whsbc0wi94k0wipsp0wj6cj0wjmst0wk36r0wkjji0wkzwi0wlgaw0wlws10wmdcv0wmu2c0wnawv0wnrwq0wo91q0woqbb0wp7op0wpp4k0wq6lv0wqo2q0wr5i70wrmuh0ws4300wsl6h0wt2510wtiy00wtzma0wug5x0wuwmc0wvd050wvtd20ww9px0wwq4j0wx6lj0wxn6l0wy3vx0wykqm0wz1qd0wzivg0x004z0x0hid0x0yya0x1gfg0x1xwg0x2fbr0x2wo90x3dwk0x3v0b0x4byl0x4sru0x59fu0x5pzq0x66fw0x6mty0x736m0x7jjr0x7zy30x8gfd0x8x040x9dpp0x9uk30xabk20xasou0xb9yj0xbrbo0xc8rp0xcq8r0xd7pt0xdp540xe6hm0xenq30xf4tr0xfls90xg2le0xgj9m0xgztd0xhg9q0xhwnm0xid0g0xitdc0xj9ru0xjq8w0xk6tt0xknj70xl4ds0xlldj0xm2ik0xmjrz0xn15f0xnil60xo02h0xohjc0xoyyv0xpgb70xpxjt0xqenf0xqvlz0xrcf30xrt3c0xs9n10xsq3e0xt6h70xtmu00xu36v0xujlc0xv02d0xvgna0xvxco0xwe790xwv730xxcc30xxtlo0xyayz0xysez0xz9w20xzrd60y08sg0y0q520y17de0y1oh80y25fk0y2m8w0y32wy0y3jgw0y3zx20y4gb30y4wnq0y5d0s0y5tf10y69wa0y6qgz0y776j0y7o0x0y850w0y8m5q0y93ff0y9ksn0ya28l0yajpp0yb16n0ybim10ybzye0ych6x0ycyai0ydf940ydw270yecqk0yetaa0yf9qs0yfq4m0yg6hk0ygmuf0yh38z0yhjpz0yi0ay0yih080yixuu0yjeuh0yjvzk0ykd8x0ykumd0ylc240yltje0ymb090ymsfp0yn9s20ynr0k0yo8490yop2q0yp5vz0ypmk60yq3420yqjke0yqzye0yrgb60yrwo60ysd2k0ystjp0yta4h0ytqtw0yu7ob0yuoo50yv5sz0yvn2l0yw4fr0ywlvs0yx3cu0yxktz0yy2990yyjlw0yz0ua0yzhy40yzywj0z0fpu0z0wdy0z1cxv0z1te40z29s60z2q4v0z36hx0z3mwa0z43dh0z4jy90z50nq0z5hi50z5yi00z6fmv0z6wwf0z7e9p0z7vpk0z8d6s0z8uno0z9c360z9tfi0zaao50zarro0zb8qb0zbpjd0zc67p0zcmre0zd37u0zdjln0zdzyl0zegbf0zewq10zfd710zfts20zgahd0zgrc20zh8br0zhpgu0zi6q90zio3n0zj5jf0zjn0m0zk4hj0zklww0zl39d0zlkhs0zm1lk0zmijy0zmzd90zng1d0znwlc0zod1k0zotfm0zp9sc0zpq5f0zq6jr0zqn0z0zr3lq0zrkb90zs15m0zsi5j0zszab0ztgjz0ztxx30zufd30zuwu20zveb50zvvqe0zwd2x0zwubd0zxbf50zxsdn0zy96x0zypv60zz6f20zzmvg10039f100jm8100zz7101gdm101wup102dfj102u4x103azf103rz5104944104qdk1057qy105p6p1066o0106o4u1075kd107mwp10845b108l8w10927i109j0m109zoy10ag8p10awp510bd2z10btfw10c9sr10cq7a10d6o910dn9710e3yi10ekt310f1st10fixt10g07c10ghko10gz0m10hghr10hxyu10ife410iwqq10jdz310jv2x10kc1910ksul10l9in10lq2m10m6it10mmww10n39j10njmn10o00y10ogi710ox2w10pdsg10pumt10qbmq10qsri10ra1610rrec10s8uc10sqbe10t7sf10tp7r10u6k810unsq10v4wd10vluy10w2o210wjcd10wzw410xgck10xwqf10yd3c10ytg810z9us10zqbt1106ws110nm31114go111lgc1122ld112juq113185113inv114055114hm0114z1i115gdw115xmh116eq6116voq117chy117t671189q1118q6d1196ka119mx211a39z11ajoe11b05f11bgq911bxfm11cea311cv9v11dceq11dtob11eb1i11eshi11f9yk11frfq11g8v011gq7p11h7g411hok211i5ih11imbv11j30011jjjy11k00611kge711kwqt11ld3u11lti311m9z811mqjw11n79d11no3q11o53l11om8f11p3i111pkva11q2b711qjse11r19c11riou11s01811sh9v11sydi11tfc711tw5b11uctp11utdf11v9tx11vq7q11w6kn11wmxf11x3by11xjsv11y0dt11yh3111yxxm11zex911zw2b120dbo120up3121c4w121tm5122b32122sih1239uy123r3g124878124p5q1255z3125mna126379126jnk12701n127ged127wre128d5q128tmu129a7j129qwx12a7r812aor012b5vp12bn5a12c4id12clyd12d3fd12dkwi12e2bs12ejof12f0ww12fi0r12fyza12gfsn12gwgx12hd0w12htha12i9vc12iq8412j6l512jmzi12k3gm12kk1c12l0qo12lhl012lykp12mfpi12mwyw12nec612nvrx12od9612ouq212pc5m12pti112qaqq12qrud12r8t312rpm812s6an12smue12t3aw12tjor12u01p12ugej12uwt212vda012vtuy12wak612wreq12x8eb12xpj912y6sn12yo5x12z5lq12zn2v1304jw130lz91313bu131kkb1321o7132imn132zg2133g47133wo8134d4g134tik1359v8135q8b1366mm136n3u1373oj137ke113818c138i87138zcw139gmi139xzk13affi13awwg13bedh13bvsr13cd5913cudr13dbhj13dsg413e99e13epxr13f6hn13fmy413g3c213gjoy13h01w13hggd13hwxf13idia13iu7l13jb2313js1q13k96o13kqg013l7tc13lp9013m6q813mo7013n5mi13nmyu13o47g13olb413p29s13pj3113pzrf13qgbb13qwrs13rd5p13rtil13s9vh13sq9y13t6qx13tnbr13u41013ukvh13v1v513vj0013w09h13whmp13wz2m13xgjo13xy0s13yfg213ywsp13ze1413zv51140c3g140sww1419l2141q531426ld142mzh1433c6143jp914403i144gkp144x5c145dus145up2146box146stn147a39147rgf1488wd148qdh1497uh149p9w14a6mc14anux14b4yk14blx814c2qd14cjeq14czyi14dgf014dwsv14ed5t14etio14f9x814fqe714g6z514gnod14h4iy14hlij14i2nj14ijwv14j1a914jipz14k07a14kho514kz3n14lgg314lxon14mese14mvqx14nck714nt8g14o9sd14oq8p14p6mp14pmzi14q3ci14qjqw14r07z14rgsq14rxi314secg14svc714tcgx14ttqg14ub3k14usji14va0j14vrho14w8wy14wq9o14x7i414xom214y5kk14yme014z32814zjm815002j150ggl150wta151d6b151tkl152a1q152qme1537bs153o6315455u154mam1553k3155kxb1562d4156juc1571ba157iqu15803a158hc1158yfq159fei159w7p15acw515atfw15b9we15bqa715c6n315cmzu15d3ec15djv715e0g315eh5915exzt15fezd15fw4d15gddq15gur315hc6w15hto415ib5415iskk15j9x515jr5p15k89m15kp8515l61l15lmpt15m39u15mjq415n04715nggv15nwtw15od8515otp915pa9v15pqza15q7tj15qotc15r5y115rn7m15s4ko15sm0o15t3ho15tkys15u2e315ujqp15v0z715vi3315vz1p15wfv315wwjg15xd3f15xtjw15y9xx15yqas15z6nq15zn241603j5160k3v1610t5161hnh161yn3162frw162x18163eei163vu7164dbh164usb165c7w165tkb166at1166rwr1678vi167por1686d9168mx41693do169jrl16a04j16aghd16awvv16bdcr16btxl16camq16crh516d8go16dpli16e6uu16eo8216f5nw16fn5016g4m416gm1h16h3e716hkmp16i1qq16iip916izir16jg6z16jwr216kd7d16ktli16l9y616lqba16m6pj16mn6p16n3rb16nkgq16o1ax16oiap16ozfc16pgow16py1y16qfhv16qwyx16refy16rvvc16sd7v16sugi16tbka16tsj016u9ca16uq0q16v6kk16vn1316w3f016wjrx16x04t16xgjb16xx0a16ydl516yuad16zb4v16zs4f17099c170qim1717vy171pbl1726su172o9o1735p6173n1l1744a9174le01752cp175j61175zuf176ged176wuu177d8v177tlq1789yo178qd31796u3179neu17a44417akyg17b1y317bj2u17c0ca17chpd17cz5817dgm717dy3b17efik17ewv917fe3p17fv7p17gc6817gszs17h9o217hq8617i6oj17in2p17j3fg17jjsj17k06s17kgnx17kx8i17ldxv17lus317mbrt17mswh17na5y17nrj217o8yw17oqg117p7wz17ppch17q6oy17qnxn17r51d17rm0417s2tc17sjhu17t01n17tgi817tww317ud9317utlw17va0f17vqhb17w72617wnrb17x4ls17xlla17y2q817yjzj17z1cv17zisl18009u180hqs180z69181gis181xrd182ev8182vts183cn7183tbg1849vg184qbt1856pw185n2n1863fo186ju01870b4187gvt187xl6188eff188vf6189cjt189ttc18ab6d18asmb18ba3918brke18c8zo18cqcb18d7ks18doop18e5na18emgp18f35018fjp018g05f18ggjh18gwwa18hd9b18htno18ia4r18iqph18j7es18jo9418k58r18kmdi18l3mu18ll0118m2fr18mjwy18n1dt18nite18o05t18ohek18oyia18pfh318pwac18qcyu18qtio18r9z818rqd318s6q018sn2s18t3ha18tjy518u0iz18uh8318uy2j18vf2118vw6x18wdg818wuth18xc9918xtqf18yb7g18ysmw18z9zl18zr851908c6190par19164a191msj1923cm192jsw193070193gjn193wwo194dav194trz195aci195r1v1967w2196ovu19760g197na11984n3198m321993k3199l1619a2gj19ajt519b11r19bi5n19bz4c19cfxp19cwm519dd6219dtmk19ea0i19eqdd19f6q919fn4n19g3ll19gk6c19h0vi19hhpw19hypg19ifua19ix3l19jegw19jvwl19kddv19kuuq19lcaa19ltmq19mavg19mrz819n8xz19nprb19o6ft19omzr19p3ga19pjua19q07719qgk319qwyi19rdfe19ru0519sap919srjk19t8j219tpnr19u6x319uoa719v5q119vn7319w4o719wm3k19x3gb19xkou19y1sw19yirh19yzl219zg9d19zwtj1a0d9w1a0to31a1a0t1a1qdx1a26s51a2n991a33ts1a3kj31a41d71a4icv1a4zhf1a5gqv1a5y3w1a6fjq1a6x0t1a7ehu1a7vxd1a8d9y1a8uip1a9bmj1a9slc1aa9en1aaq361ab6n11abn3m1ac3hi1acjug1ad07a1adglr1adx2n1aednh1aeucl1afb701afs6g1ag9bb1agqkj1ah7xt1ahpdh1ai6uq1aiobm1aj5r61ajn3p1ak4cf1aklgb1al2f11alj8h1alzww1amggw1amwxc1andbd1anto51aoa141aoqfg1ap6wh1apnh61aq46f1aql0p1ar20c1arj4z1as0ef1ashre1asz7a1atgo81aty5b1aufkl1auwxa1ave5s1avv9t1awc8g1awt201ax9qd1axqai1ay6qx1ayn531az3hv1azjux1b00971b0gqa1b0xav1b1e061b1uue1b2bu11b2syp1b3a821b3rl61b490w1b4qi11b57yw1b5pef1b66qv1b6nzn1b753f1b7m2b1b82vn1b8jk81b90451b9gkt1b9wyp1badbp1batoi1bba2z1bbqjs1bc74l1bcntm1bd4o01bdlnf1be2sa1bek1i1bf1er1bfiuh1bg0bo1bghso1bgz851bhgks1bhxte1biexe1bivw11bjcpl1bjtdx1bk9y21bkqef1bl6sl";
+
+/* ── 만능 계산기 엔진: 날짜 · 음력 · 간지 · 절기 · 공휴일 · 숫자 ── */
+const DAY = 86400000, WD = "일월화수목금토";
+const p2 = n => String(n).padStart(2, "0");
+const EPOCH = Date.UTC(1900, 0, 1);
+const ord = (y, m, d) => Math.round((Date.UTC(y, m - 1, d) - EPOCH) / DAY);
+function ymd(o) { const t = new Date(EPOCH + o * DAY); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), w: t.getUTCDay() }; }
+const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const validYMD = (y, m, d) => y >= 1 && m >= 1 && m <= 12 && d >= 1 && d <= dim(y, m);
+const fmtD = o => { const a = ymd(o); return `${a.y}-${p2(a.m)}-${p2(a.d)}(${WD[a.w]})`; };
+const fmtDs = o => { const a = ymd(o); return `${a.y}-${p2(a.m)}-${p2(a.d)}`; };
+const wdOf = o => ymd(o).w;
+function todayOrd() { const n = new Date(); return ord(n.getFullYear(), n.getMonth() + 1, n.getDate()); }
+function addMonths(o, n) { const a = ymd(o); let y = a.y, m = a.m + n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return ord(y, m, Math.min(a.d, dim(y, m))); }
+
+/* 날짜 글자 읽기: 1984-05-20 · 1984.5.20 · 1984 5 20 · 19840520 · 84.5.20 · 1984년 5월 20일 · 5/20 · 오늘 · 내일 */
+function parseDate(s, opt) {
+  if (s == null) return null; s = String(s).trim().replace(/\([일월화수목금토]\)/g, "").trim(); if (!s) return null;
+  const t0 = todayOrd();
+  if (/^오늘$/.test(s)) return t0; if (/^내일$/.test(s)) return t0 + 1; if (/^어제$/.test(s)) return t0 - 1; if (/^모레$/.test(s)) return t0 + 2;
+  let y, m, d, r;
+  if ((r = s.match(/^(\d{4})(\d{2})(\d{2})$/))) { y = +r[1]; m = +r[2]; d = +r[3]; }
+  else if ((r = s.match(/^(\d{2,4})\s*(?:년|[-./\s])\s*(\d{1,2})\s*(?:월|[-./\s])\s*(\d{1,2})\s*일?\.?$/))) { y = +r[1]; m = +r[2]; d = +r[3]; if (r[1].length === 2) { const cy = ymd(t0).y % 100; y += y > cy ? 1900 : 2000; } else if (r[1].length === 3) return null; }
+  else if ((r = s.match(/^(\d{1,2})\s*(?:월|[/.])\s*(\d{1,2})\s*일?$/)) && !(opt && opt.full)) { y = ymd(t0).y; m = +r[1]; d = +r[2]; }
+  else return null;
+  if (opt && opt.raw) return { y, m, d };
+  if (!validYMD(y, m, d) || y < 1000 || y > 9999) return null;
+  return ord(y, m, d);
+}
+function parseYMDraw(s) { return parseDate(s, { raw: true }); }
+
+/* ── 음력 (1900~2050, 한국천문연구원 기준 표) ── */
+function lunMonths(y) {
+  const r = LUN[y - 1900]; if (!r) return null; const [ny, leap, bits, n] = r; const L = []; let st = ny, k = 0;
+  for (let mm = 1; mm <= 12; mm++) { const push = lp => { const len = (bits >> k) & 1 ? 30 : 29; L.push({ m: mm, leap: lp, len, st }); st += len; k++; }; push(false); if (mm === leap) push(true); }
+  return L;
+}
+const LUNMIN = ord(1900, 1, 31), LUNMAX = (() => { const L = lunMonths(2050); const e = L[L.length - 1]; return e.st + e.len - 1; })();
+function toLunar(o) {
+  if (o < LUNMIN || o > LUNMAX) return null;
+  let y = ymd(o).y; if (!LUN[y - 1900] || LUN[y - 1900][0] > o) y--;
+  const L = lunMonths(y); for (const e of L) if (o >= e.st && o < e.st + e.len) return { y, m: e.m, d: o - e.st + 1, leap: e.leap, len: e.len };
+  return null;
+}
+function fromLunar(y, m, d, leap) { const L = lunMonths(y); if (!L) return null; const e = L.find(x => x.m === m && x.leap === !!leap); if (!e || d < 1 || d > e.len) return null; return e.st + d - 1; }
+const leapOf = y => { const r = LUN[y - 1900]; return r ? r[1] : 0; };
+const fmtLun = l => l ? `음력${l.leap ? "(윤)" : ""} ${l.y}-${p2(l.m)}-${p2(l.d)}` : "";
+/* 음력 월일을 그해 양력으로(윤달 · 30일 없음 처리) */
+function lunarInYear(y, m, d, leap) {
+  let o = fromLunar(y, m, d, leap && leapOf(y) === m), note = "";
+  if (o == null && leap && leapOf(y) !== m) { o = fromLunar(y, m, d, false); }
+  if (o == null && d === 30) { o = fromLunar(y, m, 29, leap && leapOf(y) === m); note = "그해 음력 " + m + "월은 29일까지라 29일로"; }
+  return o == null ? null : { o, note };
+}
+
+/* ── 절기 (KST, 분 단위) ── */
+const JQN = "동지 소한 대한 입춘 우수 경칩 춘분 청명 곡우 입하 소만 망종 하지 소서 대서 입추 처서 백로 추분 한로 상강 입동 소설 대설".split(" ");
+const JQH = "冬至 小寒 大寒 立春 雨水 驚蟄 春分 淸明 穀雨 立夏 小滿 芒種 夏至 小暑 大暑 立秋 處暑 白露 秋分 寒露 霜降 立冬 小雪 大雪".split(" ");
+const JQM = []; for (let i = 0; i < JQS.length; i += 6) JQM.push(parseInt(JQS.substr(i, 6), 36));
+const jqIdx = i => (JQ0 + i) % 24;
+function jqOfYear(y) { const a = ord(y, 1, 1) * 1440, b = ord(y + 1, 1, 1) * 1440; const out = []; JQM.forEach((t, i) => { if (t >= a && t < b) out.push({ i: jqIdx(i), t }); }); return out; }
+function lastJie(mins) { /* 그 시각 직전의 「절」(소한 · 입춘 · 경칩 …) */ let lo = 0, hi = JQM.length - 1, k = -1; while (lo <= hi) { const md = (lo + hi) >> 1; if (JQM[md] <= mins) { k = md; lo = md + 1; } else hi = md - 1; } while (k >= 0 && jqIdx(k) % 2 === 0) k--; return k < 0 ? null : { k, i: jqIdx(k), t: JQM[k] }; }
+const fmtT = mins => { const o = Math.floor(mins / 1440), r = mins - o * 1440; return fmtD(o) + " " + p2(Math.floor(r / 60)) + ":" + p2(r % 60); };
+function ipchun(y) { return JQM.find((t, i) => jqIdx(i) === 3 && ymd(Math.floor(t / 1440)).y === y); }
+
+/* ── 간지 ── */
+const GAN = "갑을병정무기경신임계", JI = "자축인묘진사오미신유술해", GANH = "甲乙丙丁戊己庚辛壬癸", JIH = "子丑寅卯辰巳午未申酉戌亥";
+const TTI = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
+const GCOL = ["푸른", "푸른", "붉은", "붉은", "누런", "누런", "흰", "흰", "검은", "검은"];
+const gz = i => { i = ((i % 60) + 60) % 60; return { i, s: i % 10, b: i % 12, k: GAN[i % 10] + JI[i % 12], h: GANH[i % 10] + JIH[i % 12] }; };
+const gzFromSB = (s, b) => { for (let i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return gz(i); };
+const yearGZ = y => gz(y - 4);
+const dayGZ = o => gz(o + 10);
+const ttiOf = y => TTI[((y - 4) % 12 + 12) % 12];
+/* 사주 네 기둥: o = 양력 날짜, tm = 분(0~1439) 또는 null(모름), corr = 30분 보정 */
+function saju(o, tm, corr) {
+  const flags = []; const known = tm != null; const t = known ? tm : 720;
+  const mins = o * 1440 + t;
+  // 연: 입춘 기준
+  const a = ymd(o); let sy = a.y; const ip = ipchun(a.y); if (ip != null && mins < ip) sy--;
+  if (ip != null && Math.floor(ip / 1440) === o && !known) flags.push("입춘이 바뀌는 날이라 태어난 시각을 넣어야 연 · 월 기둥이 정확해요");
+  const Y = yearGZ(sy);
+  // 월: 절 기준
+  const j = lastJie(mins); const br = (((j.i - 3) / 2 + 2) % 12 + 12) % 12;
+  const inS = (Y.s % 5 * 2 + 2) % 10; const M = gzFromSB((inS + ((br - 2 + 12) % 12)) % 10, br);
+  const nj = JQM[j.k + 2]; if (!known && (Math.floor(j.t / 1440) === o || (nj && Math.floor(nj / 1440) === o)) && !flags.length) flags.push("절기가 바뀌는 날이라 태어난 시각을 넣어야 월 기둥이 정확해요");
+  // 일 · 시
+  let dO = o, H = null;
+  if (known) { const c = corr ? 30 : 0; const sh = t - c + 60; const hb = Math.floor(((sh % 1440) + 1440) % 1440 / 120) % 12; if (sh >= 1440) dO = o + 1; const D0 = dayGZ(dO); H = gzFromSB((D0.s % 5 * 2 + hb) % 10, hb); }
+  const D = dayGZ(dO);
+  return { Y, M, D, H, sy, jie: j, flags, nextDay: dO !== o };
+}
+const HOURS = JI.split("").map((b, i) => { const s = (i * 120 - 60 + 30 + 1440) % 1440, e = (s + 119) % 1440; return { b, s, e }; });
+
+/* ── 공휴일 (대체공휴일 포함) ── */
+const TEMPHOL = { "2017-05-09": "대통령 선거일", "2017-10-02": "임시공휴일", "2018-06-13": "지방선거일", "2020-04-15": "국회의원 선거일", "2020-08-17": "임시공휴일", "2022-03-09": "대통령 선거일", "2022-06-01": "지방선거일", "2023-10-02": "임시공휴일", "2024-04-10": "국회의원 선거일", "2024-10-01": "국군의 날(임시)", "2025-01-27": "임시공휴일", "2025-06-03": "대통령 선거일", "2026-06-03": "지방선거일" };
+const HOLC = {};
+function holidays(y) {
+  if (HOLC[y]) return HOLC[y]; const H = new Map(); const add = (o, n) => { if (o == null) return; H.set(o, H.has(o) ? H.get(o) + " · " + n : n); };
+  const F = [[1, 1, "신정"], [3, 1, "삼일절"], [5, 5, "어린이날"], [6, 6, "현충일"], [8, 15, "광복절"], [10, 3, "개천절"], [12, 25, "성탄절"]]; if (y >= 2013 || y < 2006) F.push([10, 9, "한글날"]);
+  F.forEach(([m, d, n]) => add(ord(y, m, d), n));
+  const sl = fromLunar(y, 1, 1, false); const seol = sl != null ? [sl - 1, sl, sl + 1] : [];
+  seol.forEach(o => add(o, "설날"));
+  const bud = fromLunar(y, 4, 8, false); add(bud, "부처님오신날");
+  const ch = fromLunar(y, 8, 15, false); const chs = ch != null ? [ch - 1, ch, ch + 1] : []; chs.forEach(o => add(o, "추석"));
+  Object.keys(TEMPHOL).forEach(k => { if (+k.slice(0, 4) === y) { const [a, b, c] = k.split("-").map(Number); add(ord(a, b, c), TEMPHOL[k]); } });
+  // 대체공휴일
+  const free = o => wdOf(o) !== 0 && wdOf(o) !== 6 && !H.has(o);
+  const sub = (o, n) => { let x = o + 1; while (!free(x)) x++; H.set(x, n + " 대체공휴일"); };
+  if (y >= 2014) {
+    [[seol, "설날"], [chs, "추석"]].forEach(([L, n]) => { if (!L.length) return; let cnt = L.filter(o => wdOf(o) === 0 || (H.get(o) || "").split(" · ").length > 1).length; let last = L[2]; for (let i = 0; i < cnt; i++) { let x = last + 1; while (!free(x)) x++; H.set(x, n + " 대체공휴일"); last = x; } });
+    const cd = ord(y, 5, 5); if (wdOf(cd) === 0 || wdOf(cd) === 6 || (H.get(cd) || "").includes(" · ")) sub(cd, "어린이날");
+  }
+  if (y >= 2022 || (y === 2021)) { [[3, 1, "삼일절"], [8, 15, "광복절"], [10, 3, "개천절"], [10, 9, "한글날"]].forEach(([m, d, n]) => { const o = ord(y, m, d); if (y === 2021 && o < ord(2021, 8, 15)) return; if (wdOf(o) === 0 || wdOf(o) === 6) sub(o, n); }); }
+  if (y >= 2023) { [[bud, "부처님오신날"], [ord(y, 12, 25), "성탄절"]].forEach(([o, n]) => { if (o != null && o >= ord(2023, 5, 4) && (wdOf(o) === 0 || wdOf(o) === 6)) sub(o, n); }); }
+  HOLC[y] = H; return H;
+}
+const holName = o => holidays(ymd(o).y).get(o) || "";
+
+/* ── 숫자 ── */
+function knum(s) {
+  if (s == null) return NaN; if (typeof s === "number") return s;
+  s = String(s).replace(/[,\s₩원]/g, "").replace(/^\+/, ""); if (!s) return NaN;
+  if (/^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return +s;
+  let neg = false; if (s[0] === "-") { neg = true; s = s.slice(1); }
+  const BIG = { 경: 1e16, 조: 1e12, 억: 1e8, 만: 1e4 }, SM = { 천: 1e3, 백: 1e2, 십: 10 };
+  const re = /(\d*\.?\d*)([경조억만천백십]?)/g; let m, total = 0, sec = 0, any = false, pos = 0;
+  while ((m = re.exec(s)) && m[0] !== "") { if (m.index !== pos) return NaN; pos = re.lastIndex; any = true; const n = m[1] === "" ? null : +m[1]; const u = m[2];
+    if (!u) { sec += n; } else if (SM[u]) { sec += (n == null ? 1 : n) * SM[u]; } else { total += (sec + (n == null ? (sec ? 0 : 1) : n)) * BIG[u]; sec = 0; } }
+  if (!any || pos !== s.length) return NaN; const v = total + sec; return neg ? -v : v;
+}
+function comma(n, dp) { if (!isFinite(n)) return "—"; const neg = n < 0; n = Math.abs(n); let s = dp == null ? (Math.round(n * 1e10) / 1e10).toString() : n.toFixed(dp); if (/e/.test(s)) s = n.toLocaleString("en-US", { maximumFractionDigits: 20 }); let [a, b] = s.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, ","); return (neg ? "-" : "") + a + (b ? "." + b : ""); }
+const r2 = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
+const nice = (n, d = 2) => comma(r2(n, d));
+const won = n => comma(Math.round(n)) + "원";
+/* 숫자 → 한글 */
+const KD = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"], KDH = ["", "壹", "貳", "參", "肆", "伍", "陸", "柒", "捌", "玖"];
+function kor4(n, one, H) { const u = H ? ["", "拾", "佰", "仟"] : ["", "십", "백", "천"]; const D = H ? KDH : KD; let s = ""; const ds = String(n).padStart(4, "0"); for (let i = 0; i < 4; i++) { const d = +ds[i], p = 3 - i; if (!d) continue; s += (d === 1 && p > 0 && !one ? "" : D[d]) + u[p]; } return s; }
+function korNum(n, opt) { opt = opt || {}; n = Math.floor(Math.abs(n)); if (n === 0) return opt.H ? "零" : "영"; const U = opt.H ? ["", "萬", "億", "兆", "京"] : ["", "만", "억", "조", "경"]; const parts = []; let i = 0; while (n > 0 && i < 5) { const g = n % 10000; if (g) parts.unshift((g === 1 && i === 1 && !opt.one ? "" : kor4(g, opt.one, opt.H)) + U[i]); n = Math.floor(n / 10000); i++; } return parts.join(opt.sp ? " " : ""); }
+function mixNum(n) { /* 1조 2,345억 6,789만 123 */ n = Math.round(Math.abs(n)); if (n < 10000) return comma(n); const U = ["", "만", "억", "조", "경"]; const parts = []; let i = 0; while (n > 0 && i < 5) { const g = n % 10000; if (g) parts.unshift(comma(g) + U[i]); n = Math.floor(n / 10000); i++; } return parts.join(" "); }
+
+if (false) module.exports = { ord, ymd, fmtD, toLunar, fromLunar, lunMonths, saju, dayGZ, yearGZ, holidays, knum, korNum, mixNum, jqOfYear, JQN, parseDate, HOURS, comma };
+
+/* ── 만능 계산기: 계산기 목록 ──
+   f = 입력 칸, d = 처음 값, run(v) = 결과 { main, items, why, copy, table, more, warn, err, hint } */
+const GROUPS = [
+  { id: "age", n: "나이 · 띠 · 사주" }, { id: "lunar", n: "음력 · 의례" }, { id: "money", n: "돈 · 쇼핑" }, { id: "date", n: "날짜 · 시간" },
+  { id: "num", n: "숫자" }, { id: "unit", n: "단위" }, { id: "life", n: "생활 · 집" }, { id: "study", n: "학습" }];
+const SETTINGS = { corr: true, ziNext: true, rates: {} };
+
+/* 날짜 칸 값 읽기 */
+function dv(x) {
+  if (!x || !x.s) return { o: null };
+  if (!x.c || x.c === "s") { const o = parseDate(x.s); return o == null ? { o: null, err: "날짜를 알아보지 못했어요 (예: 1984-05-20)" } : { o, lun: toLunar(o), cal: "s" }; }
+  const r = parseYMDraw(x.s); if (!r) return { o: null, err: "음력 날짜를 알아보지 못했어요 (예: 1990-03-05)" };
+  if (r.y < 1900 || r.y > 2050) return { o: null, err: "음력은 1900~2050년만 계산할 수 있어요" };
+  const lp = x.c === "ll"; const o = fromLunar(r.y, r.m, r.d, lp);
+  if (o == null) return { o: null, err: lp ? (leapOf(r.y) ? `${r.y}년 윤달은 윤${leapOf(r.y)}월뿐이에요` : `${r.y}년에는 윤달이 없어요`) : `음력 ${r.y}-${p2(r.m)}은 29일까지예요` };
+  return { o, lun: { y: r.y, m: r.m, d: r.d, leap: lp }, cal: lp ? "ll" : "l" };
+}
+const T0 = () => todayOrd();
+const ddayTxt = n => n === 0 ? "오늘" : n > 0 ? `D-${comma(n)}` : `D+${comma(-n)}`;
+const dsign = n => n === 0 ? "오늘" : n > 0 ? `${comma(n)}일 남음` : `${comma(-n)}일 지남`;
+function ageAt(b, t) { const B = ymd(b), A = ymd(t); let man = A.y - B.y; if (A.m < B.m || (A.m === B.m && A.d < B.d)) man--; return { man, yeon: A.y - B.y, seun: A.y - B.y + 1 }; }
+function nextBirthday(dvv, t) {
+  if (dvv.cal === "s" || !dvv.lun) { const B = ymd(dvv.o), A = ymd(t); for (let y = A.y; y < A.y + 2; y++) { const d = Math.min(B.d, dim(y, B.m)); const o = ord(y, B.m, d); if (o >= t) return { o, note: B.m === 2 && B.d === 29 && d === 28 ? "2월 29일생 — 평년에는 2월 28일로" : "" }; } }
+  const L = dvv.lun; const A = ymd(t); for (let y = A.y - 1; y < A.y + 2; y++) { const r = lunarInYear(y, L.m, L.d, L.leap); if (r && r.o >= t) return { o: r.o, note: (L.leap ? "윤달 생일은 윤달이 없는 해에 평달로 · " : "") + (r.note || ""), lunY: y }; }
+  return null;
+}
+function readTime(s) { if (!s) return null; s = String(s).trim().replace(/\s/g, ""); let r; if ((r = s.match(/^(오전|오후|밤|새벽|아침|저녁)?(\d{1,2})(?:[:시.]?(\d{1,2})?분?)?$/))) { let h = +r[2], m = +(r[3] || 0); if ((r[1] === "오후" || r[1] === "저녁" || r[1] === "밤") && h < 12) h += 12; if ((r[1] === "오전" || r[1] === "새벽") && h === 12) h = 0; if (h > 24 || m > 59) return null; if (h === 24) h = 0; return h * 60 + m; } return null; }
+const fmtHM = m => p2(Math.floor(m / 60)) + ":" + p2(m % 60);
+const pillar = (z, l) => ({ l, k: z.k, h: z.h });
+
+/* 단위 표: [키, 이름, 기준 단위로 곱할 값] */
+const UNITS = {
+  area: { n: "넓이", base: "㎡", u: [["py", "평", 400 / 121], ["m2", "㎡ (제곱미터)", 1], ["ft2", "제곱피트(ft²)", 0.09290304], ["cm2", "㎠", 1e-4], ["a", "아르(a)", 100], ["ha", "헥타르(ha)", 1e4], ["ac", "에이커", 4046.8564224], ["km2", "㎢", 1e6], ["dj", "마지기(200평)", 200 * 400 / 121]] },
+  length: { n: "길이", u: [["mm", "mm", 0.001], ["cm", "cm", 0.01], ["m", "m", 1], ["km", "km", 1000], ["in", "인치(in)", 0.0254], ["ft", "피트(ft)", 0.3048], ["yd", "야드(yd)", 0.9144], ["mi", "마일", 1609.344], ["ja", "자(척)", 10 / 33], ["ri", "리(里, 약 393m)", 4000 / 33 * 3.24], ["nm", "해리", 1852]] },
+  weight: { n: "무게", u: [["mg", "mg", 0.001], ["g", "g", 1], ["kg", "kg", 1000], ["t", "톤(t)", 1e6], ["oz", "온스(oz)", 28.349523125], ["lb", "파운드(lb)", 453.59237], ["don", "돈(3.75g)", 3.75], ["nyang", "냥(37.5g)", 37.5], ["geun", "근(고기 600g)", 600], ["geun2", "근(채소 375g)", 375], ["kwan", "관(3.75kg)", 3750]] },
+  volume: { n: "부피", u: [["ml", "mL", 1], ["l", "L", 1000], ["cc", "cc", 1], ["m3", "㎥", 1e6], ["cup", "컵(200mL)", 200], ["uscup", "미국 컵(240mL)", 240], ["tbsp", "큰술(15mL)", 15], ["tsp", "작은술(5mL)", 5], ["floz", "액량 온스(US fl oz)", 29.5735295625], ["gal", "갤런(US)", 3785.411784], ["doe", "되(1.8L)", 1800], ["mal", "말(18L)", 18000], ["drum", "드럼(200L)", 200000]] },
+  speed: { n: "속도", u: [["kmh", "km/h", 1], ["ms", "m/s", 3.6], ["mph", "mph(마일/시)", 1.609344], ["kn", "노트", 1.852], ["mach", "마하(15℃ 해면)", 1225.044]] },
+  data: { n: "데이터", u: [["b", "B(바이트)", 1], ["kb", "KB", 1e3], ["mb", "MB", 1e6], ["gb", "GB", 1e9], ["tb", "TB", 1e12], ["kib", "KiB(1024)", 1024], ["mib", "MiB", 1024 ** 2], ["gib", "GiB", 1024 ** 3], ["tib", "TiB", 1024 ** 4], ["bit", "bit", 1 / 8], ["mbit", "Mbit", 1e6 / 8], ["gbit", "Gbit", 1e9 / 8]] },
+};
+const UPREF = { area: ["m2", "py"], length: ["cm", "in", "m"], weight: ["g", "kg", "geun"], volume: ["l", "ml"], speed: ["kmh", "mph"], data: ["gb", "tb", "mb"] };
+const ushort = n => n.replace(/\s*\(.*\)$/, "").replace(/\(.*$/, "") || n;
+const ufmt = x => { const a = Math.abs(x); if (a === 0) return "0"; if (a >= 1) return comma(r2(x, 2)); const d = Math.min(10, 3 - Math.floor(Math.log10(a))); return comma(r2(x, d)); };
+function unitCalc(kind, why) {
+  const T = UNITS[kind];
+  return { f: [{ k: "x", t: "num", l: "값", ph: "예) 30" }, { k: "u", t: "sel", l: "단위", o: T.u.map(a => [a[0], a[1]]) }],
+    run(v) { const x = knum(v.x); if (!isFinite(x)) return { hint: "값을 넣으면 모든 단위로 바꿔 보여 드려요" }; const from = T.u.find(a => a[0] === v.u) || T.u[0]; const base = x * from[2];
+      const to = T.u.find(a => a[0] === UPREF[kind].find(k => k !== from[0]));
+      const rows = T.u.filter(a => a !== from).map(a => [a[1], ufmt(base / a[2])]);
+      const tv = ufmt(base / to[2]), fs = ushort(from[1]), ts = ushort(to[1]);
+      return { main: { l: `${comma(x)} ${fs} =`, v: tv + " " + ts }, table: { h: ["단위", "값"], r: rows, hl: rows.findIndex(r => r[0] === to[1]) }, why: why || "", copy: `${comma(x)}${fs} = ${tv}${ts}` }; } };
+}
+
+const CALCS = [
+/* ── 나이 · 띠 · 사주 ── */
+{ id: "age", g: "age", n: "나이 계산 (만 · 연 · 세는)", ex: "1984-05-20 → 만 42세", kw: "만나이 나이 몇살 연나이 세는나이 한국나이 생일",
+  f: [{ k: "b", t: "date", l: "태어난 날", lun: true, ph: "예) 1984-05-20" }, { k: "t", t: "date", l: "기준일", today: true }],
+  d: { b: { s: "", c: "s" }, t: { s: "" } },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; if (B.o == null) return { hint: "태어난 날을 넣으세요 — 양력 · 음력 모두 돼요" };
+    const t = dv(v.t).o ?? T0(); if (t < B.o) return { err: "기준일이 태어난 날보다 앞이에요" }; const a = ageAt(B.o, t); const nb = nextBirthday(B, t); const by = ymd(B.o).y;
+    const yb = saju(B.o, null).sy;
+    return { main: { l: "만 나이", v: a.man + "세", s: fmtD(t) + " 기준" },
+      items: [{ l: "연 나이", v: a.yeon + "세", s: "올해 − 태어난 해" }, { l: "세는 나이", v: a.seun + "세", s: "연 나이 + 1" }, nb ? { l: "다음 생일", v: ddayTxt(nb.o - t), s: fmtD(nb.o) + (B.cal !== "s" ? " (음력 생일)" : "") } : null, { l: "띠", v: ttiOf(yb) + "띠", s: yearGZ(yb).k + "년 (입춘 기준)" }].filter(Boolean),
+      why: `${ymd(t).y} − ${by} = ${a.yeon}${a.man < a.yeon ? ", 올해 생일이 아직 안 지나서 1을 빼면 만 " + a.man + "세" : ", 올해 생일이 지나서 그대로 만 " + a.man + "세"}. 법 · 행정의 나이는 만 나이(2023-06-28부터).` + (B.cal !== "s" ? ` 음력 생일은 양력 ${fmtD(B.o)}로 바꿔 계산.` : "") + (nb && nb.note ? " " + nb.note : ""),
+      copy: `${fmtD(B.o)}생 · ${fmtD(t)} 기준 만 ${a.man}세 (연 나이 ${a.yeon}세 · 세는 나이 ${a.seun}세)`,
+      more: [["tti", { y: String(yb) }, "띠 · 간지"], ["saju", { b: v.b }, "사주 네 기둥"], ["hwangap", { b: v.b }, "회갑 · 칠순"], ["lived", { b: v.b }, "살아온 날"]] }; } },
+{ id: "tti", g: "age", n: "띠 · 간지 (연도)", ex: "2027년 → 정미년 · 양띠", kw: "띠 무슨띠 간지 육십갑자 년생 올해띠 내년띠 신년",
+  f: [{ k: "y", t: "num", l: "연도 또는 태어난 해", ph: "예) 1984 · 2027", int: true }], d: { y: "" },
+  run(v) { const y = Math.round(knum(v.y)); if (!isFinite(y) || y < 1 || y > 9999) return { hint: "연도를 넣으세요 (예: 2027)" };
+    const g = yearGZ(y); const ip = ipchun(y); const sl = fromLunar(y, 1, 1, false); const t = ymd(T0()).y;
+    const items = [{ l: "한자", v: g.h + "年", s: GCOL[g.s] + " " + TTI[g.b] + "의 해" }];
+    if (ip != null) items.push({ l: "띠가 바뀌는 날 (입춘)", v: fmtD(Math.floor(ip / 1440)), s: "사주 · 명리 기준" });
+    if (sl != null) items.push({ l: "띠가 바뀌는 날 (설날)", v: fmtD(sl), s: "흔히 쓰는 기준" });
+    if (y <= t) items.push({ l: `${y}년생 나이 (${t}년)`, v: `연 ${t - y}세`, s: "생일 전이면 만 " + (t - y - 1) + "세 · 지나면 만 " + (t - y) + "세" });
+    const same = [-60, -48, -36, -24, -12, 12, 24].map(k => y + k).filter(x => x > 1900 && x <= t + 12);
+    return { main: { l: y + "년", v: `${g.k}년 · ${TTI[g.b]}띠`, s: GCOL[g.s] + " " + TTI[g.b] }, items,
+      why: `간지는 60년마다 돌아와요. ${y} − 4 = ${y - 4}, 60으로 나눈 나머지 ${((y - 4) % 60 + 60) % 60} → ${g.k}. 1월 1일 ~ 입춘(또는 설날) 전에 태어났다면 앞 해의 띠(${ttiOf(y - 1)}띠)예요.`,
+      table: { h: ["같은 띠 해", "간지"], r: same.map(x => [x + "년", yearGZ(x).k + "년" + (x % 60 === y % 60 ? " (같은 간지)" : "")]) },
+      copy: `${y}년은 ${g.k}년(${g.h}年) · ${GCOL[g.s]} ${TTI[g.b]}의 해 · ${TTI[g.b]}띠`, more: [["gapja", { y: String(y) }, "60갑자 표"]] }; } },
+{ id: "ganji", g: "age", n: "날짜의 간지 (연 · 월 · 일)", ex: "오늘은 무슨 날? 일진", kw: "일진 간지 날짜간지 일주 월건 오늘간지 만세력",
+  f: [{ k: "b", t: "date", l: "날짜", lun: true, today: true }], d: { b: { s: "", c: "s" } },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; const o = B.o ?? T0(); const S = saju(o, null); const L = toLunar(o);
+    return { main: { l: fmtD(o), v: `${S.Y.k}년 ${S.M.k}월 ${S.D.k}일`, s: `${S.Y.h}年 ${S.M.h}月 ${S.D.h}日` }, pillars: [pillar(S.Y, "연"), pillar(S.M, "월"), pillar(S.D, "일")],
+      items: [{ l: "음력", v: fmtLun(L).replace("음력", "").trim() || "—", s: L ? "음력 기준 연 간지 " + yearGZ(L.y).k : "" }, { l: "이 달의 절기", v: JQN[S.jie.i], s: fmtT(S.jie.t) + "부터" }],
+      why: "연은 입춘, 월은 절기(입춘 · 경칩 · 청명 …)가 바뀌는 시각 기준, 일은 60일마다 돌아오는 일진이에요." + (S.flags.length ? " " + S.flags[0] : ""), copy: `${fmtD(o)} = ${S.Y.k}년 ${S.M.k}월 ${S.D.k}일 (${S.Y.h}年 ${S.M.h}月 ${S.D.h}日)` }; } },
+{ id: "saju", g: "age", n: "사주 네 기둥 (만세력)", ex: "연 · 월 · 일 · 시 간지 — 풀이 없음", kw: "사주 만세력 팔자 사주팔자 네기둥 시주 일주 생시 태어난시간",
+  f: [{ k: "b", t: "date", l: "태어난 날", lun: true, ph: "예) 1984-05-20" }, { k: "tm", t: "time", l: "태어난 시각", ph: "예) 10:00 · 오후 3시 · 비우면 모름" }],
+  d: { b: { s: "", c: "s" }, tm: "" },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; if (B.o == null) return { hint: "태어난 날을 넣으세요. 시각을 넣으면 시 기둥까지 나와요" };
+    const tm = readTime(v.tm); if (v.tm && tm == null) return { err: "시각을 알아보지 못했어요 (예: 10:30 · 오후 3시)" };
+    const S = saju(B.o, tm, SETTINGS.corr);
+    const P = [pillar(S.Y, "연"), pillar(S.M, "월"), pillar(S.D, "일"), S.H ? pillar(S.H, `시 (${fmtHM(tm)})`) : { l: "시", k: "모름", h: "—" }];
+    const hb = S.H ? HOURS[S.H.b] : null;
+    return { main: { l: fmtD(B.o) + (tm != null ? " " + fmtHM(tm) : "") + (B.cal !== "s" ? " · " + fmtLun(B.lun) : ""), v: P.map(p => p.k).join(" · "), s: P.map(p => p.h).join(" ") }, pillars: P,
+      items: [{ l: "띠", v: TTI[S.Y.b] + "띠", s: S.Y.k + "년 (입춘 기준)" }, { l: "월이 바뀐 절기", v: JQN[S.jie.i], s: fmtT(S.jie.t) }, hb ? { l: "시 이름", v: hb.b + "시", s: fmtHM(hb.s) + " ~ " + fmtHM(hb.e) + (SETTINGS.corr ? " (30분 보정)" : "") } : null].filter(Boolean),
+      why: "연 기둥은 입춘, 월 기둥은 절기가 바뀐 시각, 일 기둥은 일진, 시 기둥은 일간과 태어난 시각으로 정해요." + (SETTINGS.corr ? " 한국 표준시와 실제 해의 시각 차이 30분을 보정했어요(설정에서 끌 수 있어요)." : "") + (S.nextDay ? " 밤 자시(23:30 이후)라 일 기둥은 다음 날로 봤어요." : "") + (S.flags.length ? " ⚠ " + S.flags[0] : "") + " 풀이 · 운세는 하지 않아요.",
+      warn: S.flags[0] || "", copy: `${fmtD(B.o)}${tm != null ? " " + fmtHM(tm) : ""} 사주: ${P.map(p => p.l.split(" ")[0] + " " + p.k + (p.h !== "—" ? "(" + p.h + ")" : "")).join(" · ")}`,
+      more: [["age", { b: v.b }, "나이"], ["ganji", { b: v.b }, "날짜 간지"]] }; } },
+{ id: "hwangap", g: "age", n: "회갑 · 칠순 · 팔순 날짜", ex: "1964년생 회갑은 언제?", kw: "환갑 회갑 진갑 칠순 팔순 구순 미수 백수 고희 산수 잔치",
+  f: [{ k: "b", t: "date", l: "태어난 날", lun: true, ph: "예) 1966-03-15" }], d: { b: { s: "", c: "s" } },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; if (B.o == null) return { hint: "태어난 날을 넣으세요 — 음력 생일이면 「음력」을 누르세요" };
+    const by = ymd(B.o).y, t = T0(); const L = [["회갑 (환갑)", 61, "만 60세 · 태어난 해의 간지가 다시 돌아옴"], ["진갑", 62, "회갑 다음 해"], ["칠순 (고희)", 70, "세는 나이 70세"], ["희수", 77, "세는 나이 77세"], ["팔순 (산수)", 80, "세는 나이 80세"], ["미수", 88, "세는 나이 88세"], ["구순 (졸수)", 90, "세는 나이 90세"], ["백수", 99, "세는 나이 99세"]];
+    const rows = L.map(([n, k, s]) => { const y = by + k - 1; let o; if (B.cal !== "s" && B.lun) { const r = lunarInYear(B.lun.y + k - 1, B.lun.m, B.lun.d, B.lun.leap); o = r ? r.o : null; } else { const a = ymd(B.o); o = ord(y, a.m, Math.min(a.d, dim(y, a.m))); } return [n, o != null ? fmtD(o) : "—", o != null ? dsign(o - t) : "", s]; });
+    const hw = rows[0];
+    return { main: { l: "회갑 (만 60세 생일)", v: hw[1], s: hw[2] }, table: { h: ["잔치", B.cal !== "s" ? "양력 날짜 (음력 생일)" : "날짜", "남은 날", "기준"], r: rows },
+      why: "회갑은 태어난 해의 간지(" + yearGZ(by).k + ")가 60년 만에 돌아오는 만 60세 생일이에요. 칠순 · 팔순은 전통적으로 세는 나이로 셌지만 요즘은 만 나이(한 해 뒤)로 하는 집도 많아요 — 집안 방식대로.",
+      copy: `${fmtD(B.o)}생 회갑 ${hw[1]} · 칠순 ${rows[2][1]} · 팔순 ${rows[4][1]}` }; } },
+{ id: "lived", g: "age", n: "살아온 날 · 1만 일", ex: "태어난 지 며칠? 1만 일은 언제", kw: "살아온날 며칠 만일 10000일 태어난지 일수",
+  f: [{ k: "b", t: "date", l: "태어난 날 (또는 시작한 날)", lun: true }], d: { b: { s: "", c: "s" } },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; if (B.o == null) return { hint: "날짜를 넣으세요" }; const t = T0(); const n = t - B.o + 1; if (n < 1) return { err: "오늘보다 앞 날짜를 넣으세요" };
+    const ms = [1000, 5000, 10000, 15000, 20000, 25000, 30000].map(k => [comma(k) + "일째", fmtD(B.o + k - 1), dsign(B.o + k - 1 - t)]);
+    const a = ageAt(B.o, t); let months = (ymd(t).y - ymd(B.o).y) * 12 + ymd(t).m - ymd(B.o).m; if (ymd(t).d < ymd(B.o).d) months--;
+    return { main: { l: "오늘은", v: comma(n) + "일째", s: "태어난 날을 1일로" }, items: [{ l: "주로", v: comma(Math.floor((n - 1) / 7)) + "주 " + ((n - 1) % 7) + "일" }, { l: "개월로", v: comma(months) + "개월" }, { l: "시간으로 (약)", v: comma((n - 1) * 24) + "시간" }, { l: "만 나이", v: a.man + "세" }],
+      table: { h: ["기념일", "날짜", ""], r: ms }, why: `${fmtD(t)} − ${fmtD(B.o)} + 1 = ${comma(n)}일 (첫날 포함).`, copy: `${fmtD(B.o)}부터 오늘(${fmtD(t)})까지 ${comma(n)}일째` }; } },
+
+/* ── 음력 · 의례 ── */
+{ id: "lunar", g: "lunar", n: "음력 ↔ 양력 바꾸기", ex: "음력 1990-03-05 → 양력", kw: "음력 양력 변환 음력생일 윤달 음양력 바꾸기",
+  f: [{ k: "b", t: "date", l: "날짜", lun: true, ph: "양력이면 그대로 · 음력이면 「음력」" }], d: { b: { s: "", c: "l" } },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; if (B.o == null) return { hint: "날짜를 넣으세요 — 「양력 / 음력 / 음력(윤)」을 먼저 고르세요" };
+    const L = B.lun || toLunar(B.o); if (!L) return { err: "1900~2050년만 바꿀 수 있어요" }; const S = saju(B.o, null); const ly = leapOf(L.y);
+    if (B.cal === "s") return { main: { l: "양력 " + fmtD(B.o), v: fmtLun(L), s: (L.len === 30 ? "큰달(30일)" : "작은달(29일)") + (ly ? ` · ${L.y}년은 윤${ly}월이 있는 해` : "") }, items: [{ l: "간지", v: `${yearGZ(L.y).k}년`, s: "음력 해 기준" }, { l: "일진", v: S.D.k + "일", s: S.D.h }], why: "한국천문연구원 음양력 기준 표(1900~2050)로 바꿨어요.", copy: `양력 ${fmtD(B.o)} = ${fmtLun(L)}`, more: [["gijil", { m: String(L.m), d: String(L.d), lp: L.leap }, "해마다 양력 날짜"]] };
+    return { main: { l: fmtLun(L), v: "양력 " + fmtD(B.o), s: dsign(B.o - T0()) }, items: [{ l: "그달", v: L.leap ? "윤달" : "평달", s: (lunMonths(L.y).find(e => e.m === L.m && e.leap === L.leap).len === 30 ? "30일까지" : "29일까지") }, { l: "일진", v: S.D.k + "일", s: S.D.h }],
+      why: "한국천문연구원 음양력 기준 표(1900~2050)로 바꿨어요." + (ly ? ` ${L.y}년은 윤${ly}월이 있어요.` : ""), copy: `${fmtLun(L)} = 양력 ${fmtD(B.o)}`, more: [["gijil", { m: String(L.m), d: String(L.d), lp: L.leap }, "해마다 양력 날짜"]] }; } },
+{ id: "gijil", g: "lunar", n: "음력 기일 · 생일 → 올해 양력", ex: "음력 10월 15일, 올해는 며칠?", kw: "음력생일 기일 제사날짜 올해 양력 몇일 매년 음력기일",
+  f: [{ k: "m", t: "sel", l: "음력 월", o: Array.from({ length: 12 }, (_, i) => [String(i + 1), (i + 1) + "월"]) }, { k: "d", t: "sel", l: "음력 일", o: Array.from({ length: 30 }, (_, i) => [String(i + 1), (i + 1) + "일"]) }, { k: "lp", t: "chk", l: "윤달" }],
+  d: { m: "10", d: "15", lp: false },
+  run(v) { const m = +v.m, d = +v.d; const t = T0(), ty = ymd(t).y; const rows = []; let next = null;
+    for (let y = ty - 1; y <= ty + 10; y++) { const r = lunarInYear(y, m, d, v.lp); if (!r) continue; if (y >= ty) rows.push([`${y}년`, fmtD(r.o), dsign(r.o - t), r.note || (v.lp && leapOf(y) !== m ? "윤달 없는 해 — 평달로" : "")]); if (!next && r.o >= t) next = { y, ...r }; }
+    if (!next) return { err: "1900~2050년만 계산할 수 있어요" };
+    return { main: { l: `음력${v.lp ? "(윤)" : ""} ${m}월 ${d}일 — 다음`, v: fmtD(next.o), s: ddayTxt(next.o - t) }, table: { h: ["해", "양력", "남은 날", "참고"], r: rows },
+      why: "음력 날짜는 해마다 양력이 달라져요. 그해 음력 표로 하나씩 바꿨어요. 30일이 없는 달은 29일로 적었어요 — 집안 방식에 따라 그믐에 지내기도 해요.", copy: `음력${v.lp ? "(윤)" : ""} ${m}월 ${d}일 → ${rows.slice(0, 3).map(r => r[0] + " " + r[1]).join(" · ")}`, more: [["jae", {}, "49재 · 기일 계산"]] }; } },
+{ id: "jae", g: "lunar", n: "49재 · 삼우제 · 탈상 날짜", ex: "돌아가신 날 넣으면 한 번에", kw: "49재 사십구재 삼우제 백일 탈상 소상 대상 기일 장례 제사",
+  f: [{ k: "b", t: "date", l: "돌아가신 날", lun: true }, { k: "fu", t: "seg", l: "장례", o: [["3", "3일장"], ["4", "4일장"], ["5", "5일장"]] }], d: { b: { s: "", c: "s" }, fu: "3" },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; if (B.o == null) return { hint: "돌아가신 날을 넣으세요" }; const t = T0(); const o = B.o, L = B.lun || toLunar(o); const fu = +v.fu;
+    const ann = n => { if (B.cal !== "s" && B.lun) { const r = lunarInYear(B.lun.y + n, B.lun.m, B.lun.d, B.lun.leap); return r ? r.o : null; } const a = ymd(o); return ord(a.y + n, a.m, Math.min(a.d, dim(a.y + n, a.m))); };
+    const R = [["삼우제", o + fu + 1, `${fu}일장 · 장례 마친 날을 1일로 3일째`], ["49재", o + 48, "돌아가신 날을 1일로 49일째"], ["백일 (졸곡)", o + 99, "돌아가신 날을 1일로 100일째"], ["소상 (1주기)", ann(1), "첫 기일"], ["대상 (2주기 · 탈상)", ann(2), "3년상을 마침"]];
+    const sev = Array.from({ length: 7 }, (_, i) => [`${i + 1}재`, fmtD(o + 7 * (i + 1) - 1), dsign(o + 7 * (i + 1) - 1 - t)]);
+    let next = null; for (let n = 1; n < 120; n++) { const x = ann(n); if (x != null && x >= t) { next = [n, x]; break; } }
+    return { main: { l: "49재", v: fmtD(o + 48), s: dsign(o + 48 - t) }, table: { h: ["의례", "날짜", "남은 날", "기준"], r: R.map(r => [r[0], r[1] != null ? fmtD(r[1]) : "—", r[1] != null ? dsign(r[1] - t) : "", r[2]]) },
+      items: next ? [{ l: "다음 기일", v: fmtD(next[1]), s: `${next[0]}주기 · ${ddayTxt(next[1] - t)}` }, { l: "돌아가신 날 음력", v: L ? fmtLun(L).replace("음력", "").trim() : "—" }] : [],
+      table2: { t: "7일마다 지내는 재 (불교)", h: ["", "날짜", "남은 날"], r: sev },
+      why: "49재 · 백일은 돌아가신 날을 1일로 세요. 기일은 " + (B.cal !== "s" ? "음력 날짜 기준으로 해마다 양력이 바뀌어요." : "양력 날짜 그대로예요(음력으로 지낸다면 「음력」으로 넣으세요).") + " 삼우제 · 탈상 시기는 집안 · 종교마다 달라요.",
+      copy: `${fmtD(o)} 별세 — 삼우제 ${fmtD(R[0][1])} · 49재 ${fmtD(o + 48)} · 백일 ${fmtD(o + 99)}`, more: [["gijil", L ? { m: String(L.m), d: String(L.d), lp: L.leap } : {}, "음력 기일 해마다"]] }; } },
+{ id: "sonless", g: "lunar", n: "손 없는 날 (이사 · 개업)", ex: "이번 달 손 없는 날", kw: "손없는날 이사날짜 이사 길일 개업 결혼 날짜",
+  f: [{ k: "ym", t: "month", l: "달", today: true }], d: { ym: "" },
+  run(v) { const t = T0(); let [y, m] = (v.ym || "").split("-").map(Number); if (!y) { const a = ymd(t); y = a.y; m = a.m; }
+    const rows = []; for (let k = 0; k < 2; k++) { const yy = y + Math.floor((m - 1 + k) / 12), mm = (m - 1 + k) % 12 + 1; for (let d = 1; d <= dim(yy, mm); d++) { const o = ord(yy, mm, d); const L = toLunar(o); if (!L) continue; if ([9, 10, 19, 20, 29, 30].includes(L.d)) { const w = wdOf(o); rows.push([fmtD(o), `음력 ${p2(L.m)}-${p2(L.d)}${L.leap ? "(윤)" : ""}`, (w === 0 || w === 6 ? "주말" : "평일") + (holName(o) ? " · " + holName(o) : ""), o >= t ? dsign(o - t) : "지남"]); } } }
+    const nx = rows.find(r => r[3] !== "지남");
+    return { main: { l: "다음 손 없는 날", v: nx ? nx[0] : "—", s: nx ? nx[1] : "" }, table: { h: ["날짜", "음력", "요일", ""], r: rows },
+      why: "「손」은 날마다 방향을 옮겨 다니며 사람을 해친다는 민속의 귀신으로, 음력 끝자리가 9 · 0인 날(9 · 10 · 19 · 20 · 29 · 30일)엔 하늘로 올라가 없다고 여겨요. 이사 · 개업에 많이 쓰고, 이삿짐 업체 요금이 비싼 날이기도 해요.", copy: `손 없는 날: ${rows.filter(r => r[3] !== "지남").slice(0, 6).map(r => r[0]).join(" · ")}` }; } },
+{ id: "jeolgi", g: "lunar", n: "24절기 날짜 · 시각", ex: "올해 동지 · 입춘은 언제", kw: "절기 24절기 동지 입춘 하지 춘분 추분 입동 경칩 날짜 시각",
+  f: [{ k: "y", t: "num", l: "연도", int: true, ph: "예) 2027" }], d: { y: "" },
+  run(v) { const t = T0(); let y = Math.round(knum(v.y)); if (!isFinite(y)) y = ymd(t).y; if (y < 1901 || y > 2050) return { err: "1901~2050년만 볼 수 있어요" };
+    const L = jqOfYear(y); const rows = L.map(x => [JQN[x.i] + " " + JQH[x.i], fmtT(x.t).replace(/ /, " "), dsign(Math.floor(x.t / 1440) - t)]); const nx = L.find(x => Math.floor(x.t / 1440) >= t);
+    return { main: { l: nx ? "다음 절기" : y + "년 절기", v: nx ? JQN[nx.i] + " " + fmtD(Math.floor(nx.t / 1440)) : JQN[L[0].i] + " " + fmtD(Math.floor(L[0].t / 1440)), s: nx ? fmtT(nx.t).slice(-5) + " (한국 시각) · " + ddayTxt(Math.floor(nx.t / 1440) - t) : "" }, table: { h: ["절기", "날짜 · 시각 (한국)", ""], r: rows },
+      why: "절기는 해의 위치(황경 15°마다)로 정해지는 양력 기준 날이라 해마다 날짜가 하루쯤 오가요. 시각은 한국 표준시로 계산한 값이에요(공식 발표와 1분쯤 다를 수 있어요).", copy: `${y}년 절기: ${L.map(x => JQN[x.i] + " " + fmtDs(Math.floor(x.t / 1440)).slice(5)).join(" · ")}` }; } },
+{ id: "gapja", g: "lunar", n: "60갑자 표", ex: "갑자 · 을축 … 해마다", kw: "육십갑자 60갑자 갑자표 간지표 천간 지지",
+  f: [{ k: "y", t: "num", l: "기준 연도", int: true, ph: "예) 2027" }], d: { y: "" },
+  run(v) { const t = ymd(T0()).y; let y = Math.round(knum(v.y)); if (!isFinite(y)) y = t; const g = yearGZ(y); const start = y - g.i;
+    const rows = Array.from({ length: 60 }, (_, i) => { const z = gz(i); const ys = [start + i - 60, start + i, start + i + 60].filter(x => x > 1860 && x < 2110); return [(i + 1) + ". " + z.k, z.h, TTI[z.b] + "띠", ys.join(" · ")]; });
+    return { main: { l: y + "년", v: g.k + " (" + (g.i + 1) + "번째)", s: g.h }, table: { h: ["간지", "한자", "띠", "해"], r: rows, hl: g.i },
+      why: "천간 10개(갑을병정무기경신임계)와 지지 12개(자축인묘진사오미신유술해)를 차례로 짝지으면 60개 — 60년마다 같은 간지가 돌아와요.", copy: `${y}년 = ${g.k}(${g.h}) · 60갑자 ${g.i + 1}번째` }; } },
+
+/* ── 돈 · 쇼핑 ── */
+{ id: "fx", g: "money", n: "환율 계산 (기준 환율 넣기)", ex: "100달러 → 원", kw: "환율 달러 엔화 유로 위안 환전 외화 원화",
+  f: [{ k: "cur", t: "sel", l: "통화", o: [["USD", "미국 달러 (USD)"], ["JPY", "일본 엔 (JPY · 100엔)"], ["EUR", "유로 (EUR)"], ["CNY", "중국 위안 (CNY)"], ["GBP", "영국 파운드 (GBP)"], ["VND", "베트남 동 (VND · 100동)"], ["THB", "태국 바트 (THB)"], ["TWD", "대만 달러 (TWD)"], ["PHP", "필리핀 페소 (PHP)"], ["AUD", "호주 달러 (AUD)"], ["CAD", "캐나다 달러 (CAD)"], ["HKD", "홍콩 달러 (HKD)"], ["SGD", "싱가포르 달러 (SGD)"]] },
+    { k: "rate", t: "num", l: "기준 환율 (1단위당 원)", ph: "은행 · 포털에서 오늘 환율", rateOf: "cur" }, { k: "x", t: "num", l: "금액", ph: "예) 100" }, { k: "dir", t: "seg", l: "방향", o: [["f2k", "외화 → 원"], ["k2f", "원 → 외화"]] }],
+  d: { cur: "USD", rate: "", x: "", dir: "f2k" },
+  run(v) { const per = { JPY: 100, VND: 100 }[v.cur] || 1; const rate = knum(v.rate); const x = knum(v.x); const sym = { USD: "달러", JPY: "엔", EUR: "유로", CNY: "위안", GBP: "파운드", VND: "동", THB: "바트", TWD: "대만 달러", PHP: "페소", AUD: "호주 달러", CAD: "캐나다 달러", HKD: "홍콩 달러", SGD: "싱가포르 달러" }[v.cur];
+    if (!isFinite(rate) || rate <= 0) return { hint: `기준 환율을 넣어야 계산해요 — 은행 앱이나 포털에서 「${sym} 환율」을 찾아 ${per > 1 ? per + sym + "당 " : "1" + sym + "당 "}원을 넣으세요. 넣은 값은 이 기기에 기억해요.` };
+    if (!isFinite(x)) return { hint: "금액을 넣으세요" };
+    const r = SETTINGS.rates[v.cur]; const when = r && r.at ? ` (${r.at}에 넣은 환율)` : "";
+    if (v.dir === "f2k") { const k = x / per * rate; return { main: { l: `${comma(x)} ${sym} =`, v: won(k), s: `${per > 1 ? per : 1}${sym} = ${comma(rate)}원 기준${when}` }, items: [{ l: "한글로", v: korNum(Math.round(k)) + " 원" }], why: `${comma(x)} ÷ ${per} × ${comma(rate)} = ${comma(r2(k))}원. 실제 환전은 은행 수수료(살 때 · 팔 때 환율)가 붙어요.`, copy: `${comma(x)} ${sym} = 약 ${won(k)} (환율 ${comma(rate)}원)` }; }
+    const f = x / rate * per; return { main: { l: `${won(x)} =`, v: `${nice(f)} ${sym}`, s: `${per > 1 ? per : 1}${sym} = ${comma(rate)}원 기준${when}` }, why: `${comma(x)} ÷ ${comma(rate)} × ${per} = ${nice(f, 4)}. 실제 환전은 은행 수수료가 붙어요.`, copy: `${won(x)} = 약 ${nice(f)} ${sym} (환율 ${comma(rate)}원)` }; } },
+{ id: "disc", g: "money", n: "할인 · 할인율 계산", ex: "39,000원 25% 할인 → 얼마", kw: "할인 할인율 세일 몇퍼센트 할인가 정가 쿠폰 중복할인",
+  f: [{ k: "md", t: "seg", l: "구하는 것", o: [["price", "할인된 값"], ["rate", "할인율"], ["orig", "원래 값"]] }, { k: "a", t: "num", l: "원래 값", u: "원", money: true, show: v => v.md !== "orig" }, { k: "r", t: "num", l: "할인율", u: "%", show: v => v.md !== "rate" }, { k: "p", t: "num", l: "할인된 값", u: "원", money: true, show: v => v.md !== "price" }, { k: "r2", t: "num", l: "추가 할인 (쿠폰 등)", u: "%", show: v => v.md === "price", opt: true }],
+  d: { md: "price", a: "", r: "", p: "", r2: "" },
+  run(v) { const a = knum(v.a), r = knum(v.r), p = knum(v.p), r2v = knum(v.r2) || 0;
+    if (v.md === "price") { if (!isFinite(a) || !isFinite(r)) return { hint: "원래 값과 할인율을 넣으세요" }; const p1 = a * (1 - r / 100), p2v = p1 * (1 - r2v / 100); const tot = (1 - p2v / a) * 100;
+      return { main: { l: "할인된 값", v: won(p2v), s: `${comma(a)}원에서 ${won(a - p2v)} 아낌` }, items: r2v ? [{ l: "1차 할인 후", v: won(p1) }, { l: "실제 할인율", v: nice(tot) + "%", s: `${r}% + ${r2v}% ≠ ${r + r2v}%` }] : [], why: `${comma(a)} × (1 − ${r}%)${r2v ? ` × (1 − ${r2v}%)` : ""} = ${comma(r2(p2v))}원` + (r2v ? ". 중복 할인은 더하지 않고 차례로 곱해요." : ""), copy: `${comma(a)}원 ${r}%${r2v ? " + " + r2v + "%" : ""} 할인 → ${won(p2v)}` }; }
+    if (v.md === "rate") { if (!isFinite(a) || !isFinite(p)) return { hint: "원래 값과 할인된 값을 넣으세요" }; const rr = (1 - p / a) * 100; return { main: { l: "할인율", v: nice(rr) + "%", s: `${won(a - p)} 내림` }, why: `(1 − ${comma(p)} ÷ ${comma(a)}) × 100 = ${nice(rr, 4)}%`, copy: `${comma(a)}원 → ${comma(p)}원 = ${nice(rr)}% 할인` }; }
+    if (!isFinite(p) || !isFinite(r)) return { hint: "할인된 값과 할인율을 넣으세요" }; const o = p / (1 - r / 100); return { main: { l: "원래 값", v: won(o) }, why: `${comma(p)} ÷ (1 − ${r}%) = ${comma(r2(o))}원`, copy: `${r}% 할인해서 ${comma(p)}원이면 원래 ${won(o)}` }; } },
+{ id: "vat", g: "money", n: "부가세 계산 (별도 · 포함)", ex: "110만원 → 공급가액 · 세액", kw: "부가세 부가가치세 VAT 공급가액 세액 10% 포함 별도",
+  f: [{ k: "x", t: "num", l: "금액", u: "원", money: true }, { k: "md", t: "seg", l: "이 금액은", o: [["inc", "부가세 포함"], ["exc", "부가세 별도"]] }], d: { x: "", md: "inc" },
+  run(v) { const x = knum(v.x); if (!isFinite(x)) return { hint: "금액을 넣으세요 — 300만, 1.5억처럼 써도 돼요" };
+    let sup, tax; if (v.md === "inc") { sup = Math.round(x / 1.1); tax = x - sup; } else { sup = x; tax = Math.floor(x * 0.1); }
+    return { main: { l: "합계 (부가세 포함)", v: won(sup + tax) }, items: [{ l: "공급가액", v: won(sup) }, { l: "세액 (10%)", v: won(tax) }],
+      why: v.md === "inc" ? `공급가액 = ${comma(x)} ÷ 1.1 (원 미만 반올림), 세액 = 합계 − 공급가액. 세금계산서는 끝전 처리를 회사 방식대로 맞추세요.` : `세액 = ${comma(x)} × 10% (원 미만 버림)`, copy: `합계 ${won(sup + tax)} = 공급가액 ${won(sup)} + 세액 ${won(tax)}`, more: [["hangul", { x: String(sup + tax) }, "한글 금액"]] }; } },
+{ id: "unitprice", g: "money", n: "단가 비교 (어느 게 싼지)", ex: "100g당 · 1개당 가격", kw: "단가 비교 100g당 1개당 용량 대용량 가성비 싼거",
+  f: [{ k: "rows", t: "rows", l: "상품", cols: [{ k: "n", l: "이름", t: "text", w: 1.2, ph: "A" }, { k: "p", l: "가격(원)", t: "num", money: true }, { k: "q", l: "양", t: "num" }, { k: "u", l: "단위", t: "sel", o: [["g", "g"], ["ml", "mL"], ["ea", "개"], ["kg", "kg"], ["l", "L"]] }], add: "상품 더하기" }, { k: "per", t: "seg", l: "비교 단위", o: [["100", "100g · 100mL당"], ["1", "1g · 1개당"], ["1000", "1kg · 1L당"]] }],
+  d: { rows: [{ n: "A", p: "", q: "", u: "g" }, { n: "B", p: "", q: "", u: "g" }], per: "100" },
+  run(v) { const L = (v.rows || []).map((r, i) => { let q = knum(r.q), p = knum(r.p); if (r.u === "kg" || r.u === "l") q *= 1000; return { n: r.n || String.fromCharCode(65 + i), p, q, u: r.u === "ea" ? "개" : (r.u === "ml" || r.u === "l") ? "mL" : "g" }; }).filter(r => isFinite(r.p) && isFinite(r.q) && r.q > 0);
+    if (L.length < 1) return { hint: "가격과 양을 넣으세요 (예: 3,980원 · 500g)" }; const per = +v.per; L.forEach(r => r.up = r.p / r.q * (r.u === "개" ? 1 : per)); const best = L.reduce((a, b) => a.up <= b.up ? a : b);
+    const lab = r => r.u === "개" ? "1개당" : `${per === 1 ? 1 : comma(per)}${r.u}당`;
+    return { main: { l: "가장 싼 것", v: best.n, s: `${lab(best)} ${nice(best.up)}원` }, table: { h: ["상품", "가격", "양", "단가"], r: L.map(r => [r.n + (r === best ? " ★" : ""), won(r.p), comma(r.q) + r.u, lab(r) + " " + nice(r.up) + "원" + (r !== best ? ` (+${nice((r.up / best.up - 1) * 100, 1)}%)` : "")]), hl: L.indexOf(best) },
+      why: "가격 ÷ 양 × 비교 단위. 단위가 다르면(g와 개) 서로 비교할 수 없어요.", copy: L.map(r => `${r.n} ${lab(r)} ${nice(r.up)}원`).join(" · ") + ` → ${best.n}이 가장 쌈` }; } },
+{ id: "dutch", g: "money", n: "더치페이 (N분의 1)", ex: "87,000원 · 4명", kw: "더치페이 엔빵 n분의1 나누기 회비 정산 1인당",
+  f: [{ k: "x", t: "num", l: "전체 금액", u: "원", money: true }, { k: "n", t: "num", l: "사람 수", u: "명", int: true }, { k: "unit", t: "seg", l: "끊는 단위", o: [["1", "1원"], ["100", "100원"], ["1000", "1,000원"]] }], d: { x: "", n: "", unit: "100" },
+  run(v) { const x = knum(v.x), n = Math.round(knum(v.n)), u = +v.unit; if (!isFinite(x) || !(n >= 1)) return { hint: "금액과 사람 수를 넣으세요" };
+    const each = Math.ceil(x / n / u) * u, down = Math.floor(x / n / u) * u; const over = each * n - x; const host = x - down * (n - 1);
+    return { main: { l: "1인당", v: won(each), s: over ? `모두 ${won(each)}씩 내면 ${won(over)} 남음` : "딱 맞아요" }, items: [{ l: "정확히 나누면", v: comma(r2(x / n)) + "원" }, { l: "총무가 끝전 내면", v: `${n - 1}명 ${won(down)}`, s: `총무 ${won(host)}` }],
+      why: `${comma(x)} ÷ ${n} = ${comma(r2(x / n))}원 → ${comma(u)}원 단위로 올림`, copy: `${won(x)} ÷ ${n}명 = 1인당 ${won(each)}` }; } },
+{ id: "margin", g: "money", n: "원가 · 마진 · 판매가", ex: "원가 7천원, 마진 30%면?", kw: "마진 마진율 원가 판매가 이익률 마크업 수익률",
+  f: [{ k: "md", t: "seg", l: "구하는 것", o: [["sell", "판매가"], ["rate", "마진율"]] }, { k: "c", t: "num", l: "원가", u: "원", money: true }, { k: "r", t: "num", l: "목표 마진율 (판매가 대비)", u: "%", show: v => v.md === "sell" }, { k: "p", t: "num", l: "판매가", u: "원", money: true, show: v => v.md === "rate" }, { k: "vat", t: "chk", l: "판매가에 부가세 10% 더해 보기" }], d: { md: "sell", c: "", r: "", p: "", vat: false },
+  run(v) { const c = knum(v.c); if (!isFinite(c)) return { hint: "원가를 넣으세요" }; let p;
+    if (v.md === "sell") { const r = knum(v.r); if (!isFinite(r) || r >= 100) return { hint: "목표 마진율을 넣으세요 (100% 미만)" }; p = c / (1 - r / 100); } else { p = knum(v.p); if (!isFinite(p)) return { hint: "판매가를 넣으세요" }; }
+    const m = p - c, mr = m / p * 100, mk = m / c * 100;
+    return { main: { l: v.md === "sell" ? "판매가" : "마진율 (판매가 대비)", v: v.md === "sell" ? won(p) : nice(mr) + "%" }, items: [{ l: "남는 돈", v: won(m) }, { l: "마진율 (판매가 대비)", v: nice(mr) + "%" }, { l: "원가 대비 이익률 (마크업)", v: nice(mk) + "%" }, v.vat ? { l: "부가세 포함 판매가", v: won(p * 1.1) } : null].filter(Boolean),
+      why: "마진율 = (판매가 − 원가) ÷ 판매가. 원가에 30%를 곱해 더하는 것(마크업)과 달라요 — 원가 7,000원에 마진 30%면 판매가 10,000원.", copy: `원가 ${won(c)} · 판매가 ${won(p)} · 마진 ${won(m)} (${nice(mr)}%)` }; } },
+{ id: "savings", g: "money", n: "예금 · 적금 이자", ex: "월 50만원 · 연 3.5% · 12개월", kw: "적금 예금 이자 만기 세후 단리 복리 이자계산 이자소득세",
+  f: [{ k: "kind", t: "seg", l: "종류", o: [["sav", "적금 (매달)"], ["dep", "예금 (한 번에)"]] }, { k: "x", t: "num", l: "금액 (적금은 매달)", u: "원", money: true }, { k: "r", t: "num", l: "연 이율", u: "%" }, { k: "n", t: "num", l: "기간", u: "개월", int: true }, { k: "how", t: "seg", l: "이자", o: [["s", "단리"], ["c", "월복리"]] }, { k: "tax", t: "sel", l: "세금", o: [["15.4", "일반 과세 15.4%"], ["9.5", "세금우대 9.5%"], ["1.4", "농어촌특별세만 1.4%"], ["0", "비과세 0%"]] }],
+  d: { kind: "sav", x: "", r: "", n: "12", how: "s", tax: "15.4" },
+  run(v) { const x = knum(v.x), r = knum(v.r) / 100, n = Math.round(knum(v.n)), tx = +v.tax / 100; if (!isFinite(x) || !isFinite(r) || !(n >= 1)) return { hint: "금액 · 연 이율 · 기간을 넣으세요" };
+    let pri, int; if (v.kind === "dep") { pri = x; int = v.how === "s" ? x * r * n / 12 : x * ((1 + r / 12) ** n - 1); } else { pri = x * n; int = v.how === "s" ? x * r / 12 * n * (n + 1) / 2 : Array.from({ length: n }, (_, i) => x * ((1 + r / 12) ** (n - i) - 1)).reduce((a, b) => a + b, 0); }
+    const tax = Math.floor(int * tx / 10) * 10; const net = int - tax;
+    return { main: { l: "만기에 받는 돈 (세후)", v: won(pri + net) }, items: [{ l: "원금", v: won(pri) }, { l: "세전 이자", v: won(int) }, { l: "세금", v: won(tax), s: v.tax + "%" }, { l: "세후 이자", v: won(net) }],
+      why: v.kind === "sav" ? (v.how === "s" ? `적금 단리: 매달 넣은 돈마다 남은 개월 수만큼 이자 → ${comma(x)} × ${r * 100}% ÷ 12 × (${n}×${n + 1}÷2)` : "적금 월복리: 매달 넣은 돈마다 남은 개월 수만큼 복리") : (v.how === "s" ? `예금 단리: ${comma(x)} × ${r * 100}% × ${n} ÷ 12` : `예금 월복리: ${comma(x)} × ((1 + ${r * 100}%÷12)^${n} − 1)`) + ". 적금 연 이율 3.5%는 실제로 원금 전체에 3.5%가 붙는 게 아니에요. 은행마다 끝전 처리가 조금 달라요.",
+      copy: `${v.kind === "sav" ? "월 " : ""}${won(x)} · 연 ${v.r}% · ${n}개월 → 세후 이자 ${won(net)} · 만기 ${won(pri + net)}` }; } },
+
+/* ── 날짜 · 시간 ── */
+{ id: "dday", g: "date", n: "D-day 계산", ex: "수능 · 여행 · 전역까지 며칠", kw: "디데이 dday d-day 며칠남았 남은날 카운트다운",
+  f: [{ k: "t", t: "date", l: "그날", lun: true, ph: "예) 2027-03-01" }, { k: "from", t: "date", l: "기준일", today: true }, { k: "inc", t: "chk", l: "오늘을 1일로 세기" }], d: { t: { s: "", c: "s" }, from: { s: "" }, inc: false },
+  run(v) { const T = dv(v.t); if (T.err) return { err: T.err }; if (T.o == null) return { hint: "날짜를 넣으세요 — 「내일」 「12/25」도 돼요" }; const f = dv(v.from).o ?? T0(); let n = T.o - f; if (v.inc && n >= 0) n += 1;
+    const w = Math.floor(Math.abs(n) / 7), r = Math.abs(n) % 7; let we = 0, ho = 0; if (n > 0) for (let o = f + 1; o <= T.o; o++) { const k = wdOf(o); if (k === 0 || k === 6) we++; else if (holName(o)) ho++; }
+    return { main: { l: fmtD(T.o) + (T.cal !== "s" ? " (" + fmtLun(T.lun) + ")" : ""), v: ddayTxt(n), s: n > 0 ? `${comma(n)}일 남음` : n < 0 ? `${comma(-n)}일 지남` : "" }, items: [{ l: "주로", v: `${w}주 ${r}일` }, n > 0 ? { l: "그 사이 주말 · 공휴일", v: `${we}일 · ${ho}일`, s: `평일 ${n - we - ho}일` } : null, { l: "그날 요일", v: WD[wdOf(T.o)] + "요일" + (holName(T.o) ? " · " + holName(T.o) : "") }].filter(Boolean),
+      why: `${fmtD(T.o)} − ${fmtD(f)} = ${comma(T.o - f)}일${v.inc ? ", 오늘 포함이라 +1" : ""}.`, copy: `${fmtD(T.o)}까지 ${ddayTxt(n)}` }; } },
+{ id: "dadd", g: "date", n: "날짜 더하기 · 빼기", ex: "오늘부터 90일 뒤는?", kw: "날짜계산 며칠후 며칠뒤 며칠전 개월후 날짜더하기",
+  f: [{ k: "b", t: "date", l: "기준일", lun: false, today: true }, { k: "n", t: "num", l: "얼마나", int: true, ph: "예) 90 · -30" }, { k: "u", t: "seg", l: "단위", o: [["d", "일"], ["w", "주"], ["m", "개월"], ["y", "년"]] }, { k: "inc", t: "chk", l: "기준일을 1일로 세기 (일 단위)" }], d: { b: { s: "" }, n: "", u: "d", inc: false },
+  run(v) { const b = dv(v.b).o ?? T0(); const n = Math.round(knum(v.n)); if (!isFinite(n)) return { hint: "더할 수를 넣으세요 (빼려면 −)" }; let o;
+    if (v.u === "d") o = b + n - (v.inc && n > 0 ? 1 : 0); else if (v.u === "w") o = b + n * 7; else if (v.u === "m") o = addMonths(b, n); else o = addMonths(b, n * 12);
+    const L = toLunar(o); return { main: { l: `${fmtD(b)}${n >= 0 ? "부터 " : "에서 "}${Math.abs(n)}${{ d: "일", w: "주", m: "개월", y: "년" }[v.u]} ${n >= 0 ? "뒤" : "전"}`, v: fmtD(o), s: L ? fmtLun(L) : "" }, items: [{ l: "오늘부터", v: ddayTxt(o - T0()) }, holName(o) ? { l: "공휴일", v: holName(o) } : null].filter(Boolean),
+      why: v.u === "m" || v.u === "y" ? "같은 날짜가 없으면 그달 마지막 날로 맞춰요(1월 31일 + 1개월 = 2월 28일 또는 29일)." : v.inc ? "기준일을 1일째로 셌어요(100일 · 49재 세는 방식)." : "기준일 다음 날을 1일째로 셌어요.", copy: `${fmtD(b)} ${n >= 0 ? "+" : "−"} ${Math.abs(n)}${{ d: "일", w: "주", m: "개월", y: "년" }[v.u]} = ${fmtD(o)}` }; } },
+{ id: "between", g: "date", n: "두 날짜 사이 · 영업일", ex: "평일만 며칠? 공휴일 빼고", kw: "기간계산 날짜차이 영업일 근무일 평일 며칠 사이 공휴일제외",
+  f: [{ k: "a", t: "date", l: "시작일", today: true }, { k: "b", t: "date", l: "끝나는 날" }, { k: "inc", t: "chk", l: "시작일 · 끝날 모두 포함" }, { k: "extra", t: "text", l: "더 쉬는 날 (회사 휴일 등)", ph: "예) 2026-12-31, 2027-01-02", opt: true }], d: { a: { s: "" }, b: { s: "" }, inc: true, extra: "" },
+  run(v) { const a = dv(v.a).o ?? T0(); const B = dv(v.b); if (B.err) return { err: B.err }; if (B.o == null) return { hint: "끝나는 날을 넣으세요" }; let s = Math.min(a, B.o), e = Math.max(a, B.o);
+    const ex = new Set(String(v.extra || "").split(/[,\s]+/).map(x => parseDate(x)).filter(x => x != null)); let all = e - s + (v.inc ? 1 : 0), we = 0, wk = 0; const hs = []; const from = v.inc ? s : s + 1;
+    for (let o = from; o <= e; o++) { const w = wdOf(o); if (w === 0 || w === 6) { we++; continue; } const h = holName(o); if (h || ex.has(o)) { hs.push([fmtD(o), h || "더 쉬는 날"]); continue; } wk++; }
+    let mo = (ymd(e).y - ymd(s).y) * 12 + ymd(e).m - ymd(s).m; if (ymd(e).d < ymd(s).d) mo--; const md = e - addMonths(s, mo);
+    return { main: { l: "영업일 (평일 − 공휴일)", v: comma(wk) + "일" }, items: [{ l: "전체", v: comma(all) + "일", s: v.inc ? "양 끝 포함" : "시작일 빼고" }, { l: "주말", v: comma(we) + "일" }, { l: "공휴일 · 쉬는 날 (평일)", v: hs.length + "일" }, { l: "개월로", v: `${mo}개월 ${md}일` }],
+      table: hs.length ? { h: ["쉬는 날", "이름"], r: hs } : null, why: "주말(토 · 일)과 법정 공휴일 · 대체공휴일 · 선거일 · 임시공휴일(확정된 것)을 뺐어요. 근로자의 날 · 회사 휴일은 「더 쉬는 날」에 넣으세요.", copy: `${fmtD(s)} ~ ${fmtD(e)}: 전체 ${all}일 · 영업일 ${wk}일` }; } },
+{ id: "weekday", g: "date", n: "무슨 요일? · 몇째 주", ex: "1984-05-20은 무슨 요일", kw: "요일 무슨요일 몇주차 몇째주 주차 공휴일 확인",
+  f: [{ k: "b", t: "date", l: "날짜", lun: true, today: true }], d: { b: { s: "", c: "s" } },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; const o = B.o ?? T0(); const a = ymd(o); const doy = o - ord(a.y, 1, 1) + 1;
+    const th = o - ((a.w + 6) % 7) + 3; const iy = ymd(th).y; const iw = Math.floor((th - ord(iy, 1, 1)) / 7) + 1; const mw = Math.ceil((a.d + (ymd(ord(a.y, a.m, 1)).w + 6) % 7) / 7); const L = toLunar(o);
+    return { main: { l: fmtDs(o), v: WD[a.w] + "요일", s: holName(o) || (a.w === 0 || a.w === 6 ? "주말" : "평일") }, items: [{ l: "몇째 주 (ISO)", v: `${iy}년 ${iw}주차` }, { l: "그달 몇째 주", v: `${a.m}월 ${mw}째 주`, s: "월요일 시작" }, { l: "그해 몇째 날", v: doy + "일째", s: `${(ymd(ord(a.y, 12, 31)).y, ord(a.y, 12, 31) - o)}일 남음` }, { l: "음력", v: L ? fmtLun(L).replace("음력", "").trim() : "—" }],
+      why: "주차는 국제 표준(ISO 8601: 월요일 시작, 목요일이 든 주가 그해의 주)으로 셌어요.", copy: `${fmtD(o)} · ${iy}년 ${iw}주차` }; } },
+{ id: "anniv", g: "date", n: "100일 · 1000일 · 기념일", ex: "사귄 날 · 아기 백일", kw: "100일 백일 1000일 기념일 사귄날 커플 아기백일 돌",
+  f: [{ k: "b", t: "date", l: "시작한 날 (태어난 날)" }, { k: "inc", t: "chk", l: "첫날을 1일로 (백일 · 커플 기념일 방식)" }], d: { b: { s: "" }, inc: true },
+  run(v) { const B = dv(v.b); if (B.err) return { err: B.err }; if (B.o == null) return { hint: "시작한 날을 넣으세요" }; const t = T0(); const k = v.inc ? 1 : 0; const n = t - B.o + k;
+    const L = [100, 200, 300, 365, 500, 700, 1000, 1500, 2000, 3000].map(x => [x === 365 ? "365일" : comma(x) + "일", B.o + x - k]); for (let y = 1; y <= 10; y++) { const a = ymd(B.o); L.push([y + "주년" + (y === 1 ? " (돌)" : ""), ord(a.y + y, a.m, Math.min(a.d, dim(a.y + y, a.m)))]); }
+    L.sort((x, y) => x[1] - y[1]); const nx = L.find(x => x[1] >= t);
+    return { main: { l: "오늘은", v: comma(n) + "일째", s: nx ? `다음 ${nx[0]} ${fmtD(nx[1])} (${ddayTxt(nx[1] - t)})` : "" }, table: { h: ["기념일", "날짜", ""], r: L.map(x => [x[0], fmtD(x[1]), dsign(x[1] - t)]) },
+      why: v.inc ? "첫날을 1일로 셌어요 — 아기 백일 · 커플 100일은 보통 이 방식(시작일 + 99일)." : "첫날 다음 날을 1일로 셌어요(시작일 + 100일).", copy: `${fmtD(B.o)}부터 오늘 ${comma(n)}일째 · 100일 ${fmtD(B.o + 100 - k)}` }; } },
+{ id: "worktime", g: "date", n: "근무 시간 합계", ex: "출퇴근 시각 → 총 몇 시간", kw: "근무시간 시간계산 출퇴근 알바 시간합계 휴게시간 시급 주간근무",
+  f: [{ k: "rows", t: "rows", l: "하루씩", cols: [{ k: "n", l: "날", t: "text", ph: "월" }, { k: "s", l: "시작", t: "text", ph: "09:00" }, { k: "e", l: "끝", t: "text", ph: "18:00" }, { k: "br", l: "휴게(분)", t: "num", ph: "60" }], add: "하루 더하기" }, { k: "wage", t: "num", l: "시급 (넣으면 금액도)", u: "원", money: true, opt: true }],
+  d: { rows: [{ n: "월", s: "09:00", e: "18:00", br: "60" }, { n: "화", s: "", e: "", br: "60" }], wage: "" },
+  run(v) { let tot = 0; const rows = []; for (const r of v.rows || []) { const s = readTime(r.s), e = readTime(r.e); if (s == null || e == null) continue; let m = e - s; if (m < 0) m += 1440; m -= knum(r.br) || 0; if (m < 0) m = 0; tot += m; rows.push([r.n || "", `${fmtHM(s)} ~ ${fmtHM(e)}`, `${Math.floor(m / 60)}시간 ${m % 60}분`]); }
+    if (!rows.length) return { hint: "시작 · 끝 시각을 넣으세요 (예: 09:00 · 6시 · 오후 6시)" }; const w = knum(v.wage);
+    return { main: { l: "합계", v: `${Math.floor(tot / 60)}시간 ${tot % 60}분`, s: `${r2(tot / 60, 2)}시간` }, items: isFinite(w) ? [{ l: "시급 × 시간", v: won(w * tot / 60), s: "주휴 · 야간 수당 빼고" }] : [], table: { h: ["날", "시간", "근무"], r: rows },
+      why: "끝 − 시작 − 휴게. 밤을 넘기면(22:00 ~ 06:00) 다음 날로 봤어요. 법정 휴게: 4시간에 30분, 8시간에 1시간 이상.", copy: `근무 ${rows.length}일 합계 ${Math.floor(tot / 60)}시간 ${tot % 60}분 (${r2(tot / 60, 2)}시간)` }; } },
+
+/* ── 숫자 ── */
+{ id: "pct", g: "num", n: "퍼센트 계산 (4가지 한 번에)", ex: "A의 B% · 몇 % · 증감률", kw: "퍼센트 % 백분율 몇퍼센트 증감률 상승률 비율 퍼센트계산",
+  f: [{ k: "a", t: "num", l: "A" }, { k: "b", t: "num", l: "B" }], d: { a: "", b: "" },
+  run(v) { const a = knum(v.a), b = knum(v.b); if (!isFinite(a) || !isFinite(b)) return { hint: "A와 B를 넣으면 네 가지를 한 번에 계산해요" };
+    const L = [[`${comma(a)}의 ${comma(b)}%`, nice(a * b / 100, 4)], [`${comma(a)}은(는) ${comma(b)}의 몇 %`, b ? nice(a / b * 100, 4) + "%" : "—"], [`${comma(a)} → ${comma(b)} 증감률`, a ? (b >= a ? "+" : "") + nice((b - a) / a * 100, 4) + "%" : "—"], [`${comma(a)}에서 ${comma(b)}% 올리면`, nice(a * (1 + b / 100), 4)], [`${comma(a)}에서 ${comma(b)}% 내리면`, nice(a * (1 - b / 100), 4)]];
+    return { main: { l: L[0][0], v: L[0][1] }, table: { h: ["물음", "답"], r: L }, why: "A의 B% = A × B ÷ 100 · 몇 % = A ÷ B × 100 · 증감률 = (B − A) ÷ A × 100. 「%포인트」는 퍼센트끼리의 차이(5% → 7% = 2%포인트, 40% 증가).", copy: L.map(x => x[0] + " = " + x[1]).join("\n") }; } },
+{ id: "ratio", g: "num", n: "비례식 · 비율 나누기", ex: "3 : 5 = 12 : x", kw: "비례식 비율 비례 내항 외항 배분 나누기 레시피 배율",
+  f: [{ k: "md", t: "seg", l: "계산", o: [["px", "a : b = c : x"], ["split", "금액을 비율로 나누기"]] }, { k: "a", t: "num", l: "a", show: v => v.md === "px" }, { k: "b", t: "num", l: "b", show: v => v.md === "px" }, { k: "c", t: "num", l: "c", show: v => v.md === "px" }, { k: "tot", t: "num", l: "나눌 전체", show: v => v.md === "split" }, { k: "rs", t: "text", l: "비율", ph: "예) 3:2:1", show: v => v.md === "split" }],
+  d: { md: "px", a: "", b: "", c: "", tot: "", rs: "" },
+  run(v) { if (v.md === "px") { const a = knum(v.a), b = knum(v.b), c = knum(v.c); if (![a, b, c].every(isFinite) || !a) return { hint: "a · b · c를 넣으세요" }; const x = b * c / a; return { main: { l: `${comma(a)} : ${comma(b)} = ${comma(c)} : x`, v: "x = " + nice(x, 4) }, why: `x = b × c ÷ a = ${comma(b)} × ${comma(c)} ÷ ${comma(a)}`, copy: `${comma(a)} : ${comma(b)} = ${comma(c)} : ${nice(x, 4)}` }; }
+    const t = knum(v.tot), R = String(v.rs || "").split(/[:\s/,]+/).map(Number).filter(x => x > 0); if (!isFinite(t) || R.length < 2) return { hint: "전체와 비율(예: 3:2:1)을 넣으세요" }; const S = R.reduce((a, b) => a + b, 0);
+    return { main: { l: `${comma(t)}을(를) ${R.join(" : ")}로`, v: R.map(r => nice(t * r / S, 2)).join(" · ") }, table: { h: ["몫", "비율", "값"], r: R.map((r, i) => [(i + 1) + "번째", `${r}/${S}`, nice(t * r / S, 4)]) }, why: `전체 × 내 비율 ÷ 비율 합(${S})`, copy: `${comma(t)} → ${R.map(r => nice(t * r / S, 2)).join(" : ")}` }; } },
+{ id: "avg", g: "num", n: "합계 · 평균 (붙여넣기)", ex: "엑셀에서 숫자 복사 → 붙여넣기", kw: "평균 합계 중앙값 최대 최소 숫자모음 붙여넣기 계산",
+  f: [{ k: "x", t: "area", l: "숫자들 (줄 · 칸 · 띄어쓰기로 구분)", ph: "12,500\n8,000\n15,300" }], d: { x: "" },
+  run(v) { const L = String(v.x || "").split(/[\n\t\s]+/).map(s => knum(s)).filter(isFinite); if (!L.length) return { hint: "숫자를 붙여넣으세요 — 1,000 같은 쉼표는 천 단위로 읽어요" }; const s = L.reduce((a, b) => a + b, 0); const so = [...L].sort((a, b) => a - b); const md = so.length % 2 ? so[(so.length - 1) / 2] : (so[so.length / 2 - 1] + so[so.length / 2]) / 2;
+    return { main: { l: `${L.length}개 평균`, v: nice(s / L.length, 4) }, items: [{ l: "합계", v: nice(s, 4) }, { l: "중앙값", v: nice(md, 4) }, { l: "가장 큰 값", v: comma(so[so.length - 1]) }, { l: "가장 작은 값", v: comma(so[0]) }], why: "쉼표는 천 단위 구분으로 보고, 줄 바꿈 · 탭 · 띄어쓰기로 숫자를 나눴어요.", copy: `${L.length}개 · 합계 ${nice(s, 4)} · 평균 ${nice(s / L.length, 4)}` }; } },
+{ id: "hangul", g: "num", n: "숫자 → 한글 금액", ex: "3,000,000 → 일금 삼백만원정", kw: "한글금액 금액한글 숫자한글 일금 원정 계약서 한자금액 갖은자 영수증",
+  f: [{ k: "x", t: "num", l: "금액", u: "원", money: true, ph: "예) 3000000 · 300만" }], d: { x: "" },
+  run(v) { const x = knum(v.x); if (!isFinite(x) || x < 0) return { hint: "금액을 넣으세요" }; const n = Math.floor(x);
+    const read = korNum(n, { sp: true }), con = korNum(n, { one: true }), H = korNum(n, { one: true, H: true });
+    return { main: { l: "₩" + comma(n), v: `일금 ${con}원정`, s: "계약서 · 영수증 표기" }, items: [{ l: "읽는 대로", v: read + " 원" }, { l: "한자 (갖은자)", v: `金 ${H}圓整`, s: "고쳐 쓰기 어려운 한자" }, { l: "숫자 + 한글", v: mixNum(n) + "원" }],
+      why: "계약서는 「일금 ○○원정(₩0,000)」처럼 숫자와 함께 쓰고, 고쳐 쓰지 못하게 「일백 · 일천」의 일을 넣어요. 갖은자(壹 · 貳 · 參 …)는 획을 더해 고칠 수 없게 만든 한자예요.", copy: `일금 ${con}원정(₩${comma(n)})` }; } },
+{ id: "bignum", g: "num", n: "큰 수 읽기 (만 · 억 · 조)", ex: "1234567890 → 12억 3,456만", kw: "큰수 읽기 억 조 경 자릿수 숫자읽기 단위 million billion",
+  f: [{ k: "x", t: "num", l: "숫자", ph: "예) 1234567890 · 1.2조" }], d: { x: "" },
+  run(v) { const x = knum(v.x); if (!isFinite(x)) return { hint: "숫자를 넣으세요 — 1.2조, 3억 5천처럼 써도 돼요" };
+    const en = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"], [1e3, "thousand"]].find(a => Math.abs(x) >= a[0]);
+    return { main: { l: comma(x), v: mixNum(x), s: korNum(x, { sp: true }) }, items: [{ l: "자릿수", v: String(Math.floor(Math.abs(x))).length + "자리" }, en ? { l: "영어로", v: nice(x / en[0], 3) + " " + en[1] } : null, { l: "지수", v: x.toExponential(3) }].filter(Boolean),
+      why: "우리말은 4자리(만 · 억 · 조 · 경)마다, 영어는 3자리(thousand · million · billion)마다 단위가 바뀌어요. 1억 = 100 million, 1조 = 1 trillion.", copy: `${comma(x)} = ${mixNum(x)}` }; } },
+{ id: "round", g: "num", n: "반올림 · 올림 · 내림", ex: "1,234,567원 → 천 원 단위", kw: "반올림 올림 내림 절사 버림 원단위 천원단위 소수점",
+  f: [{ k: "x", t: "num", l: "숫자" }, { k: "p", t: "sel", l: "자리", o: [["-2", "소수 둘째 자리까지"], ["-1", "소수 첫째 자리까지"], ["0", "일의 자리 (정수)"], ["1", "십 단위"], ["2", "백 단위"], ["3", "천 단위"], ["4", "만 단위"], ["5", "십만 단위"], ["6", "백만 단위"]] }], d: { x: "", p: "3" },
+  run(v) { const x = knum(v.x); if (!isFinite(x)) return { hint: "숫자를 넣으세요" }; const p = +v.p, u = 10 ** p; const f = g => r2(g(x / u + (g === Math.round ? 0 : 0)) * u, Math.max(0, -p));
+    const rd = r2(Math.sign(x) * Math.round(Math.abs(x) / u + 1e-9) * u, Math.max(0, -p)), up = r2(Math.ceil(x / u - 1e-9) * u, Math.max(0, -p)), dn = r2(Math.floor(x / u + 1e-9) * u, Math.max(0, -p));
+    return { main: { l: "반올림", v: comma(rd) }, items: [{ l: "올림", v: comma(up) }, { l: "내림 (버림)", v: comma(dn) }], why: `${comma(u)} 단위로 맞췄어요. 음수의 올림 · 내림은 수직선 방향(올림 = 큰 쪽).`, copy: `${comma(x)} → 반올림 ${comma(rd)} · 올림 ${comma(up)} · 내림 ${comma(dn)}` }; } },
+
+/* ── 단위 ── */
+{ id: "area", g: "unit", n: "평수 ↔ ㎡ (넓이)", ex: "30평 = 99.17㎡", kw: "평 평수 제곱미터 m2 ㎡ 넓이 면적 아파트평수 전용면적 공급면적", ...unitCalc("area", "1평 = 400/121㎡ ≈ 3.3058㎡ (사방 6자). 아파트 「34평형」은 보통 공급면적(전용 + 공용) 기준이라 전용 84㎡ ≈ 25.4평이에요."), d: { x: "", u: "py" } },
+{ id: "length", g: "unit", n: "길이 (cm · 인치 · 피트 · 자)", ex: "65인치 = 165cm", kw: "길이 인치 센티 cm inch 피트 ft 마일 야드 자 척 미터", ...unitCalc("length", "1인치 = 2.54cm · 1피트 = 30.48cm · 1자 = 약 30.3cm. TV 「65인치」는 화면 대각선 길이예요."), d: { x: "", u: "in" } },
+{ id: "weight", g: "unit", n: "무게 (근 · 돈 · 파운드)", ex: "1근 = 600g · 1돈 = 3.75g", kw: "무게 근 돈 냥 파운드 온스 kg g 금한돈 고기한근", ...unitCalc("weight", "고기 1근 = 600g, 채소 · 과일 1근 = 375g(지역 · 가게마다 달라요). 금 1돈 = 3.75g."), d: { x: "", u: "geun" } },
+{ id: "volume", g: "unit", n: "부피 (L · 컵 · 갤런 · 되)", ex: "1되 = 1.8L", kw: "부피 리터 mL 컵 갤런 되 말 cc 큰술 작은술", ...unitCalc("volume", "한국 계량컵은 200mL, 미국 레시피의 1컵은 약 240mL예요. 쌀 1되 = 1.8L(약 1.6kg)."), d: { x: "", u: "l" } },
+{ id: "temp", g: "unit", n: "온도 (섭씨 ↔ 화씨)", ex: "100℉ = 37.8℃", kw: "온도 섭씨 화씨 켈빈 ℃ ℉ 체온 오븐",
+  f: [{ k: "x", t: "num", l: "온도" }, { k: "u", t: "seg", l: "단위", o: [["c", "섭씨 ℃"], ["f", "화씨 ℉"], ["k", "켈빈 K"]] }], d: { x: "", u: "f" },
+  run(v) { const x = knum(v.x); if (!isFinite(x)) return { hint: "온도를 넣으세요" }; const c = v.u === "c" ? x : v.u === "f" ? (x - 32) * 5 / 9 : x - 273.15; const L = [["섭씨", nice(c, 2) + "℃"], ["화씨", nice(c * 9 / 5 + 32, 2) + "℉"], ["켈빈", nice(c + 273.15, 2) + "K"]].filter(a => a[0][0] !== { c: "섭", f: "화", k: "켈" }[v.u]);
+    return { main: { l: `${comma(x)}${{ c: "℃", f: "℉", k: "K" }[v.u]} =`, v: L[0][1] }, items: L.slice(1).map(a => ({ l: a[0], v: a[1] })), why: "℉ = ℃ × 9/5 + 32 · K = ℃ + 273.15. 오븐 350℉ ≈ 177℃, 체온 98.6℉ = 37℃.", copy: `${comma(x)}${{ c: "℃", f: "℉", k: "K" }[v.u]} = ${L.map(a => a[1]).join(" = ")}` }; } },
+{ id: "speed", g: "unit", n: "속도 (km/h · mph · 노트)", ex: "60mph = 96.6km/h", kw: "속도 시속 mph km/h 노트 마하 m/s", ...unitCalc("speed", "1mph = 1.609km/h · 1노트 = 1.852km/h(1해리/시간)."), d: { x: "", u: "mph" } },
+{ id: "data", g: "unit", n: "데이터 (GB · MB · 1024)", ex: "1TB는 왜 931GB?", kw: "데이터 용량 GB MB TB KB 기가 메가 바이트 비트 1024 하드용량", ...unitCalc("data", "제조사는 1TB = 1,000,000,000,000바이트(1000 단위), 윈도우는 1024 단위(TiB)로 보여 줘서 1TB 하드가 약 931GB로 보여요. 인터넷 속도 100Mbps = 초당 12.5MB."), d: { x: "", u: "tb" } },
+{ id: "fuel", g: "unit", n: "연비 (km/L ↔ L/100km ↔ mpg)", ex: "15km/L = 6.67L/100km", kw: "연비 km/L L/100km mpg 연비환산 전비",
+  f: [{ k: "x", t: "num", l: "연비" }, { k: "u", t: "seg", l: "단위", o: [["kml", "km/L"], ["l100", "L/100km"], ["mpg", "mpg(미국)"]] }], d: { x: "", u: "kml" },
+  run(v) { const x = knum(v.x); if (!isFinite(x) || x <= 0) return { hint: "연비를 넣으세요" }; const kml = v.u === "kml" ? x : v.u === "l100" ? 100 / x : x * 1.609344 / 3.785411784;
+    const L = [["km/L", nice(kml, 2)], ["L/100km", nice(100 / kml, 2)], ["mpg (미국)", nice(kml * 3.785411784 / 1.609344, 2)]];
+    return { main: { l: `${comma(x)} ${{ kml: "km/L", l100: "L/100km", mpg: "mpg" }[v.u]} =`, v: L.filter(a => !a[0].startsWith({ kml: "km/L", l100: "L/100", mpg: "mpg" }[v.u])).map(a => a[1] + " " + a[0])[0] }, table: { h: ["단위", "값"], r: L }, why: "L/100km = 100 ÷ km/L. 유럽 · 해외 차는 L/100km(작을수록 좋음), 미국은 mpg를 써요.", copy: L.map(a => a[1] + " " + a[0]).join(" = ") }; } },
+{ id: "cook", g: "unit", n: "요리 계량 (컵 · 큰술 · g)", ex: "밀가루 1컵은 몇 g?", kw: "계량 컵 큰술 작은술 티스푼 밥숟가락 g 밀가루 설탕 버터 요리",
+  f: [{ k: "x", t: "num", l: "양", ph: "예) 1 · 0.5" }, { k: "u", t: "sel", l: "단위", o: [["cup", "컵(200mL)"], ["tbsp", "큰술(15mL)"], ["tsp", "작은술(5mL)"], ["ml", "mL"], ["g", "g"]] }, { k: "it", t: "sel", l: "재료", o: [["water", "물 · 우유 (1mL ≈ 1g)"], ["flour", "밀가루 (1컵 ≈ 110g)"], ["sugar", "설탕 (1컵 ≈ 170g)"], ["salt", "고운 소금 (1큰술 ≈ 15g)"], ["oil", "식용유 (1큰술 ≈ 13g)"], ["butter", "버터 (1큰술 ≈ 13g)"], ["rice", "쌀 (1컵 ≈ 160g)"], ["soy", "간장 (1큰술 ≈ 18g)"], ["honey", "꿀 · 물엿 (1큰술 ≈ 20g)"], ["pepper", "고춧가루 (1큰술 ≈ 6g)"]] }], d: { x: "1", u: "cup", it: "water" },
+  run(v) { const x = knum(v.x); if (!isFinite(x)) return { hint: "양을 넣으세요" }; const den = { water: 1, flour: 0.55, sugar: 0.85, salt: 1, oil: 0.87, butter: 0.87, rice: 0.8, soy: 1.2, honey: 1.33, pepper: 0.4 }[v.it]; const ml = { cup: 200, tbsp: 15, tsp: 5, ml: 1, g: 1 / den }[v.u] * x;
+    const L = [["mL", nice(ml, 1)], ["컵 (200mL)", nice(ml / 200, 2)], ["큰술 (15mL)", nice(ml / 15, 1)], ["작은술 (5mL)", nice(ml / 5, 1)], ["g (대략)", nice(ml * den, 0)], ["미국 컵 (240mL)", nice(ml / 240, 2)]];
+    return { main: { l: `${comma(x)} ${{ cup: "컵", tbsp: "큰술", tsp: "작은술", ml: "mL", g: "g" }[v.u]} =`, v: v.u === "g" ? nice(ml / 15, 1) + " 큰술" : nice(ml * den, 0) + " g" }, table: { h: ["단위", "값"], r: L }, why: "계량컵 · 숟가락을 깎아서 잰 대푯값이에요. 재료 상태(체 친 밀가루 · 흑설탕)에 따라 무게가 달라져요 — 정확해야 하면 저울로.", copy: L.map(a => a[1] + " " + a[0]).join(" · ") }; } },
+
+/* ── 생활 · 집 ── */
+{ id: "wallpaper", g: "life", n: "벽지 몇 롤?", ex: "방 크기 → 필요한 롤 수", kw: "벽지 도배 롤 몇롤 실크벽지 합지 광폭 소폭 셀프도배",
+  f: [{ k: "w", t: "num", l: "방 가로", u: "m" }, { k: "l", t: "num", l: "방 세로", u: "m" }, { k: "h", t: "num", l: "천장 높이", u: "m", ph: "2.3" }, { k: "door", t: "num", l: "문 · 창문 수", int: true, ph: "2" }, { k: "roll", t: "sel", l: "벽지", o: [["wide", "광폭 실크 (106cm × 15.6m)"], ["narrow", "소폭 합지 (53cm × 12.5m)"]] }, { k: "ceil", t: "chk", l: "천장도 바르기" }, { k: "loss", t: "num", l: "여유분 (무늬 맞춤 · 실수)", u: "%", ph: "15" }],
+  d: { w: "", l: "", h: "2.3", door: "2", roll: "wide", ceil: false, loss: "15" },
+  run(v) { const w = knum(v.w), l = knum(v.l), h = knum(v.h) || 2.3, dn = knum(v.door) || 0, loss = isFinite(knum(v.loss)) ? knum(v.loss) : 15; if (!isFinite(w) || !isFinite(l)) return { hint: "방 가로 · 세로를 넣으세요 (줄자로 m)" };
+    const wall = Math.max(0, 2 * (w + l) * h - dn * 1.8), ceil = v.ceil ? w * l : 0; const ra = v.roll === "wide" ? 1.06 * 15.6 : 0.53 * 12.5; const need = (wall + ceil) * (1 + loss / 100); const rolls = Math.ceil(need / ra);
+    return { main: { l: "필요한 벽지", v: rolls + "롤", s: v.roll === "wide" ? "광폭 실크" : "소폭 합지" }, items: [{ l: "벽 넓이", v: nice(wall, 1) + "㎡", s: `둘레 ${nice(2 * (w + l), 1)}m × 높이 ${h}m − 문 · 창 ${dn}개(개당 1.8㎡)` }, v.ceil ? { l: "천장", v: nice(ceil, 1) + "㎡" } : null, { l: "평수로", v: nice((w * l) / (400 / 121), 1) + "평", s: "바닥 기준" }].filter(Boolean),
+      why: `(벽 ${nice(wall, 1)}㎡${v.ceil ? " + 천장 " + nice(ceil, 1) + "㎡" : ""}) × 여유 ${loss}% ÷ 1롤 ${nice(ra, 1)}㎡ → 올림. 큰 무늬 벽지는 여유를 20% 이상으로.`, copy: `${w}×${l}m 방(높이 ${h}m) 벽지 ${rolls}롤` }; } },
+{ id: "paint", g: "life", n: "페인트 양", ex: "벽 넓이 → 몇 L · 몇 통", kw: "페인트 몇리터 도장 셀프페인트 벽칠 수성페인트 몇통",
+  f: [{ k: "a", t: "num", l: "칠할 넓이", u: "㎡", ph: "예) 30" }, { k: "n", t: "seg", l: "몇 번 칠", o: [["1", "1회"], ["2", "2회"], ["3", "3회"]] }, { k: "cov", t: "num", l: "1L로 칠하는 넓이", u: "㎡", ph: "10" }], d: { a: "", n: "2", cov: "10" },
+  run(v) { const a = knum(v.a), n = +v.n, c = knum(v.cov) || 10; if (!isFinite(a)) return { hint: "칠할 넓이를 넣으세요 — 방이면 둘레 × 높이 (벽지 계산기 참고)" }; const L = a * n / c;
+    return { main: { l: "필요한 페인트", v: nice(L, 1) + " L" }, items: [{ l: "1L 통으로", v: Math.ceil(L) + "통" }, { l: "4L 통으로", v: Math.ceil(L / 4) + "통", s: L > 4 ? `남는 양 ${nice(Math.ceil(L / 4) * 4 - L, 1)}L` : "" }, { l: "18L (말통)", v: Math.ceil(L / 18) + "통" }],
+      why: `${comma(a)}㎡ × ${n}회 ÷ ${c}㎡/L. 1L로 칠하는 넓이는 제품 뒷면의 「도포 면적」을 보세요(보통 8~12㎡). 거친 벽 · 진한 색 위엔 더 들어요.`, copy: `${comma(a)}㎡ ${n}회 칠 → 약 ${nice(L, 1)}L` }; } },
+{ id: "tile", g: "life", n: "타일 장 수", ex: "욕실 바닥 → 몇 장", kw: "타일 몇장 타일계산 욕실 베란다 바닥타일 줄눈",
+  f: [{ k: "w", t: "num", l: "가로", u: "m" }, { k: "l", t: "num", l: "세로", u: "m" }, { k: "sz", t: "sel", l: "타일 크기", o: [["300x300", "300 × 300mm"], ["300x600", "300 × 600mm"], ["600x600", "600 × 600mm"], ["600x1200", "600 × 1200mm"], ["200x200", "200 × 200mm"], ["100x100", "100 × 100mm"]] }, { k: "loss", t: "num", l: "여유분", u: "%", ph: "10" }, { k: "box", t: "num", l: "한 상자 장 수 (선택)", int: true, opt: true }], d: { w: "", l: "", sz: "300x600", loss: "10", box: "" },
+  run(v) { const w = knum(v.w), l = knum(v.l); if (!isFinite(w) || !isFinite(l)) return { hint: "가로 · 세로를 넣으세요 (m)" }; const [a, b] = v.sz.split("x").map(Number); const loss = isFinite(knum(v.loss)) ? knum(v.loss) : 10; const area = w * l; const one = a * b / 1e6; const n = Math.ceil(area / one * (1 + loss / 100)); const bx = knum(v.box);
+    return { main: { l: "필요한 타일", v: comma(n) + "장" }, items: [{ l: "넓이", v: nice(area, 2) + "㎡" }, { l: "여유 없이", v: comma(Math.ceil(area / one)) + "장" }, isFinite(bx) && bx > 0 ? { l: "상자로", v: Math.ceil(n / bx) + "상자" } : null].filter(Boolean),
+      why: `${nice(area, 2)}㎡ ÷ 타일 1장 ${one}㎡ × 여유 ${loss}%. 대각선 시공은 15% 이상 여유를 두세요.`, copy: `${w}×${l}m · ${v.sz}mm 타일 ${comma(n)}장` }; } },
+{ id: "fuelcost", g: "life", n: "기름값 · 유류비", ex: "서울 ↔ 부산 기름값", kw: "유류비 기름값 주유비 기름값계산 출장비 왕복 톨게이트",
+  f: [{ k: "d", t: "num", l: "거리", u: "km" }, { k: "rt", t: "chk", l: "왕복" }, { k: "e", t: "num", l: "연비", u: "km/L", ph: "12" }, { k: "p", t: "num", l: "기름값", u: "원/L", money: true, ph: "1,650" }, { k: "n", t: "num", l: "사람 수 (나눠 내기)", u: "명", int: true, opt: true }], d: { d: "", rt: true, e: "12", p: "", n: "" },
+  run(v) { const d = knum(v.d) * (v.rt ? 2 : 1), e = knum(v.e), p = knum(v.p); if (!isFinite(d) || !isFinite(e) || !isFinite(p)) return { hint: "거리 · 연비 · 기름값을 넣으세요 — 기름값은 오피넷에서 확인" }; const L = d / e, c = L * p; const n = Math.round(knum(v.n));
+    return { main: { l: "기름값", v: won(c), s: `${comma(d)}km${v.rt ? " (왕복)" : ""}` }, items: [{ l: "기름", v: nice(L, 1) + " L" }, { l: "1km당", v: nice(p / e, 1) + "원" }, n > 1 ? { l: "1인당", v: won(c / n) } : null].filter(Boolean),
+      why: `${comma(d)}km ÷ ${e}km/L × ${comma(p)}원. 통행료 · 주차비는 빠져 있어요.`, copy: `${comma(d)}km${v.rt ? " 왕복" : ""} 기름값 약 ${won(c)}` }; } },
+
+/* ── 학습 ── */
+{ id: "gpa", g: "study", n: "학점 평균 (4.5 · 4.3)", ex: "과목별 학점 → 평점", kw: "학점 평점 평균학점 GPA 4.5 4.3 학점계산 졸업 장학금",
+  f: [{ k: "sc", t: "seg", l: "만점", o: [["4.5", "4.5"], ["4.3", "4.3"]] }, { k: "rows", t: "rows", l: "과목", cols: [{ k: "n", l: "과목", t: "text", w: 1.3, ph: "과목" }, { k: "c", l: "학점", t: "num", ph: "3" }, { k: "g", l: "성적", t: "sel", o: ["A+", "A0", "A-", "B+", "B0", "B-", "C+", "C0", "C-", "D+", "D0", "D-", "F", "P"].map(x => [x, x]) }], add: "과목 더하기" }],
+  d: { sc: "4.5", rows: [{ n: "", c: "3", g: "A+" }, { n: "", c: "3", g: "B+" }, { n: "", c: "2", g: "A0" }] },
+  run(v) { const T = v.sc === "4.3" ? { "A+": 4.3, "A0": 4.0, "A-": 3.7, "B+": 3.3, "B0": 3.0, "B-": 2.7, "C+": 2.3, "C0": 2.0, "C-": 1.7, "D+": 1.3, "D0": 1.0, "D-": 0.7, "F": 0 } : { "A+": 4.5, "A0": 4.0, "A-": 3.75, "B+": 3.5, "B0": 3.0, "B-": 2.75, "C+": 2.5, "C0": 2.0, "C-": 1.75, "D+": 1.5, "D0": 1.0, "D-": 0.75, "F": 0 };
+    let cs = 0, ps = 0, pass = 0; for (const r of v.rows || []) { const c = knum(r.c); if (!isFinite(c)) continue; if (r.g === "P") { pass += c; continue; } cs += c; ps += c * T[r.g]; } if (!cs) return { hint: "학점과 성적을 넣으세요" }; const g = ps / cs;
+    return { main: { l: "평균 평점", v: r2(Math.floor(g * 100 + 1e-9) / 100, 2).toFixed(2) + " / " + v.sc, s: `백분위 환산은 학교마다 달라요` }, items: [{ l: "성적 들어간 학점", v: cs + "학점" }, { l: "P (통과) 학점", v: pass + "학점", s: "평균에 안 들어감" }, { l: "총 이수", v: cs + pass + "학점" }],
+      why: `Σ(학점 × 점수) ÷ 성적 학점 = ${nice(ps, 2)} ÷ ${cs} (소수 셋째 자리 버림). A0 · A- 점수는 학교마다 조금 다르니 학칙을 확인하세요.`, copy: `평점 ${(Math.floor(g * 100 + 1e-9) / 100).toFixed(2)} / ${v.sc} (${cs}학점)` }; } },
+{ id: "exam", g: "study", n: "시험 D-day · 하루 분량", ex: "남은 날 · 하루 몇 쪽", kw: "시험 수능 디데이 공부계획 하루분량 몇쪽 남은날 시험공부",
+  f: [{ k: "t", t: "date", l: "시험 날" }, { k: "pg", t: "num", l: "남은 분량 (쪽 · 문제 · 강의)", ph: "예) 420", opt: true }, { k: "rest", t: "num", l: "일주일에 쉬는 날", u: "일", int: true, ph: "1" }, { k: "rev", t: "num", l: "마지막 복습 날", u: "일", int: true, ph: "3" }], d: { t: { s: "" }, pg: "", rest: "1", rev: "3" },
+  run(v) { const T = dv(v.t); if (T.err) return { err: T.err }; if (T.o == null) return { hint: "시험 날을 넣으세요" }; const t = T0(); const n = T.o - t; if (n < 0) return { main: { l: fmtD(T.o), v: ddayTxt(n) } };
+    const rest = Math.min(6, Math.max(0, knum(v.rest) || 0)), rev = Math.max(0, knum(v.rev) || 0); const study = Math.max(0, Math.round((n - rev) * (7 - rest) / 7)); const pg = knum(v.pg);
+    return { main: { l: fmtD(T.o) + " 시험", v: ddayTxt(n), s: `오늘 포함 ${n}일 공부 가능` }, items: [{ l: "쉬는 날 · 복습 빼고 공부하는 날", v: study + "일" }, isFinite(pg) && study ? { l: "하루 분량", v: comma(Math.ceil(pg / study)) + "씩", s: `${comma(pg)} ÷ ${study}일` } : null, { l: "남은 주말", v: (() => { let k = 0; for (let o = t; o < T.o; o++) if (wdOf(o) === 0 || wdOf(o) === 6) k++; return k + "일"; })() }].filter(Boolean),
+      why: `남은 ${n}일에서 마지막 복습 ${rev}일을 빼고, 일주일에 ${rest}일 쉰다고 보면 ${study}일.`, copy: `${fmtD(T.o)} 시험 ${ddayTxt(n)}${isFinite(pg) && study ? ` · 하루 ${Math.ceil(pg / study)}씩` : ""}` }; } },
+];
+const CM = Object.fromEntries(CALCS.map(c => [c.id, c]));
+
+/* ── 만능 계산기 화면 ── */
+const BUILD = "v1.0 · 2026-12-04";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LS = { get(k, d) { try { const v = localStorage.getItem("bjcalc-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("bjcalc-" + k, JSON.stringify(v)); } catch (e) {} } };
+const clone = o => JSON.parse(JSON.stringify(o));
+const isPC = () => matchMedia("(min-width:1024px)").matches;
+function keep(fn) { const y = scrollY, ks = $$("[data-ks]").map(e => [e.dataset.ks, e.scrollTop, e.scrollLeft]); fn(); ks.forEach(([k, t, l]) => { const e = $(`[data-ks="${k}"]`); if (e) { e.scrollTop = t; e.scrollLeft = l; } }); scrollTo(0, y); }
+function toast(t) { let el = $("#toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+async function copyText(t, msg) { try { await navigator.clipboard.writeText(t); } catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (x) {} ta.remove(); } toast(msg || "복사했어요"); }
+
+/* 아이콘 (Blog J 선 그림) */
+const P = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const GI = { age: P('<circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/>'), lunar: P('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'), money: P('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>'), date: P('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'), num: P('<path d="M9 4L7 20M17 4l-2 16M4 9h16M3.5 15h16"/>'), unit: P('<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>'), life: P('<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/>'), study: P('<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5"/>') };
+const IC = { copy: P('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'), share: P('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'), cal: P('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'), x: P('<path d="M6 6l12 12M18 6L6 18"/>'), srch: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0C737D" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', back: P('<path d="M15 5l-7 7 7 7"/>'), open: P('<path d="M5 12h14M13 6l6 6-6 6"/>'), dl: P('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>') };
+
+/* 상태 */
+const S = { view: "home", g: "all", id: null, q: "", qcal: null };
+let VALS = LS.get("vals", {}), FAV = LS.get("fav", ["age", "area", "vat", "dday", "fx"]), USE = LS.get("use", {}), HIST = LS.get("hist", []);
+Object.assign(SETTINGS, LS.get("set", {})); SETTINGS.rates = LS.get("rates", {}); if (LS.get("big", false)) document.body.classList.add("big");
+const saveSet = () => LS.set("set", { corr: SETTINGS.corr, ziNext: SETTINGS.ziNext });
+function vOf(id) { const c = CM[id]; const v = Object.assign(clone(c.d || {}), clone(VALS[id] || {})); c.f.forEach(f => { if (v[f.k] === undefined) v[f.k] = f.t === "date" ? { s: "", c: "s" } : f.t === "rows" ? [] : f.t === "chk" ? false : f.t === "seg" || f.t === "sel" ? f.o[0][0] : ""; }); return v; }
+function setVals(id, v) { VALS[id] = v; LS.set("vals", VALS); }
+function bump(id) { USE[id] = (USE[id] || 0) + 1; LS.set("use", USE); }
+function addHist(e) { const last = HIST[0]; if (last && last.id === e.id && e.id !== "gc" && Date.now() - last.t < 30 * 60000) HIST.shift(); HIST.unshift(e); if (HIST.length > 150) HIST.length = 150; LS.set("hist", HIST); }
+
+/* ── 왼쪽 묶음 · 머리 ── */
+function renderSide() {
+  const cnt = g => CALCS.filter(c => c.g === g).length;
+  $("#side").innerHTML = `<h4>묶음</h4>
+  <button class="gi ${S.view === "home" && S.g === "all" ? "on" : ""}" type="button" data-g="all">전체<span class="n">${CALCS.length}</span></button>
+  <button class="gi ${S.view === "home" && S.g === "fav" ? "on" : ""}" type="button" data-g="fav">★ 자주 쓰는 계산<span class="n">${FAV.length}</span></button>
+  ${GROUPS.map(g => `<button class="gi ${(S.view === "home" && S.g === g.id) || (S.view === "calc" && CM[S.id] && CM[S.id].g === g.id) ? "on" : ""}" type="button" data-g="${g.id}">${g.n}<span class="n">${cnt(g.id)}</span></button>`).join("")}
+  <h4 style="margin-top:14px">Blog J 큰 계산기</h4>
+  <a class="gi lnk" href="https://pegasus0710-arch.github.io/jesa_tools/salary-v1.0.html" target="_blank" rel="noopener">연봉 실수령액 ↗</a>
+  <a class="gi lnk" href="https://pegasus0710-arch.github.io/jesa_tools/yearend-v1.0.html" target="_blank" rel="noopener">연말정산 ↗</a>
+  <a class="gi lnk" href="https://pegasus0710-arch.github.io/jesa_tools/elec-v1.0.html" target="_blank" rel="noopener">전기요금 ↗</a>
+  <a class="gi lnk" href="https://pegasus0710-arch.github.io/jesa_tools/jibang-v2.0.html" target="_blank" rel="noopener">지방 · 제사 계산기 ↗</a>`;
+}
+function renderTabs() { const cur = { home: "home", calc: "home", search: "home", gc: "gc", hist: "hist", set: "set" }[S.view]; $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === cur)); $$(".tbtn[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === S.view)); }
+
+/* ── 찾기 칸 ── */
+function renderSbox() {
+  const show = S.view === "home" || S.view === "search" || (S.view === "calc" && isPC());
+  const sb = $("#sbox"); if (!show) { sb.innerHTML = ""; return; }
+  if ($("#q")) { if ($("#q").value !== S.q) $("#q").value = S.q; $("#xq").hidden = !S.q; return; }
+  sb.innerHTML = `<div class="srch">${IC.srch}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${isPC() ? "무엇이든 쳐 보세요 — 생일 · 날짜 · 금액 · 단위" : "생일 · 날짜 · 금액 · 단위"}" value="${esc(S.q)}" aria-label="계산 찾기"><span class="kbd">/ 키</span><button class="xq" id="xq" type="button" aria-label="지우기" ${S.q ? "" : "hidden"}>${IC.x}</button></div>`;
+}
+
+/* ── 처음 화면 ── */
+const GDESC = { age: "만 나이 · 띠 · 사주 · 회갑", lunar: "음력 ↔ 양력 · 49재 · 손 없는 날", money: "환율 · 할인 · 부가세 · 이자", date: "D-day · 영업일 · 근무 시간", num: "퍼센트 · 한글 금액 · 평균", unit: "평수 · 길이 · 무게 · 온도", life: "벽지 · 페인트 · 타일 · 기름값", study: "학점 · 시험 D-day" };
+const EXQ = ["30평", "1984 5 20", "음력 1990-03-05", "300만원 한글", "100달러", "2027 띠", "39000원 25%", "45000*3"];
+function tileHtml(c) { return `<button class="tile" type="button" data-go="${c.id}"><span class="ti">${GI[c.g]}</span><div><b>${esc(c.n)}</b><span>${esc(c.ex)}</span></div></button>`; }
+function renderHome() {
+  const favs = FAV.filter(id => CM[id]);
+  let html = `<div class="chips" style="margin-top:12px">${EXQ.map(q => `<button class="chip ex" type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+  html += `<div class="sec"><h3>★ 자주 쓰는 계산 <small>계산기 화면의 ☆를 누르면 여기에</small></h3><div class="chips">${favs.length ? favs.map(id => `<button class="chip" type="button" data-go="${id}"><span class="st">★</span>${esc(CM[id].n.replace(/\s*\(.*\)$/, ""))}</button>`).join("") : '<span class="small">아직 없어요</span>'}</div></div>`;
+  const recent = [...new Set(HIST.filter(h => h.id !== "gc" && CM[h.id]).map(h => h.id))].filter(id => !favs.includes(id)).slice(0, 5);
+  if (recent.length && S.g === "all") html += `<div class="sec"><h3>최근에 쓴 계산</h3><div class="chips">${recent.map(id => `<button class="chip" type="button" data-go="${id}">${esc(CM[id].n.replace(/\s*\(.*\)$/, ""))}</button>`).join("")}</div></div>`;
+  if (!isPC() && S.g === "all") {
+    html += `<div class="sec"><h3>묶음</h3><div class="grid">${GROUPS.map(g => { const L = CALCS.filter(c => c.g === g.id); return `<button class="tile" type="button" data-g="${g.id}"><span class="ti">${GI[g.id]}</span><div><b>${g.n}</b><span>${esc(GDESC[g.id])}</span></div></button>`; }).join("")}</div></div>`;
+  } else {
+    const gs = S.g === "all" ? GROUPS : S.g === "fav" ? [] : GROUPS.filter(g => g.id === S.g);
+    if (S.g === "fav") html += `<div class="sec"><div class="grid">${favs.map(id => tileHtml(CM[id])).join("")}</div></div>`;
+    if (!isPC() && S.g !== "all") html = `<div class="chd" style="margin-top:12px"><button class="back" type="button" data-g="all">${IC.back}묶음</button><h2>${esc(S.g === "fav" ? "★ 자주 쓰는 계산" : GROUPS.find(g => g.id === S.g).n)}</h2></div>` + (S.g === "fav" ? `<div class="grid">${favs.map(id => tileHtml(CM[id])).join("")}</div>` : "");
+    gs.forEach(g => { const L = CALCS.filter(c => c.g === g.id); html += `<div class="sec"><h3>${g.n} <small>${L.length}개</small></h3><div class="grid">${L.map(tileHtml).join("")}</div></div>`; });
+  }
+  html += `<p class="small" style="margin-top:26px">계산은 모두 이 기기 안에서 해요 — 넣은 값은 밖으로 나가지 않아요. 음력 · 절기는 한국천문연구원 기준 1900~2050년. <a href="https://luvbong.tistory.com/790" target="_blank" rel="noopener">앱 설치 · 삭제 방법</a></p>`;
+  $("#body").innerHTML = html;
+}
+
+/* ── 입력 칸 ── */
+function fieldHtml(c, f, v) {
+  if (f.show && !f.show(v)) return "";
+  const lab = `<label for="f-${f.k}">${esc(f.l)}${f.opt ? ' <span class="opt">(선택)</span>' : ""}</label>`;
+  const val = v[f.k];
+  if (f.t === "date") {
+    const x = val || { s: "", c: "s" }; const cal = x.c || "s";
+    const seg = f.lun ? `<div class="seg segs" role="group" aria-label="달력">${[["s", "양력"], ["l", "음력"], ["ll", "음력(윤)"]].map(([k, n]) => `<button type="button" class="${cal === k ? "on" : ""}" data-cal="${f.k}" data-cv="${k}">${n}</button>`).join("")}</div>` : "";
+    const ph = f.today ? "비우면 오늘 · " + fmtD(todayOrd()) : (f.ph || (cal === "s" ? "예) 1984-05-20 · 84.5.20" : "음력 예) 1990-03-05"));
+    return `<div class="fld">${lab}${seg}<div class="dbox"><input class="inp" id="f-${f.k}" data-k="${f.k}" data-t="date" type="text" inputmode="text" autocomplete="off" value="${esc(x.s)}" placeholder="${esc(ph)}">${cal === "s" ? `<span class="dcal" title="달력에서 고르기">${IC.cal}<input type="date" data-pick="${f.k}" min="1000-01-01" max="9999-12-31" aria-label="달력에서 고르기"></span>` : ""}</div><div class="dnote" id="dn-${f.k}"></div></div>`;
+  }
+  if (f.t === "time") return `<div class="fld">${lab}<input class="inp" id="f-${f.k}" data-k="${f.k}" data-t="time" type="text" autocomplete="off" value="${esc(val)}" placeholder="${esc(f.ph || "")}"><div class="dnote" id="dn-${f.k}"></div></div>`;
+  if (f.t === "num") { let x = val ?? ""; if (f.rateOf && !x) { const r = SETTINGS.rates[v[f.rateOf]]; if (r) x = comma(r.rate); }
+    return `<div class="fld">${lab}<div class="${f.u ? "iu" : ""}"><input class="inp" id="f-${f.k}" data-k="${f.k}" data-t="num" ${f.money ? 'data-money="1"' : ""} type="text" inputmode="${f.int ? "numeric" : "decimal"}" autocomplete="off" value="${esc(x)}" placeholder="${esc(f.ph || "")}">${f.u ? `<span class="u">${esc(f.u)}</span>` : ""}</div></div>`; }
+  if (f.t === "text") return `<div class="fld">${lab}<input class="inp" id="f-${f.k}" data-k="${f.k}" data-t="text" type="text" autocomplete="off" value="${esc(val)}" placeholder="${esc(f.ph || "")}"></div>`;
+  if (f.t === "area") return `<div class="fld">${lab}<textarea class="inp" id="f-${f.k}" data-k="${f.k}" data-t="text" placeholder="${esc(f.ph || "")}">${esc(val)}</textarea></div>`;
+  if (f.t === "sel") return `<div class="fld">${lab}<select class="inp" id="f-${f.k}" data-k="${f.k}" data-t="sel">${f.o.map(([k, n]) => `<option value="${esc(k)}" ${String(val) === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>`;
+  if (f.t === "seg") return `<div class="fld"><span class="fl">${esc(f.l)}</span><div class="seg" role="group">${f.o.map(([k, n]) => `<button type="button" class="${String(val) === k ? "on" : ""}" data-seg="${f.k}" data-sv="${esc(k)}">${esc(n)}</button>`).join("")}</div></div>`;
+  if (f.t === "chk") return `<div class="fld"><label class="chk"><input type="checkbox" data-k="${f.k}" data-t="chk" ${val ? "checked" : ""}>${esc(f.l)}</label></div>`;
+  if (f.t === "rows") { const R = Array.isArray(val) ? val : []; const W = f.cols.map(cc => `flex:${cc.w || 1} 1 0`);
+    return `<div class="fld"><span class="fl">${esc(f.l)}</span><div class="rows"><div class="rowh">${f.cols.map((cc, i) => `<span style="${W[i]}">${esc(cc.l)}</span>`).join("")}<span style="width:34px"></span></div>
+      ${R.map((r, ri) => `<div class="row">${f.cols.map((cc, i) => cc.t === "sel" ? `<select class="inp" style="${W[i]}" data-rk="${f.k}" data-ri="${ri}" data-rc="${cc.k}" aria-label="${esc(cc.l)}">${cc.o.map(([k, n]) => `<option value="${esc(k)}" ${r[cc.k] === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<input class="inp" style="${W[i]}" type="text" ${cc.t === "num" ? 'inputmode="decimal"' : ""} ${cc.money ? 'data-money="1"' : ""} data-rk="${f.k}" data-ri="${ri}" data-rc="${cc.k}" value="${esc(r[cc.k] ?? "")}" placeholder="${esc(cc.ph || "")}" aria-label="${esc(cc.l)}">`).join("")}<button class="rdel" type="button" data-rdel="${f.k}" data-ri="${ri}" aria-label="지우기">${IC.x}</button></div>`).join("")}
+      <button class="radd" type="button" data-radd="${f.k}">+ ${esc(f.add || "더하기")}</button></div></div>`; }
+  return "";
+}
+function notesFor(c, v) {
+  c.f.forEach(f => { const el = $("#dn-" + f.k); if (!el) return; let t = "", bad = false;
+    if (f.t === "date") { const x = v[f.k]; if (x && x.s) { const r = dv(x); if (r.err) { t = r.err; bad = true; } else if (r.o != null) { t = "→ " + (r.cal === "s" ? fmtD(r.o) + (r.lun ? " · " + fmtLun(r.lun) : "") : "양력 " + fmtD(r.o)); } } }
+    if (f.t === "time") { const x = v[f.k]; if (x) { const m = readTime(x); if (m == null) { t = "시각을 알아보지 못했어요"; bad = true; } else t = "→ " + fmtHM(m); } else t = "비우면 「모름」 — 시 기둥은 빼고 계산"; }
+    el.textContent = t; el.classList.toggle("bad", bad); });
+}
+
+/* ── 결과 ── */
+function resHtml(R, c, compact) {
+  if (!R) return "";
+  if (R.err) return `<div class="err">${esc(R.err)}</div>`;
+  if (R.hint && !R.main) return `<div class="hint">${esc(R.hint)}</div>`;
+  let h = "";
+  if (R.main) h += `<div class="${compact ? "" : "mc"}"><div class="ml">${esc(R.main.l)}</div><div class="mv${String(R.main.v).length > 14 ? " sm" : ""}">${esc(R.main.v)}</div>${R.main.s ? `<div class="ms">${esc(R.main.s)}</div>` : ""}
+    ${R.pillars ? `<div class="pills ${R.pillars.length === 3 ? "p3" : ""}">${R.pillars.map(p => `<div class="pill"><small>${esc(p.l)}</small><b>${esc(p.h)}</b><em>${esc(p.k)}</em></div>`).join("")}</div>` : ""}
+    ${compact ? "" : `<div class="acts">${R.copy ? `<button class="ab pri" type="button" data-copy="1">${IC.copy}문장 복사</button>` : ""}${R.copy && navigator.share ? `<button class="ab" type="button" data-share="1">${IC.share}공유</button>` : ""}</div>`}</div>`;
+  if (R.items && R.items.length) h += `<div class="items">${R.items.map(i => `<div class="it"><small>${esc(i.l)}</small><span class="iv">${esc(i.v)}</span>${i.s ? `<em>${esc(i.s)}</em>` : ""}</div>`).join("")}</div>`;
+  if (R.warn) h += `<div class="warn">⚠ ${esc(R.warn)}</div>`;
+  if (R.why) h += `<div class="why"><b>이렇게 계산했어요</b>${esc(R.why)}</div>`;
+  if (!compact) { [R.table, R.table2].forEach((T, ti) => { if (!T) return; h += `<div class="tblw" ${ti === 0 ? 'data-ks="tbl"' : ""}>${T.t ? `<h5>${esc(T.t)}</h5>` : ""}<table class="tbl"><thead><tr>${T.h.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${T.r.map((r, i) => `<tr class="${T.hl === i ? "hl" : ""}">${r.map(x => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; });
+    if (R.more && R.more.length) h += `<div class="more"><span>이어서</span>${R.more.map((m, i) => `<button class="chip" type="button" data-more="${i}">${esc(m[2])}</button>`).join("")}</div>`; }
+  return h;
+}
+let CUR = null; // 지금 계산기의 결과
+function runCalc(c, v) { try { return c.run(v); } catch (e) { console.error(e); return { err: "계산하다 문제가 생겼어요 — 값을 확인해 주세요" }; } }
+function renderOut() {
+  const c = CM[S.id]; const v = vOf(S.id); const R = runCalc(c, v); CUR = { c, v, R };
+  $("#out").innerHTML = resHtml(R, c, false); notesFor(c, v);
+  clearTimeout(renderOut.t); if (R && R.copy) renderOut.t = setTimeout(() => addHist({ id: c.id, v: clone(v), s: R.copy, t: Date.now() }), 1800);
+}
+function renderCalc() {
+  const c = CM[S.id]; const v = vOf(S.id); const fav = FAV.includes(c.id);
+  $("#body").innerHTML = `<div class="chd" style="margin-top:${isPC() ? 16 : 4}px"><button class="back" type="button" data-backto="1">${IC.back}${esc(isPC() ? GROUPS.find(g => g.id === c.g).n : "목록")}</button><span class="sp"></span><button class="star ${fav ? "on" : ""}" type="button" data-fav="${c.id}" aria-label="자주 쓰는 계산에 넣기" title="자주 쓰는 계산">${fav ? "★" : "☆"}</button></div>
+   <h2 style="font-size:22px;font-weight:850;margin:-6px 0 14px;letter-spacing:-.02em">${esc(c.n)}</h2>
+   <div class="cbody"><div class="form" id="form">${c.f.map(f => fieldHtml(c, f, v)).join("")}</div><div class="out" id="out"></div></div>`;
+  renderOut();
+}
+function rerenderForm() { const c = CM[S.id]; const v = vOf(S.id); keep(() => { $("#form").innerHTML = c.f.map(f => fieldHtml(c, f, v)).join(""); }); renderOut(); }
+
+/* ── 찾기 결과 ── */
+const UMAP = [[/^(평|py)$/, "area", "py"], [/^(㎡|m2|m²|제곱미터|헤베)$/, "area", "m2"], [/^(ft2|평방피트|제곱피트)$/, "area", "ft2"], [/^(에이커|acre)$/, "area", "ac"], [/^(ha|헥타르)$/, "area", "ha"], [/^(마지기)$/, "area", "dj"],
+  [/^(mm|밀리)$/, "length", "mm"], [/^(cm|센티|센치)$/, "length", "cm"], [/^(m|미터)$/, "length", "m"], [/^(km|킬로미터|키로)$/, "length", "km"], [/^(인치|inch|in|")$/, "length", "in"], [/^(피트|ft|feet)$/, "length", "ft"], [/^(야드|yd)$/, "length", "yd"], [/^(마일|mile|mi)$/, "length", "mi"], [/^(자|척)$/, "length", "ja"],
+  [/^(g|그램)$/, "weight", "g"], [/^(kg|킬로그램|킬로)$/, "weight", "kg"], [/^(t|톤)$/, "weight", "t"], [/^(근)$/, "weight", "geun"], [/^(돈)$/, "weight", "don"], [/^(냥)$/, "weight", "nyang"], [/^(관)$/, "weight", "kwan"], [/^(파운드|lb|lbs)$/, "weight", "lb"], [/^(온스|oz)$/, "weight", "oz"],
+  [/^(ml|mL|밀리리터|cc)$/i, "volume", "ml"], [/^(l|리터)$/i, "volume", "l"], [/^(갤런|gal)$/, "volume", "gal"], [/^(되)$/, "volume", "doe"], [/^(말)$/, "volume", "mal"], [/^(컵)$/, "cook", "cup"], [/^(큰술|큰스푼|T|tbsp)$/, "cook", "tbsp"], [/^(작은술|티스푼|t|tsp)$/, "cook", "tsp"],
+  [/^(km\/h|킬로|시속)$/, "speed", "kmh"], [/^(mph)$/i, "speed", "mph"], [/^(노트|knot|kn)$/, "speed", "kn"], [/^(m\/s)$/, "speed", "ms"],
+  [/^(gb|기가)$/i, "data", "gb"], [/^(mb|메가)$/i, "data", "mb"], [/^(tb|테라)$/i, "data", "tb"], [/^(kb|킬로바이트)$/i, "data", "kb"],
+  [/^(℃|도|섭씨|c)$/i, "temp", "c"], [/^(℉|화씨|f)$/i, "temp", "f"], [/^(km\/l|키로리터)$/i, "fuel", "kml"], [/^(mpg)$/i, "fuel", "mpg"]];
+const CUR_MAP = [[/^(달러|불|usd|\$|미국달러)$/i, "USD"], [/^(엔|엔화|jpy|¥)$/i, "JPY"], [/^(유로|eur|€)$/i, "EUR"], [/^(위안|위엔|cny|rmb)$/i, "CNY"], [/^(파운드화|gbp|£)$/i, "GBP"], [/^(동|vnd)$/i, "VND"], [/^(바트|thb)$/i, "THB"], [/^(대만달러|twd)$/i, "TWD"], [/^(페소|php)$/i, "PHP"], [/^(호주달러|aud)$/i, "AUD"], [/^(캐나다달러|cad)$/i, "CAD"], [/^(홍콩달러|hkd)$/i, "HKD"], [/^(싱가포르달러|sgd)$/i, "SGD"]];
+const NUMRE = "(-?[\\d,]*\\.?\\d+(?:\\s*[조억만천백십]+)*|[\\d,]*\\.?\\d*\\s*[조억만천]+)";
+function interpret(q) {
+  const out = []; let s = q.trim().replace(/\s+/g, " "); if (!s) return out;
+  // 1) 계산식
+  const ex = s.replace(/×|x(?=\s*\d)/g, "*").replace(/÷/g, "/");
+  if (/^[\d\s,.+\-*/%()]+$/.test(ex) && /\d\s*[+\-*/]\s*[\d(]|\d\s*%/.test(ex) && parseDate(s, { full: true }) == null) { const r = evalExpr(ex); if (r.ok) out.push({ kind: "gc", e: ex, r: r.v }); }
+  // 2) 음력 · 날짜 (+ 시각)
+  let cal = "s", rest = s; let m = rest.match(/^(음력|음)\s*(\(윤\)|윤달|윤)?\s*/); if (m) { cal = m[2] ? "ll" : "l"; rest = rest.slice(m[0].length); } else if ((m = rest.match(/^양력\s*/))) rest = rest.slice(m[0].length);
+  rest = rest.replace(/\s*(생|출생|태어남|생일|에 태어났어요?)$/, "");
+  let tm = ""; const tmm = rest.match(/\s+((?:오전|오후|새벽|저녁|밤)\s*\d{1,2}(?::\d{2}|시(?:\s*\d{1,2}분)?)?|\d{1,2}:\d{2}|\d{1,2}시(?:\s*\d{1,2}분)?)$/); if (tmm) { tm = tmm[1]; rest = rest.slice(0, tmm.index); }
+  const dd = parseDate(rest, { raw: true });
+  if (dd && /\d/.test(rest) && validYMD(dd.y, dd.m, dd.d)) {
+    if (S.qcal) cal = S.qcal; const ds = `${dd.y}-${p2(dd.m)}-${p2(dd.d)}`; const b = { s: ds, c: cal }; const B = dv(b);
+    out.push({ kind: "datehead", cal, ds });
+    if (B.err) out.push({ kind: "msg", t: B.err });
+    else { const t = todayOrd(); const past = B.o <= t;
+      if (!past) out.push({ id: "dday", v: { t: b, from: { s: "" } }, title: "D-day" });
+      out.push({ id: "age", v: { b, t: { s: "" } }, title: "나이 · 띠", hide: !past });
+      out.push({ id: "saju", v: { b, tm }, title: "사주 네 기둥" + (tm ? "" : " (시각을 넣으면 시 기둥까지)") });
+      out.push({ id: "lunar", v: { b }, title: cal === "s" ? "음력으로 바꾸면" : "양력으로 바꾸면" });
+      out.push({ kind: "chips", L: [["lived", { b }, "살아온 날"], ["hwangap", { b }, "회갑 · 칠순"], ["weekday", { b: { s: ds, c: cal } }, "요일 · 주차"], ["anniv", { b: { s: fmtD(B.o) } }, "100일 · 기념일"], ["dday", { t: b }, "D-day"], ["ganji", { b }, "날짜 간지"]].filter(x => past || x[0] !== "lived" && x[0] !== "hwangap") }); }
+    const gi = out.findIndex(x => x.kind === "gc"); if (gi >= 0) out.push(out.splice(gi, 1)[0]);
+    return out.filter(x => !x.hide);
+  }
+  // 3) 연도 / 띠
+  if ((m = s.match(/^(\d{4})\s*(년생|년|생)?\s*(띠|간지|무슨\s*띠|나이|생)?$/)) && (m[2] || m[3] || +m[1] < 2200)) { out.push({ id: "tti", v: { y: m[1] }, title: "띠 · 간지" }); if (/년생|생|나이/.test(s) || +m[1] <= ymd(todayOrd()).y) out.push({ id: "age", v: { b: { s: m[1] + "-01-01", c: "s" }, t: { s: "" } }, title: `${m[1]}년생 나이 (생일은 1월 1일로 가정 — 정확한 생일을 넣으세요)` }); out.push({ kind: "chips", L: [["gapja", { y: m[1] }, "60갑자 표"], ["jeolgi", { y: m[1] }, m[1] + "년 절기"]] }); return out; }
+  if ((m = s.match(/^(올해|내년|작년)\s*(띠|간지)?$/))) { const y = ymd(todayOrd()).y + { 올해: 0, 내년: 1, 작년: -1 }[m[1]]; out.push({ id: "tti", v: { y: String(y) }, title: "띠 · 간지" }); return out; }
+  // 4) 환율
+  m = s.match(new RegExp("^" + NUMRE + "\\s*([^\\d,.]+)$")) || s.match(/^([$€¥£])\s*([\d,.]+)$/);
+  if (m) { let num = m[1], u = m[2]; if (/^[$€¥£]$/.test(m[1])) { num = m[2]; u = m[1]; } const cu = CUR_MAP.find(a => a[0].test(u.replace(/\s/g, "")));
+    if (cu) { out.push({ id: "fx", v: { cur: cu[1], x: num, rate: SETTINGS.rates[cu[1]] ? comma(SETTINGS.rates[cu[1]].rate) : "", dir: "f2k" }, title: "환율" }); return out; }
+    const um = UMAP.find(a => a[0].test(u.trim())); if (um) { out.push({ id: um[1], v: { x: num, u: um[2] }, title: CM[um[1]].n }); if (um[1] === "area") out.push({ kind: "chips", L: [["wallpaper", {}, "벽지 몇 롤"], ["tile", {}, "타일 장 수"], ["paint", {}, "페인트 양"]] }); return out; }
+    const k = u.replace(/\s/g, "");
+    if (/^원(한글|한자|정|금액)?$|^(한글|한자|금액|원정)$/.test(k)) { out.push({ id: "hangul", v: { x: num }, title: "한글 금액" }); out.push({ id: "vat", v: { x: num, md: "inc" }, title: "부가세 (이 금액이 부가세 포함이면)" }); return out; }
+    if (/^원부가세|^부가세$/.test(k)) { out.push({ id: "vat", v: { x: num, md: "inc" }, title: "부가세" }); return out; }
+    if (/^%$/.test(k)) { out.push({ id: "pct", v: { a: "100", b: num }, title: "퍼센트" }); }
+  }
+  // 5) 금액 + 할인율 (39000원 25%) · A의 B%
+  if ((m = s.match(new RegExp("^" + NUMRE + "\\s*원?\\s*(?:의|에서)?\\s*([\\d.]+)\\s*%\\s*(할인|세일|off|오프)?$", "i")))) { if (m[3] || /원/.test(s)) out.push({ id: "disc", v: { md: "price", a: m[1], r: m[2] }, title: "할인" }); out.push({ id: "pct", v: { a: m[1], b: m[2] }, title: "퍼센트" }); return out; }
+  // 6) 숫자만 → 큰 수 · 한글
+  if ((m = s.match(new RegExp("^" + NUMRE + "\\s*원?$"))) && isFinite(knum(m[1]))) { const n = knum(m[1]); if (Math.abs(n) >= 1000 || /[만억조]/.test(s)) { out.push({ id: "hangul", v: { x: m[1] }, title: "한글 금액" }); out.push({ id: "bignum", v: { x: m[1] }, title: "큰 수 읽기" }); out.push({ kind: "chips", L: [["vat", { x: m[1], md: "inc" }, "부가세"], ["disc", { a: m[1] }, "할인"], ["dutch", { x: m[1] }, "더치페이"], ["round", { x: m[1] }, "반올림"]] }); return out; } }
+  // 7) 며칠 뒤 · D-day
+  if ((m = s.match(/^(\d+)\s*(일|주|개월|달|년)\s*(뒤|후|전)$/))) { out.push({ id: "dadd", v: { b: { s: "" }, n: (m[3] === "전" ? "-" : "") + m[1], u: { 일: "d", 주: "w", 개월: "m", 달: "m", 년: "y" }[m[2]] }, title: "날짜 더하기" }); return out; }
+  if ((m = s.match(/^(화씨|섭씨)\s*([-\d.]+)$/))) { out.push({ id: "temp", v: { x: m[2], u: m[1] === "화씨" ? "f" : "c" }, title: "온도" }); return out; }
+  return out;
+}
+const norm = s => String(s).toLowerCase().replace(/[\s·()\-]/g, "");
+function matchCalcs(q) { const n = norm(q); if (!n) return []; const sc = c => { const a = norm(c.n), k = norm(c.kw), e = norm(c.ex); if (a.includes(n)) return 3; if (k.includes(n)) return 2; if (e.includes(n)) return 1; const toks = q.toLowerCase().split(/\s+/).filter(Boolean); return toks.length > 1 && toks.every(t => (a + k).includes(norm(t))) ? 1 : 0; };
+  return CALCS.map(c => [c, sc(c)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]); }
+let QCARDS = [];
+function renderSearch() {
+  const q = S.q; const L = interpret(q); QCARDS = L; let h = "";
+  const head = L.find(x => x.kind === "datehead");
+  if (head) h += `<div class="qline">「${esc(q)}」을(를) <b>날짜</b>로 읽었어요 <span class="qseg">${[["s", "양력"], ["l", "음력"], ["ll", "음력(윤)"]].map(([k, n]) => `<button type="button" class="${head.cal === k ? "on" : ""}" data-qcal="${k}">${n}으로 보기</button>`).join("")}</span></div>`;
+  h += `<div class="rcs">`;
+  L.forEach((x, i) => {
+    if (x.kind === "datehead") return;
+    if (x.kind === "msg") { h += `<div class="err">${esc(x.t)}</div>`; return; }
+    if (x.kind === "gc") { h += `<div class="rc"><div class="rch"><b>계산식</b><span class="tag">일반 계산기</span><span class="sp"></span><button class="ab" type="button" data-qcopy="${i}">${IC.copy}복사</button><button class="ab" type="button" data-togc="${i}">계산기로</button></div><div class="ml">${esc(prettyExpr(x.e))} =</div><div class="mv">${esc(fmtNum(x.r))}</div>${Math.abs(x.r) >= 10000 ? `<div class="ms">${esc(mixNum(x.r))}</div>` : ""}</div>`; return; }
+    if (x.kind === "chips") { h += `<div class="rc"><div class="rch"><b>더 볼 수 있는 계산</b></div><div class="chips">${x.L.map((m, j) => `<button class="chip" type="button" data-qchip="${i}:${j}">${esc(m[2])}</button>`).join("")}</div></div>`; return; }
+    const c = CM[x.id]; const v = Object.assign(vOf(x.id), clone(x.v)); const R = runCalc(c, v); x._R = R; x._v = v;
+    h += `<div class="rc"><div class="rch"><b>${esc(x.title || c.n)}</b><span class="sp"></span>${R && R.copy ? `<button class="ab" type="button" data-qcopy="${i}">${IC.copy}문장 복사</button>` : ""}<button class="ab" type="button" data-qopen="${i}">${IC.open}열기</button></div>${resHtml(R, c, true)}</div>`;
+  });
+  const M = matchCalcs(q).filter(c => !L.some(x => x.id === c.id));
+  if (M.length) h += `<div class="sec" style="margin-top:6px"><h3>계산기 ${M.length}개</h3><div class="grid">${M.map(tileHtml).join("")}</div></div>`;
+  if (!L.length && !M.length) h += `<div class="empty">「${esc(q)}」에 맞는 계산을 찾지 못했어요.<br>이렇게 쳐 보세요: <b>30평</b> · <b>1984 5 20</b> · <b>음력 1990-03-05</b> · <b>300만원 한글</b> · <b>100달러</b> · <b>2027 띠</b> · <b>45000*3</b><br>또는 계산기 이름(<b>부가세</b> · <b>D-day</b> · <b>손 없는 날</b>)으로 찾아보세요.</div>`;
+  h += `</div>`;
+  $("#body").innerHTML = h;
+}
+
+/* ── 일반 계산기 ── */
+function evalExpr(src) {
+  const s = String(src).replace(/,/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/\s+/g, ""); let i = 0;
+  const peek = () => s[i]; const num = () => { const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)/); if (!m) throw 0; i += m[0].length; return +m[0]; };
+  function factor() { if (peek() === "-") { i++; const f = factor(); return { v: -f.v, p: f.p }; } if (peek() === "+") { i++; return factor(); } let v; if (peek() === "(") { i++; v = expr(); if (peek() !== ")") throw 0; i++; } else v = num(); if (peek() === "%") { i++; return { v: v / 100, p: true }; } return { v, p: false }; }
+  function term() { let a = factor(); let single = true; while (peek() === "*" || peek() === "/") { const o = s[i++]; const b = factor(); a = { v: o === "*" ? a.v * b.v : a.v / b.v, p: false }; single = false; } return a; }
+  function expr() { let a = term().v; while (peek() === "+" || peek() === "-") { const o = s[i++]; const b = term(); const bv = b.p ? a * b.v : b.v; a = o === "+" ? a + bv : a - bv; } return a; }
+  try { const v = expr(); if (i !== s.length || !isFinite(v)) return { ok: false }; return { ok: true, v: Math.round(v * 1e10) / 1e10 }; } catch (e) { return { ok: false }; }
+}
+const fmtNum = v => comma(v);
+const prettyExpr = e => String(e).replace(/,/g, "").replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/(\d)\+/g, "$1 + ").replace(/(\d)-/g, "$1 − ").replace(/(\d+\.?\d*)/g, m => comma(+m)).replace(/\s+/g, " ").trim();
+const GC = { e: LS.get("gce", ""), last: null };
+function gcHtml(mobile) {
+  const tape = HIST.filter(h => h.id === "gc").slice(0, 8);
+  return `<div class="gc ${mobile ? "gcm" : ""}"><div class="gch"><b>일반 계산기</b><button type="button" data-view="hist">기록 ${HIST.filter(h => h.id === "gc").length}</button></div>
+  <div class="tape" data-ks="tape">${tape.length ? tape.map((h, i) => `<button type="button" data-tape="${i}"><span class="e">${esc(h.e)}</span><b>${esc(h.s)}</b></button>`).join("") : '<span class="small">계산하면 여기에 남아요 · 누르면 다시 씀</span>'}</div>
+  <div class="disp"><input id="gce" type="text" inputmode="none" value="${esc(GC.e)}" placeholder="키보드로 쳐도 돼요" aria-label="계산식" autocomplete="off"><div class="dv" id="gcv">0</div><div class="dk" id="gck"></div></div>
+  <div class="keys">${[["AC", "sm"], ["⌫", "sm"], ["%", "op sm"], ["÷", "op"], ["7"], ["8"], ["9"], ["×", "op"], ["4"], ["5"], ["6"], ["−", "op"], ["1"], ["2"], ["3"], ["+", "op"], ["00", "sm"], ["0"], ["."], ["=", "eq"]].map(([k, c]) => `<button class="k ${c || ""}" type="button" data-key="${k}">${k}</button>`).join("")}</div>
+  <div class="chips" style="justify-content:space-between"><button class="chip" type="button" data-gcact="copy">결과 복사</button><button class="chip" type="button" data-gcact="hangul">한글 금액으로</button><button class="chip" type="button" data-gcact="paren">( )</button></div></div>`;
+}
+function gcUpdate() { const el = $("#gce"); if (!el) return; if (el.value !== GC.e) el.value = GC.e; const r = GC.e ? evalExpr(GC.e.replace(/−/g, "-")) : { ok: false }; const v = $("#gcv"), k = $("#gck"); GC.last = r.ok ? r.v : null; v.textContent = r.ok ? fmtNum(r.v) : GC.e ? "…" : "0"; k.textContent = r.ok && Math.abs(r.v) >= 10000 ? mixNum(r.v) : ""; LS.set("gce", GC.e); }
+function gcKey(k) {
+  let e = GC.e;
+  if (k === "AC") e = ""; else if (k === "⌫" || k === "Backspace") e = e.slice(0, -1);
+  else if (k === "=" || k === "Enter") { const r = evalExpr(e.replace(/−/g, "-")); if (r.ok && /[+\-−×÷*/%]/.test(e.replace(/^-/, ""))) { addHist({ id: "gc", e: prettyExpr(e.replace(/−/g, "-")), s: fmtNum(r.v), v: r.v, t: Date.now() }); e = String(r.v); GC.e = e; if (S.view === "gc") $("#body").innerHTML = gcHtml(true); else renderGcPanel(); } }
+  else { const map = { "*": "×", "/": "÷", "-": "−", x: "×" }; k = map[k] || k; if (/[×÷−+%]/.test(k) && /[×÷−+]$/.test(e) && k !== "%") e = e.slice(0, -1); e += k; }
+  GC.e = e; gcUpdate();
+}
+function renderGcPanel() { if (isPC()) { $("#gcp").innerHTML = gcHtml(false); gcUpdate(); } else $("#gcp").innerHTML = ""; }
+
+/* ── 기록 · 설정 ── */
+function renderHist() {
+  const L = HIST; let h = `<div class="chd" style="margin-top:4px"><h2>계산 기록</h2><span class="sp"></span>${L.length ? `<button class="ab" type="button" data-clearhist="1">모두 지우기</button>` : ""}</div>`;
+  if (!L.length) h += `<div class="empty">아직 기록이 없어요. 계산하면 결과가 여기에 남아요 — 이 기기에만.</div>`;
+  let day = ""; L.forEach((x, i) => { const d = new Date(x.t); const o = ord(d.getFullYear(), d.getMonth() + 1, d.getDate()); const ds = fmtD(o); if (ds !== day) { if (day) h += `</div>`; h += `<div class="hday">${ds === fmtD(todayOrd()) ? "오늘 · " : ""}${ds}</div><div class="panel">`; day = ds; }
+    h += `<div class="li"><button class="hli lt" type="button" data-hist="${i}"><b>${esc(x.id === "gc" ? "일반 계산기" : (CM[x.id] ? CM[x.id].n : x.id))}</b><span>${esc(x.id === "gc" ? x.e + " = " + x.s : x.s)}</span></button><button class="ab" type="button" data-hcopy="${i}" aria-label="복사">${IC.copy}</button></div>`; });
+  if (day) h += `</div>`;
+  $("#body").innerHTML = h;
+}
+function renderSet() {
+  const rates = Object.entries(SETTINGS.rates);
+  $("#body").innerHTML = `<div class="chd" style="margin-top:4px"><h2>설정</h2></div>
+  <div class="panel"><h3>계산 방식</h3>
+   <div class="li"><div class="lt"><b>사주 시각 30분 보정</b><span>한국 표준시는 실제 해의 시각보다 약 30분 빨라서, 자시를 23:30 ~ 01:29로 봐요. 끄면 23:00 ~ 00:59.</span></div><button class="tg ${SETTINGS.corr ? "on" : ""}" type="button" data-tg="corr" aria-label="30분 보정"></button></div>
+  </div>
+  <div class="panel"><h3>기억해 둔 기준 환율</h3>${rates.length ? rates.map(([k, r]) => `<div class="li"><div class="lt"><b>${k} ${comma(r.rate)}원</b><span>${esc(r.at || "")}에 넣음</span></div><button class="ab" type="button" data-delrate="${k}">지우기</button></div>`).join("") : `<div class="li"><div class="lt"><span>환율 계산기에서 기준 환율을 넣으면 여기에 기억해요. 앱은 인터넷으로 환율을 가져오지 않아요.</span></div></div>`}</div>
+  <div class="panel"><h3>화면</h3><div class="li"><div class="lt"><b>큰 글씨</b><span>글씨를 조금 크게</span></div><button class="tg ${document.body.classList.contains("big") ? "on" : ""}" type="button" data-tg="big" aria-label="큰 글씨"></button></div></div>
+  <div class="panel"><h3>앱</h3>
+   <div class="li"><div class="lt"><b>앱으로 설치하기</b><span>설치하면 인터넷 없이도 열려요 · 휴대폰 · PC 모두</span></div><button class="ab pri" type="button" data-inst-open="1">${IC.dl}설치</button></div>
+   <div class="li"><div class="lt"><b>계산 기록 지우기</b><span>기록 ${HIST.length}개 · 넣어 둔 값 · ★ 그대로</span></div><button class="ab" type="button" data-clearhist="1">지우기</button></div>
+   <div class="li"><div class="lt"><b>도움말</b><span><a href="https://luvbong.tistory.com/790" target="_blank" rel="noopener">앱 설치 · 삭제 방법</a></span></div></div>
+  </div>
+  <div class="panel"><h3>계산 기준</h3><p class="small">음력 · 윤달 · 절기: 한국천문연구원 기준 1900~2050년 (절기 시각은 한국 표준시로 계산해 공식 발표와 1분쯤 다를 수 있어요) · 공휴일: 대체공휴일 규칙 + 2026-12 기준 확정된 선거일 · 임시공휴일 · 넣은 값과 기록은 이 기기의 브라우저에만 저장 · 광고 · 가입 · 서버 없음</p><p class="small">만능 계산기 ${BUILD} · Blog J</p></div>`;
+}
+
+/* ── 설치 ── */
+const INST = { ev: null, standalone: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true };
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); INST.ev = e; if (!INST.standalone) $("#binst").hidden = false; });
+addEventListener("appinstalled", () => { INST.standalone = true; $("#binst").hidden = true; toast("설치했어요 — 홈 화면 · 바탕 화면 아이콘으로 여세요"); });
+function openSheet(html) { const sh = $("#sheet"); sh.innerHTML = `<div class="sh" role="dialog" aria-modal="true">${html}</div>`; sh.hidden = false; }
+function closeSheet() { const sh = $("#sheet"); sh.hidden = true; sh.innerHTML = ""; }
+function openInstall() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), sam = /SamsungBrowser/.test(ua), and = /Android/.test(ua);
+  const steps = ios ? ["사파리 아래쪽 「공유」 단추(네모에 위 화살표)를 누르세요", "「홈 화면에 추가」를 누르세요", "오른쪽 위 「추가」 — 홈 화면에 아이콘이 생겨요"]
+    : sam ? ["오른쪽 아래 「≡」 메뉴를 누르세요", "「현재 페이지 추가」 → 「홈 화면」을 누르세요", "「추가」를 누르세요"]
+    : and ? ["오른쪽 위 「⋮」 메뉴를 누르세요", "「앱 설치」 또는 「홈 화면에 추가」를 누르세요", "「설치」 — 홈 화면에 아이콘이 생겨요"]
+    : ["주소창 오른쪽의 설치 아이콘(모니터에 아래 화살표)을 누르세요", "없으면 「⋮」 → 「저장 및 공유」 → 「앱 설치」", "「설치」 — 바탕 화면 · 시작 메뉴에 아이콘이 생겨요"];
+  openSheet(`<div class="shh"><b>앱으로 설치하기</b><button class="ab" type="button" data-shc="1">닫기</button></div>
+  <div class="iapp"><img src="icon-192.png" alt="" width="56" height="56"><div><b>만능 계산기</b><span>Blog J 무료 앱 · 가입 · 광고 없이 · 인터넷 없어도 열림</span></div></div>
+  ${INST.ev ? `<button class="ab pri" type="button" data-inst="1" style="width:100%;justify-content:center;height:46px">${IC.dl}지금 설치하기</button>` : ""}
+  <ol class="isteps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol><p class="small">자세한 방법 · 지우는 법: <a href="https://luvbong.tistory.com/790" target="_blank" rel="noopener">앱 설치 · 삭제 방법</a></p>`);
+}
+function confirmSheet(msg, okLabel, fn) { openSheet(`<div class="shh"><b>${esc(msg)}</b></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="ab" type="button" data-shc="1">그대로 두기</button><button class="ab pri" type="button" data-shok="1">${esc(okLabel)}</button></div>`); confirmSheet.fn = fn; }
+
+/* ── 화면 전체 ── */
+function render(top) {
+  $("#tsub").textContent = `계산기 ${CALCS.length}개 · 인터넷 없이 · 광고 없음`;
+  renderSide(); renderTabs(); renderSbox();
+  if (S.view === "home") renderHome(); else if (S.view === "search") renderSearch(); else if (S.view === "calc") renderCalc(); else if (S.view === "hist") renderHist(); else if (S.view === "set") renderSet();
+  else if (S.view === "gc") { $("#body").innerHTML = gcHtml(true); gcUpdate(); }
+  if (S.view !== "gc") renderGcPanel(); else $("#gcp").innerHTML = "";
+  if (top) scrollTo(0, 0);
+}
+function go(o) { const prevView = S.view; Object.assign(S, o); if (o.view === "calc") { bump(S.id); } render(o.view !== prevView || o.view === "calc"); if (window.BJBACK && BJBACK.track) BJBACK.track(); }
+function openCalc(id, v) { if (v) { const cur = vOf(id); setVals(id, Object.assign(cur, clone(v))); } go({ view: "calc", id }); }
+
+/* ── 입력 이벤트 ── */
+function fmtMoneyInput(el) { const s = el.value; if (!/^[\d,]*\.?\d*$/.test(s) || !s) return; const pos = el.selectionStart, before = s.slice(0, pos).replace(/,/g, "").length; const [a, b] = s.replace(/,/g, "").split("."); const n = a.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (b !== undefined ? "." + b : ""); if (n === s) return; el.value = n; let k = 0, p = 0; while (p < n.length && k < before) { if (n[p] !== ",") k++; p++; } el.setSelectionRange(p, p); }
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "q") { S.q = t.value; S.qcal = null; $("#xq").hidden = !S.q; clearTimeout(go.qt); go.qt = setTimeout(() => { if (S.q.trim()) { if (S.view !== "search") { S.view = "search"; renderSide(); renderTabs(); } renderSearch(); } else if (S.view === "search") { S.view = "home"; renderSide(); renderHome(); } }, 90); return; }
+  if (t.id === "gce") { GC.e = t.value.replace(/\*/g, "×").replace(/\//g, "÷"); const p = t.selectionStart; gcUpdate(); try { t.setSelectionRange(p, p); } catch (x) {} return; }
+  if (S.view !== "calc") return; const c = CM[S.id]; const v = vOf(S.id);
+  if (t.dataset.money) fmtMoneyInput(t);
+  if (t.dataset.rk) { const L = v[t.dataset.rk]; L[+t.dataset.ri][t.dataset.rc] = t.value; setVals(S.id, v); renderOut(); return; }
+  const k = t.dataset.k; if (!k) return; const f = c.f.find(x => x.k === k);
+  if (t.dataset.t === "date") v[k] = Object.assign(v[k] || {}, { s: t.value }); else if (t.dataset.t === "chk") v[k] = t.checked; else v[k] = t.value;
+  if (f && f.t === "num" && c.f.some(x => x.rateOf === k)) { /* 통화 바뀜 */ }
+  if (c.id === "fx" && k === "rate") { const r = knum(t.value); if (isFinite(r) && r > 0) { SETTINGS.rates[v.cur] = { rate: r, at: fmtD(todayOrd()) }; LS.set("rates", SETTINGS.rates); } }
+  setVals(S.id, v); renderOut();
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.pick) { const k = t.dataset.pick; const [y, m, d] = (t.value || "").split("-").map(Number); if (!y) return; const v = vOf(S.id); v[k] = Object.assign(v[k] || {}, { s: fmtD(ord(y, m, d)), c: "s" }); setVals(S.id, v); const inp = $("#f-" + k); if (inp) inp.value = v[k].s; renderOut(); return; }
+  if (S.view !== "calc") return; const c = CM[S.id];
+  if (t.dataset.t === "sel" || t.tagName === "SELECT") { const v = vOf(S.id); if (t.dataset.rk) { v[t.dataset.rk][+t.dataset.ri][t.dataset.rc] = t.value; } else v[t.dataset.k] = t.value;
+    if (c.id === "fx" && t.dataset.k === "cur") { const r = SETTINGS.rates[t.value]; v.rate = r ? comma(r.rate) : ""; setVals(S.id, v); return rerenderForm(); }
+    setVals(S.id, v); renderOut(); }
+  if (t.dataset.t === "chk") { const v = vOf(S.id); v[t.dataset.k] = t.checked; setVals(S.id, v); renderOut(); }
+});
+document.addEventListener("focusout", e => { const t = e.target; if (S.view !== "calc" || t.dataset.t !== "date") return; const v = vOf(S.id); const x = v[t.dataset.k]; if (!x || !x.s) return; const r = dv(x); if (r.o == null) return; const canon = r.cal === "s" ? fmtD(r.o) : `${r.lun.y}-${p2(r.lun.m)}-${p2(r.lun.d)}`; if (canon !== x.s) { x.s = canon; setVals(S.id, v); t.value = canon; renderOut(); } });
+document.addEventListener("keydown", e => {
+  if (e.target.id === "q" && e.key === "Enter") { e.target.blur(); return; }
+  if (e.target.id === "q" && e.key === "Escape") { S.q = ""; e.target.value = ""; go({ view: "home" }); return; }
+  if (e.target.id === "gce") { if (e.key === "Enter" || e.key === "=") { e.preventDefault(); gcKey("="); } return; }
+  const inField = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName); if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "/") { const q = $("#q"); if (q) { e.preventDefault(); q.focus(); } return; }
+  if (!$("#gce") || !$("#sheet").hidden) return;
+  if (/^[0-9.+\-*/%()x]$/.test(e.key) || e.key === "Enter" || e.key === "Backspace" || e.key === "=") { e.preventDefault(); gcKey(e.key === "=" ? "=" : e.key); }
+  else if (e.key === "Escape" || e.key === "Delete") { gcKey("AC"); }
+});
+
+/* ── 누르기 ── */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,[data-shc]"); if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
+  const d = t.dataset;
+  if (d.shc) return closeSheet();
+  if (d.shok) { closeSheet(); if (confirmSheet.fn) confirmSheet.fn(); return; }
+  if (d.inst) { if (INST.ev) { INST.ev.prompt(); INST.ev.userChoice.finally(() => { INST.ev = null; closeSheet(); }); } return; }
+  if (d.instOpen) return openInstall();
+  if (d.home) { S.q = ""; S.g = "all"; return go({ view: "home" }); }
+  if (d.tab) { if (d.tab === "home") { S.q = ""; S.g = "all"; } return go({ view: d.tab }); }
+  if (d.view) return go({ view: d.view });
+  if (d.g) { S.q = ""; if ($("#q")) $("#q").value = ""; return go({ view: "home", g: d.g }); }
+  if (d.go) return openCalc(d.go);
+  if (d.q) { S.q = d.q; S.qcal = null; const q = $("#q"); if (q) q.value = d.q; return go({ view: "search" }); }
+  if (t.id === "xq") { S.q = ""; S.qcal = null; $("#q").value = ""; $("#q").focus(); return go({ view: "home" }); }
+  if (d.qcal) { S.qcal = d.qcal; return keep(() => renderSearch()); }
+  if (d.qopen) { const x = QCARDS[+d.qopen]; return openCalc(x.id, x.v); }
+  if (d.qcopy) { const x = QCARDS[+d.qcopy]; if (x.kind === "gc") return copyText(fmtNum(x.r)); if (x._R && x._R.copy) { addHist({ id: x.id, v: x._v, s: x._R.copy, t: Date.now() }); return copyText(x._R.copy); } return; }
+  if (d.qchip) { const [i, j] = d.qchip.split(":").map(Number); const m = QCARDS[i].L[j]; return openCalc(m[0], m[1]); }
+  if (d.togc) { const x = QCARDS[+d.togc]; GC.e = String(x.e).replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−"); if (isPC()) { gcUpdate(); $("#gce").focus(); } else go({ view: "gc" }); return; }
+  if (d.backto) { if (isPC()) return go({ view: "home", g: CM[S.id].g }); return history.length > 1 && window.BJBACK ? history.back() : go({ view: "home" }); }
+  if (d.fav) { const id = d.fav; FAV = FAV.includes(id) ? FAV.filter(x => x !== id) : [...FAV, id]; LS.set("fav", FAV); t.classList.toggle("on", FAV.includes(id)); t.textContent = FAV.includes(id) ? "★" : "☆"; renderSide(); toast(FAV.includes(id) ? "자주 쓰는 계산에 넣었어요" : "자주 쓰는 계산에서 뺐어요"); return; }
+  if (d.cal) { const v = vOf(S.id); const k = d.cal; const old = v[k] || { s: "", c: "s" }; const r = dv(old); let s = old.s;
+    if (r.o != null) { if (d.cv === "s") s = fmtD(r.o); else if (old.c === "s") { const L = toLunar(r.o); if (L) s = `${L.y}-${p2(L.m)}-${p2(L.d)}`; } }
+    v[k] = { s, c: d.cv }; setVals(S.id, v); return rerenderForm(); }
+  if (d.seg) { const v = vOf(S.id); v[d.seg] = d.sv; setVals(S.id, v); return rerenderForm(); }
+  if (d.radd) { const v = vOf(S.id); const f = CM[S.id].f.find(x => x.k === d.radd); const row = {}; f.cols.forEach(cc => row[cc.k] = cc.t === "sel" ? cc.o[0][0] : ""); if (S.id === "unitprice") row.n = String.fromCharCode(65 + v[d.radd].length); if (S.id === "worktime" && v[d.radd].length) { const p = v[d.radd][v[d.radd].length - 1]; row.s = p.s; row.e = p.e; row.br = p.br; } v[d.radd].push(row); setVals(S.id, v); rerenderForm(); const ins = $$(`[data-rk="${d.radd}"]`); if (ins.length) ins[ins.length - f.cols.length].focus(); return; }
+  if (d.rdel) { const v = vOf(S.id); v[d.rdel].splice(+d.ri, 1); setVals(S.id, v); return rerenderForm(); }
+  if (d.copy && CUR && CUR.R.copy) { addHist({ id: CUR.c.id, v: clone(CUR.v), s: CUR.R.copy, t: Date.now() }); return copyText(CUR.R.copy, "문장을 복사했어요 — 붙여넣으세요"); }
+  if (d.share && CUR && CUR.R.copy) { navigator.share({ text: CUR.R.copy + "\n— 만능 계산기 (Blog J)" }).catch(() => {}); return; }
+  if (d.more && CUR) { const m = CUR.R.more[+d.more]; return openCalc(m[0], m[1]); }
+  if (d.key) { gcKey(d.key); return; }
+  if (d.tape) { const h = HIST.filter(x => x.id === "gc")[+d.tape]; if (h) { GC.e = String(h.v); gcUpdate(); } return; }
+  if (d.gcact) { if (d.gcact === "copy") { if (GC.last != null) copyText(fmtNum(GC.last)); return; } if (d.gcact === "hangul") { if (GC.last != null) openCalc("hangul", { x: String(Math.round(GC.last)) }); return; } if (d.gcact === "paren") { const o = (GC.e.match(/\(/g) || []).length, c = (GC.e.match(/\)/g) || []).length; gcKey(o > c && /[\d)]$/.test(GC.e) ? ")" : "("); return; } }
+  if (d.hist) { const h = HIST[+d.hist]; if (h.id === "gc") { GC.e = String(h.v); return go({ view: isPC() ? "home" : "gc" }); } return openCalc(h.id, h.v); }
+  if (d.hcopy) { const h = HIST[+d.hcopy]; return copyText(h.id === "gc" ? h.s : h.s); }
+  if (d.clearhist) return confirmSheet("계산 기록을 모두 지울까요?", "지우기", () => { HIST = []; LS.set("hist", HIST); render(); toast("기록을 지웠어요"); });
+  if (d.delrate) { delete SETTINGS.rates[d.delrate]; LS.set("rates", SETTINGS.rates); return renderSet(); }
+  if (d.tg) { if (d.tg === "big") { document.body.classList.toggle("big"); LS.set("big", document.body.classList.contains("big")); } else { SETTINGS[d.tg] = !SETTINGS[d.tg]; saveSet(); } t.classList.toggle("on"); return; }
+});
+let WASPC = isPC(); addEventListener("resize", () => { if (isPC() !== WASPC) { WASPC = isPC(); if (S.view === "gc" && WASPC) S.view = "home"; keep(() => render()); } });
+
+/* ── 시작 ── */
+(function init() {
+  const P = new URLSearchParams(location.search);
+  const c = P.get("c"); if (c && CM[c]) { S.view = "calc"; S.id = c; } const q = P.get("q"); if (q) { S.q = q; S.view = "search"; }
+  render(true);
+  if (!INST.standalone && INST.ev) $("#binst").hidden = false;
+  if (P.get("install") === "1") setTimeout(openInstall, 300);
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+
+</script>
+<script>/* Blog J 공통 — 휴대폰 · PC 뒤로 가기 v2 (11-13 제이: 뒤로 가기로 앱이 바로 꺼지지 않게 · 이전 화면으로 · 닫기 전에 꼭 확인)
+   한 번 누를 때마다 한 단계씩: 떠 있는 창 닫기 → 앱의 이전 화면(views) → 앱이 정한 단계(hook) → 맨 처음이면 「○○ 앱을 닫을까요?」 확인 창.
+   확인 창에서 「닫기」를 누를 때만 앱이 닫힘(뒤로 한 번 더 누르면 확인 창만 닫힘).
+   쓰는 법: BJBACK.init({ ov: [창 선택자...], views: { get: () => 지금 화면, set: v => 그 화면으로 }, hook: () => true(처리함)/false }) */
+(function () {
+  if (window.bjAskExit) return;
+  const name = () => (document.title.split("|")[0] || "").trim() || "이";
+  window.bjAskOpen = () => !!document.getElementById("bjAsk");
+  window.bjAskClose = () => { const o = document.getElementById("bjAsk"); if (o) o.remove(); };
+  window.bjAskExit = function (o) {
+    o = o || {}; if (window.bjAskOpen()) return;
+    const w = document.createElement("div"); w.id = "bjAsk"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true");
+    w.style.cssText = "position:fixed;inset:0;z-index:2147483600;background:rgba(11,25,32,.5);display:flex;align-items:center;justify-content:center;padding:20px;font-family:SUIT,Pretendard,'Malgun Gothic',system-ui,sans-serif";
+    w.innerHTML = '<div style="background:#fff;color:#14202B;border-radius:18px;padding:22px 22px 18px;width:min(360px,100%);box-shadow:0 20px 50px rgba(0,0,0,.3)">'
+      + '<b style="display:block;font-size:18px;font-weight:900;letter-spacing:-.02em;margin-bottom:8px"></b>'
+      + '<p style="margin:0 0 18px;font-size:14.5px;line-height:1.6;color:#5F6B7A">다시 열면 이어서 쓸 수 있어요.</p>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-k="stay" style="height:44px;padding:0 16px;border-radius:11px;border:0;background:#fff;box-shadow:0 0 0 1px #CDD3DC;font:inherit;font-weight:800;font-size:15px;color:#14202B;cursor:pointer">계속 쓰기</button>'
+      + '<button type="button" data-k="leave" style="height:44px;padding:0 18px;border-radius:11px;border:0;background:#0C737D;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer">닫기</button></div></div>';
+    w.querySelector("b").textContent = name() + " 앱을 닫을까요?";
+    w.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b && e.target !== w) return; window.bjAskClose(); if (b && b.dataset.k === "leave") { if (o.leave) o.leave(); } else if (o.stay) o.stay(); });
+    w.addEventListener("keydown", e => { if (e.key === "Escape") { window.bjAskClose(); if (o.stay) o.stay(); } });
+    document.body.appendChild(w); setTimeout(() => { const b = w.querySelector('[data-k="stay"]'); if (b) b.focus(); }, 30);
+  };
+})();
+(function () {
+  const C = { ov: [".bkx-ov", ".fpx-ov"], btn: { ".ippg": "[data-ipclose],.ipx" }, hook: null, views: null };
+  let armed = false, busy = false; const VS = [];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function arm() { window.__bjExit = false; if (history.state && history.state.bjg) { armed = true; return; } try { history.pushState(Object.assign({}, history.state || {}, { bjg: 1 }), ""); armed = true; } catch (e) {} }
+  const vis = e => e && e.isConnected && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+  function topOv() { const sel = C.ov.concat(Object.keys(C.btn)).join(","); if (!sel) return null; const L = [...document.querySelectorAll(sel)].filter(vis); return L[L.length - 1] || null; }
+  async function closeOv(o) {
+    for (const k in C.btn) if (o.matches(k)) { const b = o.querySelector(C.btn[k]); if (b) { b.click(); await wait(60); if (!vis(o)) return; } }
+    o.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); await wait(80); if (!vis(o)) return;
+    o.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); await wait(80);
+  }
+  /* 이전 화면 기억: 화면(views.get())이 바뀔 때마다 적어 둠 → 뒤로 가기 = 바로 앞 화면 */
+  function track() { if (!C.views) return; let v; try { v = C.views.get(); } catch (e) { return; } const k = JSON.stringify(v); if (k === undefined) return; if (!VS.length || VS[VS.length - 1].k !== k) { const at = VS.findIndex(x => x.k === k); if (at >= 0) VS.splice(at + 1); else VS.push({ k, v }); if (VS.length > 40) VS.shift(); } }
+  function say(m) { let t = document.getElementById("bjbToast"); if (!t) { t = document.createElement("div"); t.id = "bjbToast"; t.setAttribute("role", "status"); t.style.cssText = "position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:rgba(20,32,43,0.92);color:#fff;font:600 14.5px/1.4 SUIT,Pretendard,system-ui,sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center;pointer-events:none;transition:opacity .2s;opacity:0"; document.body.appendChild(t); }
+    t.textContent = m; t.style.opacity = "1"; clearTimeout(say.t); say.t = setTimeout(() => { t.style.opacity = "0"; }, 2400); }
+  function ask() { arm(); window.bjAskExit({ stay: () => arm(), leave: () => { window.__bjExit = true; history.back(); } }); }
+  window.addEventListener("popstate", async () => {
+    armed = false; if (window.__bjExit) { history.back(); return; } if (busy) return; busy = true;
+    try {
+      if (window.bjAskOpen()) { window.bjAskClose(); arm(); return; }
+      const o = topOv(); if (o) { await closeOv(o); arm(); return; }
+      track();
+      if (C.views && VS.length > 1) { VS.pop(); const p = VS[VS.length - 1]; try { C.views.set(p.v); } catch (e) {} window.scrollTo(0, 0); arm(); return; }
+      let done = false; if (C.hook) { try { done = !!(await C.hook()); } catch (e) { done = false; } }
+      if (done) { track(); arm(); return; }
+      ask();
+    } finally { busy = false; }
+  });
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!armed) arm(); }, true));
+  setInterval(track, 400);
+  window.BJBACK = { init(o) { if (o) { if (o.ov) C.ov = C.ov.concat(o.ov); if (o.btn) Object.assign(C.btn, o.btn); if (o.hook) C.hook = o.hook; if (o.views) { C.views = o.views; VS.length = 0; track(); } } }, arm, say, ask, track };
+})();
+
+</script>
+<script>BJBACK.init({ ov: ["#sheet"], views: { get: () => ({ v: S.view, id: S.id, g: S.g }), set: o => { S.view = o.v === "search" && !S.q ? "home" : o.v; S.id = o.id; S.g = o.g; if (S.view !== "search") { S.q = ""; S.qcal = null; } render(true); } } });</script>
+</body></html>

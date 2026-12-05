@@ -1,5 +1,5 @@
 /* 만능 계산기 — 설치형(오프라인) · 열 때마다 새 판 확인 */
-const C = "calc-app-v1.0-12042300";
+const C = "calc-app-v1.0-12052130";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./favicon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("calc-app-") && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

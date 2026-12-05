@@ -1284,7 +1284,9 @@ let WASPC = isPC(); addEventListener("resize", () => { if (isPC() !== WASPC) { W
   const C = { ov: [".bkx-ov", ".fpx-ov"], btn: { ".ippg": "[data-ipclose],.ipx" }, hook: null, views: null };
   let armed = false, busy = false; const VS = [];
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  function arm() { window.__bjExit = false; if (history.state && history.state.bjg) { armed = true; return; } try { history.pushState(Object.assign({}, history.state || {}, { bjg: 1 }), ""); armed = true; } catch (e) {} }
+  /* 12-05 v2.1: 크롬은 사용자 동작 없이 만든 기록 칸을 뒤로 가기에서 건너뜀(history manipulation intervention) → 누를 때(사용자 동작이 있을 때)만 칸을 여러 개(4) 채워 두고, 뒤로 갈 때는 새 칸을 만들지 않고 하나씩 씀 */
+  const TOK = 8;
+  function arm() { window.__bjExit = false; const ua = navigator.userActivation; if (ua && !ua.isActive) return; let k = (history.state && history.state.bjg) || 0; try { while (k < TOK) { k++; history.pushState(Object.assign({}, history.state || {}, { bjg: k }), ""); } armed = true; } catch (e) {} }
   const vis = e => e && e.isConnected && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
   function topOv() { const sel = C.ov.concat(Object.keys(C.btn)).join(","); if (!sel) return null; const L = [...document.querySelectorAll(sel)].filter(vis); return L[L.length - 1] || null; }
   async function closeOv(o) {
@@ -1296,20 +1298,20 @@ let WASPC = isPC(); addEventListener("resize", () => { if (isPC() !== WASPC) { W
   function track() { if (!C.views) return; let v; try { v = C.views.get(); } catch (e) { return; } const k = JSON.stringify(v); if (k === undefined) return; if (!VS.length || VS[VS.length - 1].k !== k) { const at = VS.findIndex(x => x.k === k); if (at >= 0) VS.splice(at + 1); else VS.push({ k, v }); if (VS.length > 40) VS.shift(); } }
   function say(m) { let t = document.getElementById("bjbToast"); if (!t) { t = document.createElement("div"); t.id = "bjbToast"; t.setAttribute("role", "status"); t.style.cssText = "position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:rgba(20,32,43,0.92);color:#fff;font:600 14.5px/1.4 SUIT,Pretendard,system-ui,sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center;pointer-events:none;transition:opacity .2s;opacity:0"; document.body.appendChild(t); }
     t.textContent = m; t.style.opacity = "1"; clearTimeout(say.t); say.t = setTimeout(() => { t.style.opacity = "0"; }, 2400); }
-  function ask() { arm(); window.bjAskExit({ stay: () => arm(), leave: () => { window.__bjExit = true; history.back(); } }); }
+  function ask() { window.bjAskExit({ stay: () => arm(), leave: () => { window.__bjExit = true; history.back(); } }); }
   window.addEventListener("popstate", async () => {
     armed = false; if (window.__bjExit) { history.back(); return; } if (busy) return; busy = true;
     try {
-      if (window.bjAskOpen()) { window.bjAskClose(); arm(); return; }
-      const o = topOv(); if (o) { await closeOv(o); arm(); return; }
+      if (window.bjAskOpen()) { window.bjAskClose(); return; }
+      const o = topOv(); if (o) { await closeOv(o); return; }
       track();
-      if (C.views && VS.length > 1) { VS.pop(); const p = VS[VS.length - 1]; try { C.views.set(p.v); } catch (e) {} window.scrollTo(0, 0); arm(); return; }
+      if (C.views && VS.length > 1) { VS.pop(); const p = VS[VS.length - 1]; try { C.views.set(p.v); } catch (e) {} window.scrollTo(0, 0); return; }
       let done = false; if (C.hook) { try { done = !!(await C.hook()); } catch (e) { done = false; } }
-      if (done) { track(); arm(); return; }
+      if (done) { track(); return; }
       ask();
     } finally { busy = false; }
   });
-  ["pointerup", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!armed) arm(); }, true));
+  ["pointerup", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!history.state || (history.state.bjg || 0) < TOK) arm(); }, true));
   setInterval(track, 400);
   window.BJBACK = { init(o) { if (o) { if (o.ov) C.ov = C.ov.concat(o.ov); if (o.btn) Object.assign(C.btn, o.btn); if (o.hook) C.hook = o.hook; if (o.views) { C.views = o.views; VS.length = 0; track(); } } }, arm, say, ask, track };
 })();

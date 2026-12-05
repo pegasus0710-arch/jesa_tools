@@ -1309,7 +1309,7 @@ let WASPC = isPC(); addEventListener("resize", () => { if (isPC() !== WASPC) { W
       ask();
     } finally { busy = false; }
   });
-  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!armed) arm(); }, true));
+  ["pointerup", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!armed) arm(); }, true));
   setInterval(track, 400);
   window.BJBACK = { init(o) { if (o) { if (o.ov) C.ov = C.ov.concat(o.ov); if (o.btn) Object.assign(C.btn, o.btn); if (o.hook) C.hook = o.hook; if (o.views) { C.views = o.views; VS.length = 0; track(); } } }, arm, say, ask, track };
 })();

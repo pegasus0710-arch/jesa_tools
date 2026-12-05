@@ -2447,7 +2447,9 @@ document.addEventListener("dblclick", e => { if (!S.nt || S.ne || !e.target.clos
   };
 })();
 const BACK = { armed: false };
-function backArm() { window.__bjExit = false; if (history.state && history.state.bjg) { BACK.armed = true; return; } try { history.pushState({ bjg: 1 }, ""); BACK.armed = true; } catch (e) {} }
+/* 12-05: 크롬은 사용자 동작 없이 만든 기록 칸을 뒤로 가기에서 건너뜀 → 누를 때만 칸 8개를 채우고, 뒤로 갈 때는 새로 만들지 않음 */
+const BK_TOK = 8;
+function backArm() { window.__bjExit = false; const ua = navigator.userActivation; if (ua && !ua.isActive) return; let k = (history.state && history.state.bjg) || 0; try { while (k < BK_TOK) { k++; history.pushState({ bjg: k }, ""); } BACK.armed = true; } catch (e) {} }
 function appBack() {
   if ($("#pop")) { closePop(); return true; }
   if (typeof LOCK !== "undefined" && D.set.lock && !LOCK.open) return false;
@@ -2464,11 +2466,11 @@ function appBack() {
 window.addEventListener("popstate", () => {
   if (window.__bjExit) { history.back(); return; }   /* 11-02: 「한 번 더」 뒤에는 남은 기록을 건너뛰고 나감(새로고침 뒤 띠가 되풀이되던 문제) */
   BACK.armed = false;
-  if (window.bjAskOpen && window.bjAskOpen()) { window.bjAskClose(); backArm(); return; }
-  if (appBack()) { backArm(); return; }
-  backArm(); window.bjAskExit({ stay: () => backArm(), leave: () => { window.__bjExit = true; history.back(); } });   /* 11-13 제이: 닫기 전에 꼭 확인 */   /* 다시 걸지 않음 → 한 번 더 누르면 그대로 나감, 화면을 만지면 다시 걸림 */
+  if (window.bjAskOpen && window.bjAskOpen()) { window.bjAskClose(); return; }
+  if (appBack()) { return; }
+  window.bjAskExit({ stay: () => backArm(), leave: () => { window.__bjExit = true; history.back(); } });   /* 11-13 제이: 닫기 전에 꼭 확인 */   /* 다시 걸지 않음 → 한 번 더 누르면 그대로 나감, 화면을 만지면 다시 걸림 */
 });
-["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!BACK.armed) backArm(); }, true));
+["pointerup", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!history.state || (history.state.bjg || 0) < BK_TOK) backArm(); }, true));
 
 /* 새 판이 깔리면(서비스 워커 교체) 한 번 다시 열어 바로 새 판으로 — 쓰는 중이면 저장 뒤 */
 if ("serviceWorker" in navigator && navigator.serviceWorker.controller) { let rl = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (rl) return; rl = true; if (document.querySelector("input:focus,textarea:focus")) { toast("새 판이 있어요 — 다음에 열 때 바뀌어요"); return; } Promise.resolve(typeof save === "function" ? save(true) : 0).finally(() => location.reload()); }); }

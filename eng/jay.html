@@ -579,14 +579,14 @@ function baseChapters() {
 
 /* 영어 노트 v1.0 — Blog J 설치형 학습 앱 (회화 · 단어, 구글 드라이브 동기화)
    회화: 한글 → 영어로 말해 보기(생각 시간) → 영어 2~3번 따라 말하기 / 단어: 단어 → 뜻 → 따라 말하기 · 철자 · 예문
-   음성: ① 기기 음성(화면 켜 둠) ② 내 Azure 키(이 기기에만 · 챕터 한 파일 → 화면 꺼도) ③ 내 음성 서버(EC2) */
+   음성: ① 기기 음성(화면 켜 둠) ② 내 Azure 키(이 기기 + 내 구글 드라이브 설정, 백업 파일에는 안 넣음 · 챕터 한 파일 → 화면 꺼도) ③ 내 음성 서버(EC2) */
 "use strict";
 const QR_SVG = "<svg xmlns='http://www.w3.org/2000/svg' width='164' height='164' class='segno'><path transform='scale(4)' class='qrline' stroke='#14202b' d='M4 4.5h7m2 0h1m1 0h1m2 0h1m1 0h2m1 0h5m2 0h7m-33 1h1m5 0h1m4 0h2m2 0h1m1 0h1m2 0h1m5 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1m2 0h4m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m4 0h1m8 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m5 0h1m3 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h1m2 0h5m1 0h3m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m3 0h2m2 0h1m2 0h2m-23 1h1m1 0h5m6 0h3m1 0h1m1 0h1m2 0h2m2 0h5m-30 1h2m5 0h1m4 0h1m2 0h1m1 0h3m1 0h2m2 0h2m1 0h2m1 0h1m-28 1h5m1 0h1m1 0h3m1 0h2m1 0h1m1 0h1m5 0h1m1 0h2m-30 1h4m1 0h1m2 0h1m2 0h1m1 0h2m3 0h3m1 0h2m2 0h4m-32 1h1m3 0h4m1 0h2m1 0h1m1 0h4m1 0h1m2 0h1m1 0h2m1 0h3m2 0h1m-32 1h1m1 0h3m3 0h1m2 0h1m6 0h3m1 0h1m1 0h1m3 0h1m1 0h2m-32 1h1m2 0h3m4 0h1m1 0h6m1 0h1m4 0h2m1 0h2m1 0h1m-32 1h2m1 0h1m4 0h2m2 0h2m1 0h2m2 0h5m1 0h3m2 0h1m-29 1h1m2 0h2m1 0h1m1 0h5m1 0h2m1 0h1m3 0h3m1 0h2m3 0h1m-33 1h2m5 0h3m2 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h3m1 0h2m1 0h1m-33 1h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h3m4 0h2m2 0h4m1 0h2m-29 1h1m4 0h1m1 0h1m3 0h2m2 0h1m2 0h3m1 0h6m1 0h1m-33 1h2m4 0h4m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m2 0h2m1 0h2m-33 1h4m3 0h1m1 0h1m2 0h1m4 0h3m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m2 0h2m1 0h1m1 0h2m2 0h2m1 0h1m2 0h1m1 0h2m7 0h1m1 0h1m-32 1h1m9 0h1m2 0h4m1 0h4m1 0h1m5 0h2m-31 1h1m2 0h4m1 0h1m2 0h4m2 0h4m2 0h6m2 0h2m-25 1h4m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m8 0h2m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h1m3 0h1m3 0h1m4 0h1m1 0h2m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h8m1 0h1m4 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m5 0h1m1 0h4m1 0h1m1 0h3m2 0h1m2 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h3m1 0h2m-28 1h1m5 0h1m2 0h2m1 0h1m1 0h3m1 0h5m2 0h1m2 0h3m-31 1h7m1 0h2m1 0h3m3 0h1m2 0h1m2 0h2m2 0h1m3 0h1'/></svg>";
-const APP_VER = "1.0", BUILD = "2026-11-15(일) 22:00";
+const APP_VER = "1.0", BUILD = "2026-12-06(일) 22:00";
 const LSK = "bj-eng-";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const ls = { get(k, d) { try { const v = localStorage.getItem(LSK + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch (e) {} } };
+const ls = { get(k, d) { try { const v = localStorage.getItem(LSK + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LSK + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const WD = "일월화수목금토";
 const pad = n => String(n).padStart(2, "0");
@@ -657,11 +657,27 @@ const saveSet = () => {
 /* 설정도 구글 드라이브로(11-14 제이: 휴대폰에서 설정을 다시 넣기 어려움) — 사용자가 바꾼 시각(setAt)이 늦은 쪽이 이김 · 기기마다 다른 것(목소리 · 연결 상태)은 안 보냄 */
 const SET_LOCAL = ["vKo", "vEn", "gdOn", "gdEmail", "gdLast", "bkAt", "azChars", "setAt"].concat(SERVER_OK ? [] : ["azUrl", "azKey"]);
 function setTouched() { SET.setAt = Date.now(); saveSet(); if (SYNC) SYNC.markDirty(); }
-function setOut() { const o = {}; Object.keys(SET0).concat(["engine"]).forEach(k => { if (!SET_LOCAL.includes(k)) o[k] = SET[k]; }); if (!SERVER_OK && o.engine === "azure") delete o.engine; return o; }
-function setIn(o, at, chars) {
+function setOut() { const o = {}; Object.keys(SET0).concat(["engine"]).forEach(k => { if (!SET_LOCAL.includes(k)) o[k] = SET[k]; }); if (!SERVER_OK && o.engine === "azure") delete o.engine; ["azMyKey", "azUrl", "azKey"].forEach(k => { if (k in o && !o[k]) delete o[k]; }); return o; }
+/* 12-06 레드팀 4번: 밖에서 온 설정은 아는 키 · 맞는 형식만 받음 */
+const VOICE_OK = /^(ko-KR|en-US|en-GB|en-AU)-[A-Za-z]+Neural$/;
+function setOk(k, v) {
+  if (!(k in SET0) && k !== "engine") return false;
+  if (k === "engine") return ["device", "azkey", "azure"].includes(v);
+  const d = SET0[k];
+  if (k === "azRegion") return typeof v === "string" && /^[a-z0-9]{3,30}$/.test(v);
+  if (k === "azKo" || k === "azEn") return typeof v === "string" && VOICE_OK.test(v);
+  if (k === "azMyKey") return typeof v === "string" && /^[A-Za-z0-9]{10,100}$/.test(v);
+  if (k === "azUrl") return typeof v === "string" && /^https:\/\/[\w.\-:/]{3,200}$/.test(v);
+  if (k === "azKey") return typeof v === "string" && v.length <= 200 && /^[\x21-\x7e]*$/.test(v);
+  if (typeof d === "boolean") return typeof v === "boolean";
+  if (typeof d === "number") return typeof v === "number" && isFinite(v) && v >= 0 && v <= 5000000;
+  if (typeof d === "string") return typeof v === "string" && v.length <= 40 && /^[\w-]*$/.test(v);
+  return false;
+}
+function setIn(o, at, chars, first) {
   let ch = false;
   if (chars) Object.entries(chars).forEach(([m, n]) => { if ((+n || 0) > (SET.azChars[m] || 0)) { SET.azChars[m] = +n; ch = true; } });   /* 이번 달 쓴 글자 수는 큰 쪽(두 기기 합이 아니라 같은 키 기준) */
-  if (o && at && at > (SET.setAt || 0)) { Object.entries(o).forEach(([k, v]) => { if (SET_LOCAL.includes(k)) return; if (k === "engine" && v === "azure" && !SERVER_OK) return; SET[k] = v; }); SET.setAt = at; ch = true; }
+  if (o && typeof o === "object" && at && (first || at > (SET.setAt || 0))) { Object.entries(o).forEach(([k, v]) => { if (SET_LOCAL.includes(k)) return; if (!setOk(k, v)) return; if (k === "engine" && v === "azure" && !SERVER_OK) return; if ((k === "azMyKey" || k === "azKey" || k === "azUrl") && !v && SET[k]) return; SET[k] = v; }); SET.setAt = Math.max(at, SET.setAt || 0); ch = true; }
   if (ch) saveSet(); return ch;
 }
 function touch(ch) { if (ch) ch.at = Date.now(); ls.set("data", D); if (SYNC) SYNC.markDirty(); }
@@ -765,10 +781,10 @@ function drawHome() {
     const okn = c.items.reduce((k, i) => k + (i.ok || 0), 0), ngn = c.items.reduce((k, i) => k + (i.ng || 0), 0), rate = okn + ngn ? Math.round(okn * 100 / (okn + ngn)) : null;
     const dn = virt ? 0 : doneN(c), alld = dn && dn >= c.items.length;
     const due = !virt && !alld && rvDue(c) && rvDue(c) <= todayS();
-    return `<div class="ch${alld ? " alld" : ""}${U.sel.has(c.id) ? " sel" : ""}${virt ? " star" : ""}">${virt && !c.items.length ? `<span class="ck" style="visibility:hidden"></span>` : `<button class="ck" data-a="sel" data-id="${c.id}" aria-label="고르기">${U.sel.has(c.id) ? svg(IC.check) : ""}</button>`}
-      <button class="tx" data-a="${virt && !c.items.length ? (c.isDone ? "donehelp" : "starhelp") : "open"}" data-id="${c.id}" aria-label="${esc(c.name)} 듣기 화면 열기"><b>${esc(c.name)}${c.base ? '<span class="tag">기본</span>' : ""}</b><small>${virt && !c.items.length ? (c.isDone ? `다 익힌 ${unitOf(c)}에 ✓를 누르면 여기 모이고, 재생에서 빠져요` : `듣다가 ☆를 누르면 여기 모여요`) : `${c.items.length}${unitOf(c)}${dn ? (alld ? " · ✓ 다 익혔어요" : ` · ✓ 익힘 ${dn} · 남은 ${c.items.length - dn}`) : ""}${rate != null ? ` · 시험 ${rate}%` : ""}${virt ? (c.isDone ? ` · 재생에서 빠진 ${unitOf(c)} — 눌러서 다시 연습으로` : ` · 챕터 모두에서 ☆ 표시한 ${unitOf(c)}`) : ""}`}${!virt ? `<span class="tag${due ? " due" : ""}">${rvLabel(c)}</span>` : ""}${isAz() && c.items.length ? `<span class="tag aznone" data-ready="${c.id}">고품질 …</span>` : ""}</small></button>
-      ${dn ? `<i class="dnbar" style="--p:${Math.round(dn * 100 / c.items.length)}%"></i>` : ""}${virt ? "" : `<button class="ed" data-a="edit" data-id="${c.id}" aria-label="고치기">${svg(IC.edit)}</button>`}
-      <button class="pl" data-a="play1" data-id="${c.id}" aria-label="${isCur(c.id) && P.playing ? "멈추기" : "듣기"}" ${c.items.length ? "" : "disabled"}>${svg(isCur(c.id) && P.playing ? IC.pause : IC.play)}</button></div>`;
+    return `<div class="ch${alld ? " alld" : ""}${U.sel.has(c.id) ? " sel" : ""}${virt ? " star" : ""}">${virt && !c.items.length ? `<span class="ck" style="visibility:hidden"></span>` : `<button class="ck" data-a="sel" data-id="${esc(c.id)}" aria-label="고르기">${U.sel.has(c.id) ? svg(IC.check) : ""}</button>`}
+      <button class="tx" data-a="${virt && !c.items.length ? (c.isDone ? "donehelp" : "starhelp") : "open"}" data-id="${esc(c.id)}" aria-label="${esc(c.name)} 듣기 화면 열기"><b>${esc(c.name)}${c.base ? '<span class="tag">기본</span>' : ""}</b><small>${virt && !c.items.length ? (c.isDone ? `다 익힌 ${unitOf(c)}에 ✓를 누르면 여기 모이고, 재생에서 빠져요` : `듣다가 ☆를 누르면 여기 모여요`) : `${c.items.length}${unitOf(c)}${dn ? (alld ? " · ✓ 다 익혔어요" : ` · ✓ 익힘 ${dn} · 남은 ${c.items.length - dn}`) : ""}${rate != null ? ` · 시험 ${rate}%` : ""}${virt ? (c.isDone ? ` · 재생에서 빠진 ${unitOf(c)} — 눌러서 다시 연습으로` : ` · 챕터 모두에서 ☆ 표시한 ${unitOf(c)}`) : ""}`}${!virt ? `<span class="tag${due ? " due" : ""}">${rvLabel(c)}</span>` : ""}${isAz() && c.items.length ? `<span class="tag aznone" data-ready="${esc(c.id)}">고품질 …</span>` : ""}</small></button>
+      ${dn ? `<i class="dnbar" style="--p:${Math.round(dn * 100 / c.items.length)}%"></i>` : ""}${virt ? "" : `<button class="ed" data-a="edit" data-id="${esc(c.id)}" aria-label="고치기">${svg(IC.edit)}</button>`}
+      <button class="pl" data-a="play1" data-id="${esc(c.id)}" aria-label="${isCur(c.id) && P.playing ? "멈추기" : "듣기"}" ${c.items.length ? "" : "disabled"}>${svg(isCur(c.id) && P.playing ? IC.pause : IC.play)}</button></div>`;
   };
   h += card(sc, true); h += card(doneCh(sec), true);
   CH.forEach(c => h += card(c));
@@ -785,21 +801,21 @@ function drawEdit() {
   const c = chById(U.edit); if (!c) return go("home");
   const virt = !!c.virtual;
   const W = c.sec === "word", un = unitOf(c);
-  let h = `<div class="vh"><div><h2>${virt ? esc(c.name) : (W ? "단어 챕터 고치기" : "회화 챕터 고치기")}</h2><p>${c.items.length}${un} · 20~30${un}이 알맞아요</p></div><div class="row"><button class="btn" data-nav="home">← 챕터</button>${W && c.items.length ? `<button class="btn" data-a="print" data-id="${c.id}">${svg(IC.print)}단어장 인쇄</button>` : ""}${c.items.length ? `<button class="btn go" data-a="play1" data-id="${c.id}">${svg(IC.play)}듣기</button>` : ""}</div></div><div class="card">`;
+  let h = `<div class="vh"><div><h2>${virt ? esc(c.name) : (W ? "단어 챕터 고치기" : "회화 챕터 고치기")}</h2><p>${c.items.length}${un} · 20~30${un}이 알맞아요</p></div><div class="row"><button class="btn" data-nav="home">← 챕터</button>${W && c.items.length ? `<button class="btn" data-a="print" data-id="${esc(c.id)}">${svg(IC.print)}단어장 인쇄</button>` : ""}${c.items.length ? `<button class="btn go" data-a="play1" data-id="${esc(c.id)}">${svg(IC.play)}듣기</button>` : ""}</div></div><div class="card">`;
   if (!virt) h += `<div class="lab">챕터 이름</div><input class="inp" id="chName" value="${esc(c.name)}" maxlength="40" style="margin-bottom:14px">`;
   h += `<div class="lab"><span>${W ? "단어 · 뜻 · 예문(없어도 됨)" : "문장 (한글 · 영어)"}</span><span>☆ = 어려운 ${un} · ✓ = 다 익힘(재생에서 빠짐)</span></div><div id="its"${W ? ' class="wlist"' : ""}>`;
   if (c.isDone) c.items.forEach((it, i) => { h += itRow(it, i, virt); });
   else { const act = c.items.filter(i => !i.done), dns = c.items.filter(i => i.done); act.forEach((it, i) => { h += itRow(it, i, virt); });
     if (dns.length) h += `<details class="dnfold"${U.dnOpen ? " open" : ""}><summary>✓ 익힌 ${un} ${dns.length}개 ${U.dnOpen ? "접기" : "보기"} — 재생에서 빠져 있어요</summary>${dns.map((it, i) => itRow(it, act.length + i, virt)).join("")}</details>`; }
   h += `</div>`;
-  if (!virt) h += `<div class="row" style="margin-top:10px"><button class="btn" data-a="addit">${svg(IC.plus)}${un} 하나 더</button><button class="btn" data-a="paste" data-id="${c.id}">${svg(IC.paste)}여러 줄 붙여넣기</button><span class="sp" style="flex:1"></span><button class="btn red" data-a="delch">${svg(IC.trash)}챕터 지우기</button></div>`;
+  if (!virt) h += `<div class="row" style="margin-top:10px"><button class="btn" data-a="addit">${svg(IC.plus)}${un} 하나 더</button><button class="btn" data-a="paste" data-id="${esc(c.id)}">${svg(IC.paste)}여러 줄 붙여넣기</button><span class="sp" style="flex:1"></span><button class="btn red" data-a="delch">${svg(IC.trash)}챕터 지우기</button></div>`;
   h += `</div><p class="hint">고친 내용은 바로 저장돼요. 고품질 음성은 바뀐 ${un}만 새로 만들어요(같은 것은 저장해 둔 음성을 다시 씀).${c.base ? "<br>기본 챕터예요 — 고친 내용은 내 것으로 남아요." : ""}</p>`;
   $("#main").innerHTML = h;
 }
 function itRow(it, i, virt) {
   const c = findItem(it.id)[0];
-  if (c && c.sec === "word") return `<div class="it w${it.done ? " dn" : ""}" data-id="${it.id}"><span class="n num">${i + 1}</span><input class="inp wd2" data-f="en" value="${esc(it.en)}" placeholder="단어 (영어)" ${virt ? "readonly" : ""} spellcheck="false" autocapitalize="off"><input class="inp mn2" data-f="ko" value="${esc(it.ko)}" placeholder="뜻" ${virt ? "readonly" : ""}>${virt ? "<span></span>" : `<button class="x" data-a="delit" data-id="${it.id}" aria-label="지우기">${svg(IC.x)}</button>`}<button class="sx${it.star ? " on" : ""}" data-a="star" data-id="${it.id}" aria-label="어려운 단어">${svg(IC.star).replace('class="i"', `class="i" style="fill:${it.star ? "currentColor" : "none"}"`)}</button><button class="dx${it.done ? " on" : ""}" data-a="done" data-id="${it.id}" aria-label="다 익힘">${svg(IC.check)}</button>${exRows(it).map((x, j) => `<div class="exr" data-j="${j}"><span class="exn num">${j + 1}</span><input class="inp ex2" data-x="e" value="${esc(x.e)}" placeholder="예문 ${j + 1} (영어, 없어도 됨)" ${virt ? "readonly" : ""} spellcheck="false"><input class="inp exk2" data-x="k" value="${esc(x.k)}" placeholder="예문 ${j + 1} 뜻" ${virt ? "readonly" : ""}>${virt ? "" : `<button class="x exd" data-a="delex" data-id="${it.id}" data-j="${j}" aria-label="예문 ${j + 1} 지우기">${svg(IC.x)}</button>`}</div>`).join("")}${virt ? "" : `<button class="exadd" data-a="addex" data-id="${it.id}">${svg(IC.plus)}예문 추가</button>`}</div>`;
-  return `<div class="it${it.done ? " dn" : ""}" data-id="${it.id}"><span class="n num">${i + 1}</span><input class="inp ko2" data-f="ko" value="${esc(it.ko)}" placeholder="한글 문장" ${virt ? "readonly" : ""}><input class="inp en2" data-f="en" value="${esc(it.en)}" placeholder="English sentence" ${virt ? "readonly" : ""} spellcheck="false" autocapitalize="sentences">${virt ? "<span></span>" : `<button class="x" data-a="delit" data-id="${it.id}" aria-label="지우기">${svg(IC.x)}</button>`}<button class="sx${it.star ? " on" : ""}" data-a="star" data-id="${it.id}" aria-label="어려운 문장">${svg(IC.star).replace('class="i"', `class="i" style="fill:${it.star ? "currentColor" : "none"}"`)}</button><button class="dx${it.done ? " on" : ""}" data-a="done" data-id="${it.id}" aria-label="다 익힘">${svg(IC.check)}</button></div>`;
+  if (c && c.sec === "word") return `<div class="it w${it.done ? " dn" : ""}" data-id="${esc(it.id)}"><span class="n num">${i + 1}</span><input class="inp wd2" data-f="en" value="${esc(it.en)}" placeholder="단어 (영어)" ${virt ? "readonly" : ""} spellcheck="false" autocapitalize="off"><input class="inp mn2" data-f="ko" value="${esc(it.ko)}" placeholder="뜻" ${virt ? "readonly" : ""}>${virt ? "<span></span>" : `<button class="x" data-a="delit" data-id="${esc(it.id)}" aria-label="지우기">${svg(IC.x)}</button>`}<button class="sx${it.star ? " on" : ""}" data-a="star" data-id="${esc(it.id)}" aria-label="어려운 단어">${svg(IC.star).replace('class="i"', `class="i" style="fill:${it.star ? "currentColor" : "none"}"`)}</button><button class="dx${it.done ? " on" : ""}" data-a="done" data-id="${esc(it.id)}" aria-label="다 익힘">${svg(IC.check)}</button>${exRows(it).map((x, j) => `<div class="exr" data-j="${j}"><span class="exn num">${j + 1}</span><input class="inp ex2" data-x="e" value="${esc(x.e)}" placeholder="예문 ${j + 1} (영어, 없어도 됨)" ${virt ? "readonly" : ""} spellcheck="false"><input class="inp exk2" data-x="k" value="${esc(x.k)}" placeholder="예문 ${j + 1} 뜻" ${virt ? "readonly" : ""}>${virt ? "" : `<button class="x exd" data-a="delex" data-id="${esc(it.id)}" data-j="${j}" aria-label="예문 ${j + 1} 지우기">${svg(IC.x)}</button>`}</div>`).join("")}${virt ? "" : `<button class="exadd" data-a="addex" data-id="${esc(it.id)}">${svg(IC.plus)}예문 추가</button>`}</div>`;
+  return `<div class="it${it.done ? " dn" : ""}" data-id="${esc(it.id)}"><span class="n num">${i + 1}</span><input class="inp ko2" data-f="ko" value="${esc(it.ko)}" placeholder="한글 문장" ${virt ? "readonly" : ""}><input class="inp en2" data-f="en" value="${esc(it.en)}" placeholder="English sentence" ${virt ? "readonly" : ""} spellcheck="false" autocapitalize="sentences">${virt ? "<span></span>" : `<button class="x" data-a="delit" data-id="${esc(it.id)}" aria-label="지우기">${svg(IC.x)}</button>`}<button class="sx${it.star ? " on" : ""}" data-a="star" data-id="${esc(it.id)}" aria-label="어려운 문장">${svg(IC.star).replace('class="i"', `class="i" style="fill:${it.star ? "currentColor" : "none"}"`)}</button><button class="dx${it.done ? " on" : ""}" data-a="done" data-id="${esc(it.id)}" aria-label="다 익힘">${svg(IC.check)}</button></div>`;
 }
 /* 예문(11-14 제이): 단어마다 예문 여러 개 — it.exs = [{e,k}], 앞 두 개는 예전 칸(ex · exk · ex2 · exk2)에도 같이 둠(예전 판 호환) */
 const exOf = it => (Array.isArray(it.exs) ? it.exs : [{ e: it.ex, k: it.exk }, { e: it.ex2, k: it.exk2 }]).map(x => ({ e: ((x && x.e) || "").trim(), k: ((x && x.k) || "").trim() })).filter(x => x.e);
@@ -1302,7 +1318,7 @@ function paintPlay() {
   const ql = $("#ql"); if (ql) { const qy = ql.scrollTop, inQ = new Map(P.queue.map((x, i) => [x.id, i])), src = P.ch.virtual ? (chById(P.ch.id) || P.ch).items : P.ch.items;
     const rows = SET.shuffle ? P.queue.concat(src.filter(x => !inQ.has(x.id))) : src.filter(x => inQ.has(x.id) || (SET.doneMode || "skip") !== "all");
     ql.innerHTML = rows.map((x, k) => { const i = inQ.has(x.id) ? inQ.get(x.id) : -1, r = findItem(x.id)[1] || x, off = i < 0;
-      return `<div class="qrow${i === P.qi ? " on" : ""}${off ? " qoff" : ""}"><button class="qi${i === P.qi ? " on" : ""}" ${off ? 'disabled aria-disabled="true"' : `data-a="goq" data-i="${i}"`}><span class="n num">${off && r.done ? svg(IC.check) : i + 1}</span><span class="tx">${c.sec === "word" ? `<b>${esc(x.en)}</b><small>${esc(x.ko)}</small>` : `<b>${esc(x.ko)}</b><small>${esc(x.en)}</small>`}</span></button><button class="qs${r.star ? " on" : ""}" data-a="qstar" data-id="${x.id}" aria-label="어려운 ${c.sec === "word" ? "단어" : "문장"} 표시">${svg(IC.star).replace('class="i"', `class="i" style="fill:${r.star ? "currentColor" : "none"}"`)}</button><button class="qd${r.done ? " on" : ""}" data-a="qdone" data-id="${x.id}" aria-label="${r.done ? "익힘 풀기" : "다 익힘 — 재생에서 빼기"}">${svg(IC.check)}</button></div>`; }).join(""); ql.scrollTop = qy; }
+      return `<div class="qrow${i === P.qi ? " on" : ""}${off ? " qoff" : ""}"><button class="qi${i === P.qi ? " on" : ""}" ${off ? 'disabled aria-disabled="true"' : `data-a="goq" data-i="${i}"`}><span class="n num">${off && r.done ? svg(IC.check) : i + 1}</span><span class="tx">${c.sec === "word" ? `<b>${esc(x.en)}</b><small>${esc(x.ko)}</small>` : `<b>${esc(x.ko)}</b><small>${esc(x.en)}</small>`}</span></button><button class="qs${r.star ? " on" : ""}" data-a="qstar" data-id="${esc(x.id)}" aria-label="어려운 ${c.sec === "word" ? "단어" : "문장"} 표시">${svg(IC.star).replace('class="i"', `class="i" style="fill:${r.star ? "currentColor" : "none"}"`)}</button><button class="qd${r.done ? " on" : ""}" data-a="qdone" data-id="${esc(x.id)}" aria-label="${r.done ? "익힘 풀기" : "다 익힘 — 재생에서 빼기"}">${svg(IC.check)}</button></div>`; }).join(""); ql.scrollTop = qy; }
   paintPhase(); fitLand();
 }
 function paintPhase() {
@@ -1365,7 +1381,7 @@ async function drawSet() {
     ${azVoiceSel()}
     <div class="lab" style="margin-top:10px">한 달 한도 (넘으면 멈춤)</div><select class="inp" data-s="azCap">${[100000, 200000, 300000, 450000].map(v => `<option value="${v}" ${+SET.azCap === v ? "selected" : ""}>${v.toLocaleString()}자${v === 450000 ? " (무료 50만 자 안쪽 · 추천)" : ""}</option>`).join("")}</select>
     <div class="row" style="margin-top:10px"><button class="btn sm" data-a="aztest">${svg(IC.key)}연결 · 음성 확인</button><button class="btn sm" data-a="azclr">저장한 음성 지우기</button>${SET.azMyKey ? `<button class="btn sm red" data-a="azkeyclr">키 지우기</button>` : ""}</div>
-    <p class="hint">이번 달 ${(SET.azChars[mk] || 0).toLocaleString()}자 사용 · 저장한 음성 ${n.toLocaleString()}개 (한글은 2자로 셈)<br>· 키는 <b>이 기기에만</b> 저장돼요 — 구글 드라이브 · 백업 파일에는 들어가지 않아요. 공용 휴대폰 · PC에서는 쓰지 마세요.<br>· 이 방식을 쓰면 문장이 마이크로소프트 Azure로 보내져 음성이 돼요.<br>· 무료(F0)는 한 달 50만 자까지예요. 넘으면 그달은 멈추고 돈은 나가지 않아요(키를 만들 때 「Free F0」를 골랐을 때).</p>`;
+    <p class="hint">이번 달 ${(SET.azChars[mk] || 0).toLocaleString()}자 사용 · 저장한 음성 ${n.toLocaleString()}개 (한글은 2자로 셈)<br>· 키는 이 기기와, 연결했다면 <b>내 구글 드라이브</b>(설정 동기화)에 저장돼요 — <b>백업 파일에는 들어가지 않아요</b>. 공용 휴대폰 · PC에서는 쓰지 마세요.<br>· 이 방식을 쓰면 문장이 마이크로소프트 Azure로 보내져 음성이 돼요.<br>· 무료(F0)는 한 달 50만 자까지예요. 넘으면 그달은 멈추고 돈은 나가지 않아요(키를 만들 때 「Free F0」를 골랐을 때).</p>`;
   } else {
     const n = await idbCount();
     h += `<p>Azure 음성을 <b>내 서버(EC2)</b>를 거쳐 받아요. 챕터 하나를 한 파일로 만들어 <b>화면을 꺼도</b> 재생돼요. 한 번 받은 문장은 이 기기에 저장해 두고 다시 써요(바뀐 문장만 새로 받음).</p>     <label class="tg" style="margin:6px 0 4px"><input type="checkbox" data-t="keepHQ" ${SET.keepHQ ? "checked" : ""}><span>재생 중 화면 꺼짐 막기</span></label>     <p class="hint">처음에는 꺼져 있어요 — 화면을 끄고 들을 수 있게. 휴대폰을 가로로 돌린 큰 글자 플레이어에서는 이 칸과 상관없이 화면이 켜져 있어요.</p><details style="margin-top:8px"><summary class="hint" style="cursor:pointer;margin:0">재생 기록 보기(문제 확인용 · 이 기기에만)</summary><pre id="dlogT" style="white-space:pre-wrap;font-size:12.5px;line-height:1.5;margin:6px 0 0;max-height:240px;overflow:auto"></pre></details>
@@ -1393,7 +1409,7 @@ function openPrint(id) {
   <div class="lab">가리기</div><div class="seg" id="prHide"><button data-v="none" class="on">모두 보이기</button><button data-v="mean">뜻 가리기</button><button data-v="word">단어 가리기</button></div>
   <label class="tg" style="margin-top:10px"><input type="checkbox" id="prEx" checked><span>예문 넣기</span></label>
   <p class="hint">가린 칸은 빈칸으로 나와요 — 직접 써 보고 접어서 확인해요. A4 · 실제 크기(100%)로 인쇄하세요.</p>
-  <button class="btn go full" data-a="printgo" data-id="${c.id}">${svg(IC.print)}인쇄하기</button></div>`;
+  <button class="btn go full" data-a="printgo" data-id="${esc(c.id)}">${svg(IC.print)}인쇄하기</button></div>`;
   $("#prHide").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("#prHide button").forEach(x => x.classList.toggle("on", x === b)); });
 }
 function printWords(id) {
@@ -1406,26 +1422,53 @@ function printWords(id) {
 }
 
 /* ── 백업 · 합치기 ── */
-function exportObj() { return { app: "bj-eng", v: 1, at: Date.now(), chapters: D.chapters, log: D.log, gone: D.gone, set: setOut(), setAt: SET.setAt || 0, azChars: SET.azChars }; }
-function mergeIn(o) {
+function exportObj(forBackup) { const set = setOut(); if (forBackup) ["azMyKey", "azUrl", "azKey"].forEach(k => delete set[k]); return { app: "bj-eng", v: 1, at: Date.now(), chapters: D.chapters, log: D.log, gone: D.gone, set, setAt: SET.setAt || 0, azChars: SET.azChars }; }
+/* 12-06 레드팀 4번: 가져온 챕터 · 문장의 id · 칸 모양 검사 */
+const IDOK = /^[\w-]{1,40}$/;
+function cleanCh(c) {
+  if (!c || typeof c !== "object" || !Array.isArray(c.items)) return null;
+  const x = Object.assign({}, c); x.id = IDOK.test(String(x.id)) ? String(x.id) : uid(); x.sec = x.sec === "word" ? "word" : "talk"; x.name = String(x.name == null ? "" : x.name).slice(0, 200); x.at = +x.at || 0;
+  x.items = x.items.filter(it => it && typeof it === "object").map(it => { const y = Object.assign({}, it); y.id = IDOK.test(String(y.id)) ? String(y.id) : uid(); return y; });
+  return x;
+}
+function mergeIn(o, first) {
   if (!o || o.app !== "bj-eng") throw new Error("영어 노트 자료가 아니에요");
   let n = 0; const gone = Object.assign({}, D.gone);
   Object.entries(o.gone || {}).forEach(([id, ts]) => { if (!gone[id] || ts > gone[id]) gone[id] = ts; });
   const m = new Map(D.chapters.map(c => [c.id, c]));
-  (o.chapters || []).forEach(c => { const a = m.get(c.id); if (!a || (c.at || 0) > (a.at || 0)) { m.set(c.id, c); n++; } });
+  (Array.isArray(o.chapters) ? o.chapters : []).map(cleanCh).filter(Boolean).forEach(c => { const a = m.get(c.id); if (!a || (c.at || 0) > (a.at || 0)) { m.set(c.id, c); n++; } });
   D.chapters = [...m.values()].filter(c => !(gone[c.id] && gone[c.id] >= (c.at || 0)));
   Object.entries(o.log || {}).forEach(([k, l]) => { const a = D.log[k]; if (!a) D.log[k] = l; else ["ms", "n", "ok", "ng"].forEach(f => a[f] = Math.max(a[f] || 0, l[f] || 0)); });
   D.gone = gone; ls.set("data", D);
-  if (setIn(o.set, o.setAt, o.azChars) && o.setAt && o.setAt === SET.setAt) GD.setGot = true;
+  if (setIn(o.set, o.setAt, o.azChars, first) && o.setAt && o.setAt === SET.setAt) GD.setGot = true;
   return n;
 }
 function dl(b, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 function backupMake() {
-  const b = new Blob([JSON.stringify(exportObj(), null, 1)], { type: "application/json" }), name = `영어노트_백업_${todayS()}.json`, f = new File([b], name, { type: "application/json" });
+  const b = new Blob([JSON.stringify(exportObj(true), null, 1)], { type: "application/json" }), name = `영어노트_백업_${todayS()}.json`, f = new File([b], name, { type: "application/json" });
   (async () => { if (MOB() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (er) { if (er.name === "AbortError") return; } } else dl(b, name);
     SET.bkAt = Date.now(); saveSet(); toast("백업 파일을 만들었어요"); render(); })();
 }
-function backupPick() { const ip = document.createElement("input"); ip.type = "file"; ip.accept = ".json,application/json"; ip.onchange = async () => { const f = ip.files[0]; if (!f) return; try { const n = mergeIn(JSON.parse(await f.text())); touch(); toast(`되살렸어요 — 챕터 ${n}개 반영`); go("home"); } catch (er) { toast("되살리지 못했어요 — " + er.message); } }; ip.click(); }
+/* 12-06 레드팀 2번: 되살리기는 동기화와 따로 — 지운 챕터 · 잘못 고친 문장도 백업 때로 되돌림(설정은 받지 않음) */
+function restoreIn(o, replace) {
+  if (!o || o.app !== "bj-eng") throw new Error("영어 노트 자료가 아니에요");
+  const now = Date.now(); let n = 0; const m = new Map(D.chapters.map(c => [c.id, c]));
+  (Array.isArray(o.chapters) ? o.chapters : []).map(cleanCh).filter(Boolean).forEach(c => {
+    const a = m.get(c.id); if (a && !replace) return;
+    const same = a && JSON.stringify(Object.assign({}, a, { at: 0 })) === JSON.stringify(Object.assign({}, c, { at: 0 }));
+    if (D.gone[c.id]) delete D.gone[c.id];
+    if (!same) { c.at = now; m.set(c.id, c); n++; }
+  });
+  D.chapters = [...m.values()];
+  Object.entries(o.log || {}).forEach(([k, l]) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !l || typeof l !== "object") return; const a = D.log[k]; if (!a) D.log[k] = { ms: +l.ms || 0, n: +l.n || 0, ok: +l.ok || 0, ng: +l.ng || 0 }; else ["ms", "n", "ok", "ng"].forEach(f => a[f] = Math.max(a[f] || 0, +l[f] || 0)); });
+  return n;
+}
+function backupPick() { const ip = document.createElement("input"); ip.type = "file"; ip.accept = ".json,application/json"; ip.onchange = async () => { const f = ip.files[0]; if (!f) return; try {
+  const o = JSON.parse(await f.text()); if (!o || o.app !== "bj-eng") throw new Error("영어 노트 자료가 아니에요");
+  const replace = window.confirm("백업에 있는 챕터를 백업 때 모습으로 되돌릴까요?\n\n확인 = 백업으로 바꾸기(고친 문장 · 지운 챕터도 되돌림)\n취소 = 지금 없는 챕터만 더하기");
+  if (!ls.set("prerestore", { at: Date.now(), chapters: D.chapters, gone: D.gone, log: D.log }) && !window.confirm("되살리기 전 자료를 따로 남기지 못했어요(저장 공간 부족). 그래도 계속할까요?")) return;
+  const n = restoreIn(o, replace); touch(); toast(n ? `되살렸어요 — 챕터 ${n}개 바뀜` : "바뀐 챕터가 없어요 — 지금 자료가 백업과 같아요"); go("home");
+} catch (er) { toast("되살리지 못했어요 — " + er.message); } }; ip.click(); }
 
 /* ── 구글 드라이브 ── */
 const GD_CLIENT_ID = "1095236828916-e34rv7f2fn8am0d1shbtg50l5h6dohbb.apps.googleusercontent.com", GD_SCOPE = "https://www.googleapis.com/auth/drive.file", GDF = "영어노트", GDJ = "영어노트.json";
@@ -1451,7 +1494,7 @@ async function gdSync(opt = {}) {
   if (GD.busy) return; GD.busy = true; paintSync();
   try {
     const f = await gdFile(); let n = 0;
-    if (f) { const o = await (await gdApi(`files/${f.id}?alt=media`)).json(); n = mergeIn(o); }
+    if (f) { const o = await (await gdApi(`files/${f.id}?alt=media`)).json(); n = mergeIn(o, !SET.gdLast); }
     const fd = new FormData(); fd.append("metadata", new Blob([JSON.stringify(f ? {} : { name: GDJ, parents: [await gdFolder()] })], { type: "application/json" })); fd.append("file", new Blob([JSON.stringify(exportObj())], { type: "application/json" }));
     await gdApi(`https://www.googleapis.com/upload/drive/v3/files${f ? "/" + f.id : ""}?uploadType=multipart&fields=id,modifiedTime`, { method: f ? "PATCH" : "POST", body: fd });
     if (!SET.gdEmail) { try { const a = await (await gdApi("about?fields=user(emailAddress)")).json(); if (a && a.user) SET.gdEmail = a.user.emailAddress; } catch (er) {} }
@@ -1636,7 +1679,7 @@ document.addEventListener("click", async e => {
   if (a === "addex" || a === "delex") { saveEdit(); const c = chById(U.edit), it = c && c.items.find(i => i.id === el.dataset.id); if (!it) return; const arr = exRows(it).map(x => ({ e: x.e, k: x.k }));
     if (a === "addex") arr.push({ e: "", k: "" }); else arr.splice(+el.dataset.j, 1);
     setEx(it, arr.length === 1 && !arr[0].e && !arr[0].k ? [] : arr); touch(c); if (P.ch && P.ch.id === c.id) P.built = null; drawEdit();
-    if (a === "addex") { const r = $(`#its .it[data-id="${it.id}"]`), ins = r ? r.querySelectorAll('.exr [data-x="e"]') : []; if (ins.length) ins[ins.length - 1].focus(); } return; }
+    if (a === "addex") { const r = $(`#its .it[data-id="${esc(it.id)}"]`), ins = r ? r.querySelectorAll('.exr [data-x="e"]') : []; if (ins.length) ins[ins.length - 1].focus(); } return; }
   if (a === "delit") { saveEdit(); const c = chById(U.edit); c.items = c.items.filter(i => i.id !== el.dataset.id); touch(c); drawEdit(); return; }
   if (a === "star") { if (U.scr === "edit") saveEdit(); toggleStar(el.dataset.id); if (U.scr === "edit") { const y = scrollY; drawEdit(); scrollTo(0, y); } return; }
   if (a === "delch") { const c = chById(U.edit); if (!window.confirm(`「${c.name}」 챕터를 지울까요? (${c.items.length}${unitOf(c)})${c.base ? "\n기본 챕터는 설정 → 기본 자료에서 다시 넣을 수 있어요." : ""}`)) return; D.chapters = D.chapters.filter(x => x.id !== c.id); D.gone[c.id] = Date.now(); touch(); if (P.ch && P.ch.id === c.id) { stopAll(); P.ch = null; P.list = []; } go("home"); toast("지웠어요"); return; }

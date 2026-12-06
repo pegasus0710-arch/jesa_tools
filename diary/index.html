@@ -899,7 +899,7 @@ const SYNC = BJSync.create({
 */
 </script>
 <script>
-const BUILD = "2026-11-10(화) 17:30";
+const BUILD = "2026-12-06(일) 23:00";
 /* 일기 노트 v1.0 — Blog J (설치형 · 내 기기 + 내 구글 드라이브에만 저장) */
 "use strict";
 const VER = "1.0";
@@ -907,7 +907,7 @@ const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-let tt; function toast(m) { const t = $("#toast"); if (!t) return; t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
+let tt; function toast(m, ms) { const t = $("#toast"); if (!t) return; t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), ms || 2600); }
 const UA = navigator.userAgent;
 const IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const ANDROID = /Android/.test(UA);
@@ -932,7 +932,7 @@ const LUNAR={"1901":[0,[29,30,29,29,30,29,30,29,30,30,30,29],"1901-02-19"],"1902
 
 const DAYMS=864e5;
 function lunarMonths(y){const t=LUNAR[y];if(!t)return null;const[leap,len,ny]=t;const out=[];let i=0;for(let m=1;m<=12;m++){out.push({m,leap:false,days:len[i++]});if(leap===m)out.push({m,leap:true,days:len[i++]});}return{ny:pd(ny),months:out,leap};}
-function lunarToSolar(y,m,d,isLeap){const L=lunarMonths(y);if(!L)return null;let off=0;for(const mo of L.months){if(mo.m===m&&mo.leap===!!isLeap){if(d>mo.days)return null;return new Date(L.ny.getTime()+(off+d-1)*DAYMS);}off+=mo.days;}return null;}
+function lunarToSolar(y,m,d,isLeap){const L=lunarMonths(y);if(!L)return null;let off=0;for(const mo of L.months){if(mo.m===m&&mo.leap===!!isLeap){if(d>mo.days)return null;return new Date(L.ny.getFullYear(),L.ny.getMonth(),L.ny.getDate()+off+d-1);}off+=mo.days;}return null;}
 function solarToLunar(date){let y=date.getFullYear();let L=lunarMonths(y);if(!L||date<L.ny){y--;L=lunarMonths(y);if(!L)return null;}let off=Math.round((date-L.ny)/DAYMS);for(const mo of L.months){if(off<mo.days)return{y,m:mo.m,d:off+1,leap:mo.leap};off-=mo.days;}return null;}
 
 function lunarText(k) { const l = solarToLunar(pd(k)); return l ? (l.leap ? "음력(윤) " : "음력 ") + l.y + "-" + String(l.m).padStart(2, "0") + "-" + String(l.d).padStart(2, "0") : ""; }   /* 11-02 제이: 음력도 「음력 2025-10-01」 모양 */
@@ -1023,9 +1023,14 @@ const setShare = () => JSON.stringify({ on: D.set.on || {}, preset: D.set.preset
 function setStamp() { const h = setShare(); if (D.set._sh === undefined) { D.set._sh = h; return; } if (D.set._sh !== h) { D.set._sh = h; D.su.set = Date.now(); } }
 function save(now) {
   clearTimeout(saveT); try { setStamp(); } catch (e) {}
-  const go = async () => { try { await setMeta("data", packLocal()); } catch (e) { toast("저장하지 못했어요: " + e.message); } if (SYNC) SYNC.markDirty(); if (typeof dirAuto === "function") dirAuto(); paintSaved(); };
+  const go = async () => { try { await setMeta("data", packLocal()); try { BCH && BCH.postMessage({ t: "saved", at: Date.now() }); } catch (e) {} } catch (e) { toast("저장하지 못했어요: " + e.message); } if (SYNC) SYNC.markDirty(); if (typeof dirAuto === "function") dirAuto(); paintSaved(); };
   if (now) return go(); saveT = setTimeout(go, 500);
 }
+/* 12-06 레드팀 9번: 화면을 떠날 때 밀린 저장을 마침 · 같은 앱을 연 다른 창이 저장하면 이 창도 다시 읽어 합침(서로 덮지 않게) */
+const BCH = (() => { try { return new BroadcastChannel("bj-diary-note"); } catch (e) { return null; } })();
+if (BCH) BCH.onmessage = async ev => { if (!ev.data || ev.data.t !== "saved") return; try { const o = await getMeta("data"); if (!o) return; const mine = JSON.stringify(packLocal()); mergeIn(o); if (JSON.stringify(packLocal()) !== mine && typeof rerenderKeep === "function" && !document.querySelector("input:focus,textarea:focus")) rerenderKeep(); } catch (e) {} };
+addEventListener("pagehide", () => { if (saveT) save(true); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && saveT) save(true); });
 function packLocal() { const o = { v: 1, days: D.days, su: D.su, set: D.set }; SECS.forEach(s => o[s] = D[s]); return o; }
 function loadInto(o) { if (!o) return; D.days = o.days || {}; D.su = o.su || {}; SECS.forEach(s => { if (o[s] !== undefined) D[s] = o[s]; }); D.set = Object.assign(D.set, o.set || {}); D.set.pm = D.set.pm || {}; D.bucket = D.bucket || []; D.tasks = D.tasks || []; D.books = D.books || []; D.quotes = D.quotes || []; D.says = D.says || []; D.memos = D.memos || []; D.notes = D.notes || []; D.ncats = D.ncats || []; Object.entries(D.days).forEach(([k, d]) => { if (Array.isArray(d.todo) && d.todo.length) { d.todo.forEach(t => { if ((t.t || "").trim()) D.tasks.push({ id: "k" + uid(), t: t.t, due: k, done: t.done ? k : "", memo: "" }); }); } if (d.todo) delete d.todo; }); const old = (D.wish || []).filter(w => w.kind === "do"); if (old.length) { old.forEach(w => D.bucket.push({ id: "b" + uid(), name: w.name, due: "", done: w.done || "", note: "" })); D.wish = D.wish.filter(w => w.kind !== "do"); } }
 function paintSaved() { const el = $("#saved"); if (el) el.textContent = gdLabel(); }
@@ -1053,7 +1058,10 @@ function fillPhotos(root = document) { $$("img[data-pid]", root).forEach(async i
 /* ── 잠금 (비밀번호 → PBKDF2 → AES-GCM) ── */
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const unhex = h => new Uint8Array((h.match(/../g) || []).map(x => parseInt(x, 16)));
-const LOCK = { key: null, open: false };
+const LOCK = { key: null, open: false, old: null };   /* old = {salt, key} — 바꾸거나 끈 뒤 드라이브 · 폴더에 남은 옛 잠금을 풀 열쇠 */
+async function keepOldKey() { if (!D.set.lock || !LOCK.key) return; LOCK.old = { salt: D.set.lock.salt, key: LOCK.key }; await setMeta("oldKey", LOCK.old).catch(() => {}); }
+async function oldKeyFor(lock) { if (!lock) return null; if (!LOCK.old) { try { LOCK.old = (await getMeta("oldKey")) || null; } catch (e) {} } return LOCK.old && LOCK.old.salt === lock.salt ? LOCK.old.key : null; }
+function dropOldKey() { if (!LOCK.old) return; LOCK.old = null; setMeta("oldKey", null).catch(() => {}); }
 async function deriveKey(pin, saltHex, iter) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt: unhex(saltHex), iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
@@ -1478,7 +1486,7 @@ function setView() {
    ${!D.set.setupDone ? `<div class="btns setupgo" style="margin-top:12px"><button class="btn g" id="setupOk2">이대로 시작</button></div>` : ""}
    <div class="blk" style="margin-top:14px"><span class="lbl">꾸미기</span><div class="li" style="font-family:var(--ui)">${I(IC.img)}<span class="t" style="font-family:var(--ui)">책상 배경 <small style="color:var(--mute)" id="bgNm">${typeof bgName === "function" ? bgName() : ""}</small></span><button class="mini g" id="bgOpen">바꾸기</button></div></div>
    <div class="blk" style="margin-top:auto;padding-top:14px;border-top:1px dashed var(--dash)"><span class="lbl">지키기 · 옮기기</span>
-     <div class="li" style="font-family:var(--ui)">${I(IC.lock)}<span class="t" style="font-family:var(--ui)">비밀번호 잠금 <small style="color:var(--mute)">드라이브에도 잠긴 채로</small></span><button class="mini ${D.set.lock ? "ln" : "g"}" id="lockSet">${D.set.lock ? "바꾸기 · 끄기" : "켜기"}</button></div>
+     <div class="li" style="font-family:var(--ui)">${I(IC.lock)}<span class="t" style="font-family:var(--ui)">비밀번호 잠금 <small style="color:var(--mute)">드라이브 · 폴더 · 백업은 잠긴 채로(이 기기 저장소는 아님)</small></span><button class="mini ${D.set.lock ? "ln" : "g"}" id="lockSet">${D.set.lock ? "바꾸기 · 끄기" : "켜기"}</button></div>
      ${gdBox()}
      ${dirBox()}
      <div class="li" style="font-family:var(--ui)">${I(IC.dl)}<span class="t" style="font-family:var(--ui)">백업 파일 <small style="color:var(--mute)">${D.set.lastBackup ? "마지막 " + ymdw(ymd(new Date(D.set.lastBackup))) : "아직 없음"}</small></span><button class="mini ln" id="bkOut">받기</button><label class="mini ln" style="display:inline-flex;align-items:center;cursor:pointer">불러오기<input type="file" accept=".json,application/json" id="bkIn" class="sr" /></label></div>
@@ -1631,7 +1639,7 @@ function lockView(msg) {
    <div class="pinbox"><b style="font-size:15px">${title}</b><div class="dots" aria-label="${pinBuf.length}자리 입력">${[...Array(n)].map((_, i) => `<i class="${i < pinBuf.length ? "on" : ""}"></i>`).join("")}</div><span class="lockmsg" id="lockMsg">${esc(msg || "")}</span>
    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => `<button data-pin="${x}">${x}</button>`).join("")}<button data-pin="clear" class="pk" aria-label="전체 지우기">전체<br>지우기</button><button data-pin="0">0</button><button data-pin="back" class="pk" aria-label="한 칸 지우기">⌫ 한 칸</button></div>${pinMode ? `<button class="pcancel" data-pin="cancel">취소</button>` : ""}
    ${pinMode === "set1" || pinMode === "set2" ? `<button class="btn g" data-pin="ok" style="width:100%">확인</button>` : ""}</div>
-   <span style="margin-top:18px;font-size:12.5px;color:rgba(255,253,247,.8);text-align:center;line-height:1.6">드라이브에도 잠긴 채로 저장돼요<br>비밀번호를 잊으면 되찾을 수 없어요</span></div></div>`;
+   <span style="margin-top:18px;font-size:12.5px;color:rgba(255,253,247,.8);text-align:center;line-height:1.6">앱을 열 때 비밀번호를 물어요 · 드라이브 · 폴더 · 백업 파일은 잠긴 채로 저장돼요<br>이 기기 안 저장소는 잠기지 않아요 · 비밀번호를 잊으면 되찾을 수 없어요</span></div></div>`;
 }
 let pinFirst = "";
 async function pinKey(x) {
@@ -1644,12 +1652,12 @@ async function pinKey(x) {
     if (pinBuf.length < 4) return lockView("4자리 이상 눌러 주세요");
     if (pinMode === "set1") { pinFirst = pinBuf; pinBuf = ""; pinMode = "set2"; return lockView(); }
     if (pinBuf !== pinFirst) { pinBuf = ""; pinMode = "set1"; return lockView("두 번이 달라요 — 다시"); }
-    const r = await makeLock(pinBuf); D.set.lock = r.lock; LOCK.key = r.key; LOCK.open = true; sessKeep(); lockTimer(); pinMode = null; pinBuf = ""; await save(true); toast("비밀번호를 걸었어요 — 드라이브에도 잠긴 채로 올라가요"); if (SYNC) SYNC.run("lock"); return render();
+    await keepOldKey(); const r = await makeLock(pinBuf); D.set.lock = r.lock; LOCK.key = r.key; LOCK.open = true; sessKeep(); lockTimer(); pinMode = null; pinBuf = ""; await save(true); toast(gdOn() || dirOk() ? "이 기기에 비밀번호를 걸었어요 — 드라이브 · 폴더도 다음 저장 때 새 비밀번호로 잠겨요" : "비밀번호를 걸었어요"); if (SYNC) SYNC.run("lock"); return render();
   }
   lockView();
   const L = pinMode === "drive" ? GD.pendLock : D.set.lock;
   const need = L.len || 0;
-  if (need ? pinBuf.length === need : pinBuf.length >= 4) { const key = await tryPin(L, pinBuf); if (key) { LOCK.key = key; LOCK.open = true; sessKeep(); if (pinMode === "drive") { D.set.lock = L; GD.pendLock = null; pinMode = null; pinBuf = ""; await save(true); render(); lockTimer(); if (SYNC) SYNC.run("unlock"); return; } pinBuf = ""; pinMode = null; render(); lockTimer(); if (SYNC) SYNC.check("unlock"); } else if (need || pinBuf.length === 6) { pinBuf = ""; lockView("비밀번호가 달라요"); } }
+  if (need ? pinBuf.length === need : pinBuf.length >= 4) { const key = await tryPin(L, pinBuf); if (key) { LOCK.key = key; LOCK.open = true; sessKeep(); if (pinMode === "drive") { D.set.lock = L; GD.pendLock = null; pinMode = null; pinBuf = ""; await save(true); render(); lockTimer(); if (!D.set.gdOn) gdSync({ interactive: true }); else if (SYNC) SYNC.run("unlock"); return; } pinBuf = ""; pinMode = null; render(); lockTimer(); if (SYNC) SYNC.check("unlock"); } else if (need || pinBuf.length === 6) { pinBuf = ""; lockView("비밀번호가 달라요"); } }
 }
 let hiddenAt = 0;
 /* 11-01 제이: 새로고침할 때마다 잠기던 문제 — 잠금은 ① 앱을 새로 시작할 때 ② 한동안 안 썼을 때(3분 넘게 다른 앱 · 10분 넘게 손대지 않음) ③ 「지금 잠그기」에서만.
@@ -1731,7 +1739,7 @@ document.addEventListener("click", async e => {
   if (t.id === "welGd") { S.welOld = true; return gdSync({ interactive: true }); }
   if (t.id === "welDir") { S.welOld = true; return pickDir(); }
   if (t.id === "setupOk" || t.id === "setupOk2") { D.set.setupDone = true; save(); if (D.set.preset === "book") { S.v = "page"; S.page = "book"; } else S.v = "day"; return render(); }
-  if (t.id === "lockSet") { if (D.set.lock) { if (confirm("비밀번호를 끌까요? (「취소」 = 새 비밀번호로 바꾸기)")) { D.set.lock = null; LOCK.key = null; await save(true); toast("비밀번호를 껐어요"); if (SYNC) SYNC.run("lock"); return render(); } } pinMode = "set1"; pinBuf = ""; LOCK.open = false; return lockView(); }
+  if (t.id === "lockSet") { if (D.set.lock) { if (confirm("비밀번호를 끌까요? (「취소」 = 새 비밀번호로 바꾸기)")) { await keepOldKey(); D.set.lock = null; LOCK.key = null; await save(true); toast(gdOn() || dirOk() ? "이 기기에서 비밀번호를 껐어요 — 드라이브 · 폴더도 다음 저장 때 잠금 없이 바뀌어요" : "비밀번호를 껐어요"); if (SYNC) SYNC.run("lock"); return render(); } } pinMode = "set1"; pinBuf = ""; LOCK.open = false; return lockView(); }
   if (t.id === "lockNow") { return lockNowDo(); }
   if (t.id === "bkOut") return backupOut();
   if (t.id === "gdGo") return gdOn() ? gdNow() : gdSync({ interactive: true });
@@ -2073,7 +2081,7 @@ async function dirGrant() { const h = DIR.pend; if (!h) return pickDir(); let r 
   const pr = await probeDir(h); D.set.dirProbe = `쓰기 허용 요청 ${r} · ` + pr.log.join(" · ");
   if (!pr.dir) { save(); toast(r === "granted" ? "허용은 됐는데 쓰기가 막혀요 — 아래 「확인한 것」을 알려 주세요" : "쓰기 허용이 안 됐어요"); return render(); }
   DIR.pend = null; D.set.dirBlocked = 0; if (!(await hasJson(pr.dir))) D.set.dirEn = pr.en; DIR.h = pr.dir; DIR.perm = "granted"; DIR.pickAt = Date.now(); DIR.written = new Set(); await setMeta("dir", pr.dir).catch(() => {});
-  D.set.dirName = pr.dir === h ? h.name : h.name + " › " + pr.dir.name; D.set.dirOn = true; save(); if (await hasJson(pr.dir)) await dirRead(); await dirWrite(true); toast(DIR.err ? "폴더에 저장하지 못했어요: " + DIR.err : `「${pr.dir.name}」 폴더에 자동 저장해요`); render(); }
+  D.set.dirName = pr.dir === h ? h.name : h.name + " › " + pr.dir.name; D.set.dirOn = true; save(); if (await hasJson(pr.dir)) { const rr = await dirRead(); if (rr.st === "fail") return dirFail(rr); } await dirWrite(true); toast(DIR.err ? "폴더에 저장하지 못했어요: " + DIR.err : `「${pr.dir.name}」 폴더에 자동 저장해요`); render(); }
 async function probeDir(h) { const log = [];
   let r = await tryW(h, "일기노트_시험.txt"); log.push("한글 " + r); if (r === "ok") return { dir: h, en: false, log };
   r = await tryW(h, "bj-diary-test.txt"); log.push("영문 " + r); if (r === "ok") return { dir: h, en: true, log };
@@ -2099,7 +2107,7 @@ async function pickDir() {
     DIR.h = target; DIR.perm = "granted"; DIR.written = new Set(); await setMeta("dir", target).catch(() => {});
     D.set.dirName = target === h ? h.name : h.name + " › " + target.name; D.set.dirOn = true; save();
     if (!found) { try { const f = await target.getFileHandle(D.set.dirEn ? "README-diary-note.txt" : "일기노트_안내.txt", { create: true }); const w = await f.createWritable(); await w.write("﻿" + DREADME); await w.close(); } catch (e) {} }
-    else await dirRead();
+    else { const rr = await dirRead(); if (rr.st === "fail") return dirFail(rr); }
     await dirWrite(true);
     if (DIR.err) { toast("폴더에 저장하지 못했어요: " + DIR.err); render(); return; }
     toast(found ? `「${target.name}」 폴더에 다시 연결했어요 — 기록을 합쳤어요` : `「${target.name}」 폴더에 자동 저장해요`); render();
@@ -2108,25 +2116,38 @@ async function pickDir() {
 /* 11-01 제이: 휴대폰(안드로이드) 「다시 연결」이 계속 실패 — 안드로이드 크롬은 브라우저를 다시 열면 폴더 허용이 풀리고 허용 다시 묻기도 자주 실패 → 안드로이드는 바로 폴더 고르기(같은 폴더를 고르면 기록을 합침), PC는 허용 묻기 → 안 되면 다음 누름에 폴더 고르기 */
 async function dirPerm() { if (!DIR.h || ANDROID || DIR.repick) { if (DIR.h) toast(`전에 쓰던 「${D.set.dirName || DIR.h.name}」 폴더를 골라 「이 폴더 사용」 → 「허용」을 눌러 주세요`); DIR.repick = false; return pickDir(); }
   try { DIR.perm = await DIR.h.requestPermission({ mode: "readwrite" }); } catch (e) { DIR.perm = "denied"; }
-  if (DIR.perm === "granted") { await dirRead(); await dirWrite(true); toast("폴더에 다시 연결했어요"); } else { DIR.repick = true; toast("허용이 안 됐어요 — 「다시 연결」을 한 번 더 누르면 폴더를 다시 고를 수 있어요"); } render(); }
+  if (DIR.perm === "granted") { const rr = await dirRead(); if (rr.st === "fail") return dirFail(rr); await dirWrite(true); toast("폴더에 다시 연결했어요"); } else { DIR.repick = true; toast("허용이 안 됐어요 — 「다시 연결」을 한 번 더 누르면 폴더를 다시 고를 수 있어요"); } render(); }
 async function dirOff() { if (!confirm("폴더 연결을 끊을까요? (폴더 안 파일은 그대로 남아요)")) return; DIR.h = null; DIR.perm = null; D.set.dirOn = false; D.set.dirName = ""; await st("meta", "readwrite", o => o.delete("dir")).catch(() => {}); save(); render(); }
 const dirOk = () => DIR.h && DIR.perm === "granted";
 async function photoDir(create) { try { return await DIR.h.getDirectoryHandle(FPH(), { create: !!create }); } catch (e) { if (e.name === "NotAllowedError" || e.name === "InvalidModificationError" || e.name === "TypeMismatchError") return DIR.h; throw e; } }
 /* 폴더 → 이 기기 (합치기) */
+/* 12-06 레드팀 1번: 읽음 · 파일 없음 · 실패를 나눠 돌려줌 — 실패면 부른 쪽이 폴더에 쓰지 않음(빈 내용으로 덮이던 문제). 읽으면 원래 파일을 「일기노트_이전_날짜.json」으로 한 벌 남김 */
 async function dirRead() {
-  if (!dirOk()) return 0;
+  if (!dirOk()) return { st: "fail", why: "폴더 허용이 없어요" };
+  let f, raw;
+  try { f = await (await DIR.h.getFileHandle(FJ())).getFile(); } catch (e) { return { st: "none", n: 0 }; }
+  try { raw = await f.text(); } catch (e) { return { st: "fail", why: "폴더의 일기 파일을 읽지 못했어요" }; }
+  let o; try { o = JSON.parse(raw); } catch (e) { return { st: "fail", why: "폴더의 일기 파일이 깨져 있어요(파일은 그대로 두었어요)" }; }
   try {
-    const f = await (await DIR.h.getFileHandle(FJ())).getFile(); let o = JSON.parse(await f.text());
-    if (o.enc) { if (!LOCK.key || !D.set.lock || D.set.lock.salt !== o.lock.salt) { const pin = prompt("폴더의 일기가 비밀번호로 잠겨 있어요 — 비밀번호"); if (!pin) return 0; const key = await tryPin(o.lock, pin); if (!key) { toast("비밀번호가 달라요"); return 0; } LOCK.key = key; D.set.lock = o.lock; } o = JSON.parse(new TextDecoder().decode(await decBytes(LOCK.key, unhex(o.data)))); }
-    const n = mergeIn(o); await setMeta("data", packLocal()); return n;
-  } catch (e) { return 0; }
+    if (o.enc) {
+      let key = (LOCK.key && D.set.lock && D.set.lock.salt === o.lock.salt) ? LOCK.key : await oldKeyFor(o.lock);
+      for (let i = 0; !key && i < 3; i++) { const pin = prompt(i ? "비밀번호가 달라요 — 다시 넣어 주세요(취소하면 연결하지 않아요)" : "폴더의 일기가 비밀번호로 잠겨 있어요 — 비밀번호"); if (!pin) return { st: "fail", why: "비밀번호를 넣지 않아 연결하지 않았어요" }; key = await tryPin(o.lock, pin); if (key && !D.set.lock) { LOCK.key = key; D.set.lock = o.lock; } }
+      if (!key) return { st: "fail", why: "비밀번호가 달라 연결하지 않았어요" };
+      o = JSON.parse(new TextDecoder().decode(await decBytes(key, unhex(o.data))));
+    }
+    if (!o || typeof o !== "object" || !o.days) return { st: "fail", why: "일기 노트 파일이 아니에요" };
+    try { const nm = (D.set.dirEn ? "diary-note_prev_" : "일기노트_이전_") + today() + ".json"; const bh = await DIR.h.getFileHandle(nm, { create: true }); const w = await bh.createWritable(); await w.write(raw); await w.close(); } catch (e) {}
+    const n = mergeIn(o); await setMeta("data", packLocal()); return { st: "ok", n };
+  } catch (e) { return { st: "fail", why: "폴더의 일기를 풀지 못했어요" }; }
 }
+function dirFail(r) { DIR.h = null; DIR.perm = null; D.set.dirOn = false; save(); toast((r && r.why) || "폴더를 읽지 못해 연결하지 않았어요"); render(); }
 /* 이 기기 → 폴더 (고칠 때마다, 사진은 없는 것만) */
 let dirT;
 function dirAuto() { if (!dirOk()) return; clearTimeout(dirT); dirT = setTimeout(() => SYNC ? SYNC.folderFlush() : dirWrite(), 1500); }   /* 11-09: 코어로 쓰면 「저장할 것 있음」 표시가 지워짐 */
 async function dirWrite(all) {
-  if (!dirOk() || DIR.busy) return; DIR.busy = true; paintDir(); let step = "일기 파일 쓰기";
+  if (!dirOk() || DIR.busy || DIR.blockWrite) return; DIR.busy = true; paintDir(); let step = "일기 파일 쓰기";
   try {
+    if (!Object.keys(D.days).length) { try { const of = await (await DIR.h.getFileHandle(FJ())).getFile(); if (of.size > 600) { const t = await of.text(); let keep = true; try { const oo = JSON.parse(t); keep = !!oo.enc || Object.keys(oo.days || {}).length > 0; } catch (e) {} if (keep) { DIR.busy = false; paintDir(); toast("폴더에 일기가 있어서 빈 내용으로 덮지 않았어요"); return; } } } catch (e) {} }
     const locked = !!(D.set.lock && LOCK.key);
     let body = JSON.stringify(syncObj());
     if (locked) body = JSON.stringify({ v: 1, app: "bj-diary-note", enc: 1, lock: D.set.lock, data: hex(await encBytes(LOCK.key, new TextEncoder().encode(body))) });
@@ -2137,7 +2158,9 @@ async function dirWrite(all) {
       let exists = false; try { await pd2.getFileHandle(n); exists = true; } catch (e) {}
       step = "사진 저장"; if (!exists) { const o = await st("photos", "readonly", s => s.get(p.id)); if (!o) continue; let b = o.blob; if (locked) b = new Blob([await encBytes(LOCK.key, new Uint8Array(await o.blob.arrayBuffer()))]); const ph = await pd2.getFileHandle(n, { create: true }); const ww = await ph.createWritable(); await ww.write(b); await ww.close(); }
       DIR.written.add(n);
+      try { await pd2.removeEntry(p.id + (locked ? ".jpg" : ".bin")); } catch (e) {}   /* 12-06 레드팀 6번: 잠그면 예전 .jpg(평문), 풀면 .bin을 지움 */
     }
+    if (LOCK.old) dropOldKey();
     D.set.dirLast = Date.now();
     DIR.err = "";
   } catch (e) { /* 11-01: 실패 이유는 한국어로 남기고, 허용 상태는 실제로 다시 물어서 정함 */
@@ -2353,7 +2376,7 @@ document.addEventListener("paste", e => {
 });
 document.addEventListener("dragover", e => { if (S.v === "page" && S.page === "note" && S.ne && S.nt && e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
 document.addEventListener("drop", e => { if (S.v !== "page" || S.page !== "note" || !S.ne || !S.nt || !e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); nAddPhotos(e.dataTransfer.files); });
-function noteLeave() { const n = S.nt && noteById(S.nt); if (n) { delete n.isNew; if (!(n.title || "").trim() && !(n.body || "").trim() && !(n.photos || []).length) D.notes = D.notes.filter(x => x !== n); } S.nt = null; touchSec("notes"); }
+function noteLeave() { const n = S.nt && noteById(S.nt); let del = false; if (n) { delete n.isNew; if (!(n.title || "").trim() && !(n.body || "").trim() && !(n.photos || []).length) { D.notes = D.notes.filter(x => x !== n); del = true; } } S.nt = null; if (del) touchSec("notes"); }   /* 12-06 레드팀 2번: 읽기만 하고 나오면 시각을 찍지 않음 */
 function ncEdit() {
   pop(`<h2>분류 편집</h2><p class="foot" style="margin:-4px 0 10px">이름 칸을 고치면 바로 바뀌어요 · ↑ 순서 올리기 · 「삭제」</p><div class="nced">${D.ncats.map((c, i) => `<div class="li"><input type="text" data-ncren="${i}" value="${esc(c)}" aria-label="분류 이름" /><span class="foot">${D.notes.filter(n => n.cat === c).length}개</span><button class="x" data-ncup="${i}" aria-label="위로" ${i ? "" : "disabled"}>↑</button><button class="mini ln ndanger" data-ncdel="${i}" aria-label="「${esc(c)}」 분류 삭제">삭제</button></div>`).join("")}</div><button class="add" id="ncAdd2">+ 분류 넣기</button><span class="foot">분류를 삭제하면 그 노트들은 맨 앞 분류로 옮겨져요</span><div class="btns"><button class="btn" data-close>닫기</button></div>`);
 }
@@ -2538,8 +2561,8 @@ function bgPop() {
 }
 document.addEventListener("click", e => { const t = e.target.closest("[data-bgk],#bgOpen"); if (!t) return; e.stopImmediatePropagation();
   if (t.id === "bgOpen") return bgPop();
-  D.set.bg = t.dataset.bgk; BG_LAST = ""; touchSec("set"); applyBg(); bgPop(); const n = $("#bgNm"); if (n) n.textContent = bgName(); }, true);
-document.addEventListener("change", async e => { if (e.target.id !== "bgIn" || !e.target.files[0]) return; try { const id = await addPhoto(e.target.files[0]); if (D.set.bgP && D.set.bgP !== id) delPhoto(D.set.bgP); D.set.bgP = id; D.set.bg = "photo"; BG_LAST = ""; touchSec("set"); applyBg(); bgPop(); const n = $("#bgNm"); if (n) n.textContent = bgName(); toast("내 사진을 책상 배경으로 했어요"); } catch (er) { toast("사진을 읽지 못했어요"); } });
+  D.set.bg = t.dataset.bgk; BG_LAST = ""; save(); applyBg(); bgPop(); const n = $("#bgNm"); if (n) n.textContent = bgName(); }, true);
+document.addEventListener("change", async e => { if (e.target.id !== "bgIn" || !e.target.files[0]) return; try { const id = await addPhoto(e.target.files[0]); if (D.set.bgP && D.set.bgP !== id) delPhoto(D.set.bgP); D.set.bgP = id; D.set.bg = "photo"; BG_LAST = ""; save(); applyBg(); bgPop(); const n = $("#bgNm"); if (n) n.textContent = bgName(); toast("내 사진을 책상 배경으로 했어요"); } catch (er) { toast("사진을 읽지 못했어요"); } });
 addEventListener("resize", () => { BG_LAST = ""; applyBg(); });
 
 /* ───────── 구글 드라이브 (내 드라이브 「일기노트」 폴더 · drive.file — 이 앱이 만든 파일만) ───────── */
@@ -2575,8 +2598,22 @@ async function gdUpload(name, blob, id) {
 }
 const gdGet = async id => (await gdApi(`files/${id}?alt=media`)).arrayBuffer();
 function syncObj() { const o = { v: 1, app: "bj-diary-note", days: D.days, su: D.su, set: { on: D.set.on, preset: D.set.preset, pm: D.set.pm, setupDone: D.set.setupDone, bookGoal: D.set.bookGoal || {} } }; SECS.forEach(s => o[s] = D[s]); return o; }
-function mergeIn(o) {
-  let nd = 0;
+/* 12-06 레드팀 7번: 밖에서 받은 자료의 id · 날짜 · 시각 · 숫자 칸은 화면 코드로 바뀔 글자(< > " ' ` &)를 빼고, 날짜 키는 날짜 모양만 받음 */
+const SAFEK = new Set(["id", "cover", "pid", "due", "date", "from", "to", "t", "m", "d", "y", "cur", "pages", "wake", "bed", "r", "done", "start", "end", "k", "at", "u"]);
+function cleanIn(v, k, depth) {
+  if (depth > 12) return undefined;
+  if (Array.isArray(v)) return v.map(x => cleanIn(x, k, depth + 1)).filter(x => x !== undefined);
+  if (v && typeof v === "object") { const out = {}; Object.keys(v).forEach(kk => { if (kk === "__proto__" || kk === "constructor" || kk === "prototype") return; const c = cleanIn(v[kk], kk, depth + 1); if (c !== undefined) out[kk] = c; }); return out; }
+  if (typeof v === "string" && SAFEK.has(k)) return v.replace(/[<>"'`&\\]/g, "").slice(0, 80);
+  return v;
+}
+function cleanData(o) {
+  if (!o || typeof o !== "object") return o; const c = cleanIn(o, "", 0);
+  if (c.days && typeof c.days === "object") { const dd = {}; Object.keys(c.days).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && c.days[k] && typeof c.days[k] === "object") dd[k] = c.days[k]; }); c.days = dd; }
+  return c;
+}
+function mergeIn(o, first) {
+  o = cleanData(o); let nd = 0;
   Object.keys(o.days || {}).forEach(k => { const a = D.days[k]; let b = o.days[k]; if (!a || (b.u || 0) > (a.u || 0)) {
     /* 11-01 동기화 점검: 같은 날을 다른 기기가 고쳐 먼저 올려도, 이 기기에서 아직 못 올린 새 사진은 빼지 않고 붙여 둠(사진이 그날에서 사라지던 문제) */
     if (a && (a.u || 0) > (D.set.gdLast || 0)) { const pid = x => x && typeof x === "object" ? x.id : x, have = new Set((b.photos || []).map(pid)), extra = (a.photos || []).filter(x => !have.has(pid(x))); if (extra.length) b = Object.assign({}, b, { photos: [...(b.photos || []), ...extra], u: Date.now() }); }
@@ -2584,7 +2621,7 @@ function mergeIn(o) {
   const rs = o.su || {};
   SECS.forEach(s => { if ((rs[s] || 0) > (D.su[s] || 0) && o[s] !== undefined) { D[s] = o[s]; D.su[s] = rs[s]; } });
   /* 11-08: 처음 여는 기기(처음 설정 전)는 고친 시각이 없어도 예전 설정을 그대로 받음 — 예전 설정(다이어리 모양)이 안 오던 문제 */
-  if (((rs.set || 0) > (D.su.set || 0) || (!D.set.setupDone && o.set && o.set.setupDone)) && o.set) { Object.assign(D.set, { on: o.set.on, preset: o.set.preset, pm: o.set.pm || {}, setupDone: o.set.setupDone || D.set.setupDone, bookGoal: o.set.bookGoal || D.set.bookGoal || {} }); D.su.set = rs.set; D.set._sh = setShare(); }
+  if (((rs.set || 0) > (D.su.set || 0) || first || (!D.set.setupDone && o.set && o.set.setupDone)) && o.set && o.set.on) { Object.assign(D.set, { on: o.set.on, preset: o.set.preset, pm: o.set.pm || {}, setupDone: o.set.setupDone || D.set.setupDone, bookGoal: o.set.bookGoal || D.set.bookGoal || {} }); D.su.set = rs.set; D.set._sh = setShare(); }
   return nd;
 }
 async function gdSync(opt = {}) {
@@ -2598,25 +2635,27 @@ async function gdSync(opt = {}) {
     if (files[GDJ]) {
       let o = JSON.parse(new TextDecoder().decode(await gdGet(files[GDJ].id)));
       if (o.enc) {
-        if (!LOCK.key || !D.set.lock || D.set.lock.salt !== o.lock.salt) { GD.pendLock = o.lock; pinMode = "drive"; pinBuf = ""; LOCK.open = false; lockView("다른 기기에서 비밀번호를 걸어 두었어요"); throw Object.assign(new Error("드라이브 기록이 잠겨 있어요 — 비밀번호를 기다려요"), { code: "LOCKWAIT" }); }
-        o = JSON.parse(new TextDecoder().decode(await decBytes(LOCK.key, unhex(o.data))));
+        const okey = (!LOCK.key || !D.set.lock || D.set.lock.salt !== o.lock.salt) ? await oldKeyFor(o.lock) : null;
+        if (okey) o = JSON.parse(new TextDecoder().decode(await decBytes(okey, unhex(o.data))));   /* 이 기기에서 바꾸거나 끈 비밀번호 — 옛 열쇠로 풀고 새 상태로 올림 */
+        else if (!LOCK.key || !D.set.lock || D.set.lock.salt !== o.lock.salt) { GD.pendLock = o.lock; pinMode = "drive"; pinBuf = ""; LOCK.open = false; lockView("다른 기기에서 비밀번호를 걸어 두었어요"); throw Object.assign(new Error("드라이브 기록이 잠겨 있어요 — 비밀번호를 기다려요"), { code: "LOCKWAIT" }); }
+        else o = JSON.parse(new TextDecoder().decode(await decBytes(LOCK.key, unhex(o.data))));
       }
-      nd = mergeIn(o);
+      nd = mergeIn(o, !D.set.gdOn);
     }
     const locked = !!(D.set.lock && LOCK.key), ext = locked ? ".bin" : ".jpg";
     let body = JSON.stringify(syncObj());
     if (locked) body = JSON.stringify({ v: 1, app: "bj-diary-note", enc: 1, lock: D.set.lock, data: hex(await encBytes(LOCK.key, new TextEncoder().encode(body))) });
     await gdUpload(GDJ, new Blob([body], { type: "application/json" }), files[GDJ] && files[GDJ].id);   /* 목록 파일을 사진보다 먼저(공통기능지도 10-29) */
-    const want = allPhotoIds();
+    const want = allPhotoIds(), upNow = new Set();
     for (const id of want) {
       const have = await st("photos", "readonly", s => s.get(id));
       if (!have && await photoFromDir(id)) continue;   /* 폴더에 있는 사진은 드라이브에서 받지 않음 */
-      if (!have) { const f = files[id + ".jpg"] || files[id + ".bin"]; if (f) { let b = new Uint8Array(await gdGet(f.id)); if (f.name.endsWith(".bin")) { if (!LOCK.key) continue; b = await decBytes(LOCK.key, b); } const blob = new Blob([b], { type: "image/jpeg" }); const th = await shrink(blob, 400, 0.8); await st("photos", "readwrite", s => s.put({ id, blob, th })); np++; } }
-      else if (!files[id + ext]) { paintGd(`사진 올리는 중…`); let body = have.blob; if (locked) body = new Blob([await encBytes(LOCK.key, new Uint8Array(await have.blob.arrayBuffer()))]); await gdUpload(id + ext, body); }
+      if (!have) { const f = files[id + ".jpg"] || files[id + ".bin"]; if (f) { let b = new Uint8Array(await gdGet(f.id)); if (f.name.endsWith(".bin")) { let ok = false; for (const k of [LOCK.key, LOCK.old && LOCK.old.key]) { if (!k) continue; try { b = await decBytes(k, b); ok = true; break; } catch (e) {} } if (!ok) continue; } const blob = new Blob([b], { type: "image/jpeg" }); const th = await shrink(blob, 400, 0.8); await st("photos", "readwrite", s => s.put({ id, blob, th })); np++; } }
+      else if (!files[id + ext]) { paintGd(`사진 올리는 중…`); let body = have.blob; if (locked) body = new Blob([await encBytes(LOCK.key, new Uint8Array(await have.blob.arrayBuffer()))]); await gdUpload(id + ext, body); upNow.add(id); }
     }
-    for (const n of Object.keys(files)) { const m = n.match(/^(p.+)\.(jpg|bin)$/); if (m && (!want.has(m[1]) || "." + m[2] !== ext) && Date.now() - Date.parse(files[n].modifiedTime || 0) > 10 * 60000) await gdApi(`files/${files[n].id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }).catch(() => {}); }
+    for (const n of Object.keys(files)) { const m = n.match(/^(p.+)\.(jpg|bin)$/); if (m && want.has(m[1]) && "." + m[2] !== ext && (files[m[1] + ext] || upNow.has(m[1]))) await gdApi(`files/${files[n].id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }).catch(() => {}); }
     if (!D.set.gdEmail) { try { const a = await (await gdApi("about?fields=user(emailAddress)")).json(); if (a.user) D.set.gdEmail = a.user.emailAddress; } catch (e) {} }
-    D.set.gdOn = true; D.set.gdLast = Date.now(); await setMeta("data", packLocal());
+    D.set.gdOn = true; D.set.gdLast = Date.now(); await setMeta("data", packLocal()); if (LOCK.old && !dirOk()) dropOldKey();
     if (opt.toast !== false || nd || np) toast(nd || np ? `동기화했어요 — 받은 날 ${nd} · 사진 ${np}` : "동기화했어요");
     if (nd || np) rerenderKeep();
   } catch (e) {   /* 11-09: 쉬는 중(401 · 누름 필요 · 잠금 대기)은 오류로 보이지 않게, 코어에서 부른 것은 다시 던져 「올릴 것 있음」을 남김 */
@@ -2629,7 +2668,7 @@ async function gdSync(opt = {}) {
 }
 /* 지금 동기화(연결된 뒤) — 누른 그 순간에 토큰을 받고 코어로 맞춤 */
 async function gdNow() { try { await SYNC.token(true); } catch (e) { toast("구글 드라이브: " + e.message); paintGd(); paintBand(); return; } SYNC.run("manual"); }
-function gdLabel() { if (GD.busy) return "동기화하는 중…"; if (!gdOn()) return "저장됨 · 이 기기"; const ss = SYNC ? SYNC.state() : {}; if (GD.err || ss.err) return "동기화 안 됨"; if (D.set.lock && !LOCK.open) return "잠김"; if (!ss.live) return ss.pending ? "드라이브 쉬는 중 · 올릴 것 있음" : "드라이브 쉬는 중"; if (ss.pending) return "올릴 것 있음"; return D.set.gdLast ? "드라이브 " + p2(new Date(D.set.gdLast).getHours()) + ":" + p2(new Date(D.set.gdLast).getMinutes()) : "드라이브"; }
+function gdLabel() { if (!db) return "저장 안 됨 — 이 브라우저는 저장을 못 해요"; if (GD.busy) return "동기화하는 중…"; if (!gdOn()) return "저장됨 · 이 기기"; const ss = SYNC ? SYNC.state() : {}; if (GD.err || ss.err) return "동기화 안 됨"; if (D.set.lock && !LOCK.open) return "잠김"; if (!ss.live) return ss.pending ? "드라이브 쉬는 중 · 올릴 것 있음" : "드라이브 쉬는 중"; if (ss.pending) return "올릴 것 있음"; return D.set.gdLast ? "드라이브 " + p2(new Date(D.set.gdLast).getHours()) + ":" + p2(new Date(D.set.gdLast).getMinutes()) : "드라이브"; }
 /* 11-09: 점 = 실제 상태 — 초록은 토큰이 살아 있고 올릴 것이 없을 때만(만료된 토큰을 「맞춰짐」으로 보이던 문제). 쉬는 중 = 회색, 올리는 중 · 올릴 것 = 주황 깜빡, 오류 = 빨강 */
 function gdDot() { if (!gdOn()) return ""; const ss = SYNC ? SYNC.state() : {}; if (GD.err || ss.err) return "err"; if (GD.busy || ss.busy) return "busy"; if (!ss.live) return "idle"; return ss.pending ? "busy" : "ok"; }
 function gdChip() { const d = gdDot(), ttl = !gdOn() ? "구글 드라이브 연결 — PC · 휴대폰 같이 쓰기" : d === "idle" ? "구글 다시 연결 — 드라이브가 쉬는 중이에요" : "지금 동기화"; return `<button class="ib" id="gdGo" data-gdoff aria-label="${!gdOn() ? "구글 드라이브 연결" : d === "idle" ? "구글 다시 연결" : "지금 동기화"}" title="${ttl}">${I(d === "ok" ? IC.cloudok : IC.cloud)}<span class="dot ${d}"></span></button>`; }
@@ -2671,23 +2710,44 @@ async function dybDir() { await dirPerm(); if (dirOk()) await SYNC.folderFlush()
 /* ── 백업 파일 ── */
 const blobToUrl = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 async function backupOut() {
+  let nAll = 0, nIn = 0;
+  try {
   toast("백업 파일 만드는 중…"); const o = packLocal(); o.photos = {};
-  for (const pid of allPhotoIds()) { const p = { id: pid }; const x = await st("photos", "readonly", s => s.get(p.id)); if (x) o.photos[p.id] = await blobToUrl(x.blob); }
+  for (const pid of allPhotoIds()) { const p = { id: pid }; nAll++; const x = await st("photos", "readonly", s => s.get(p.id)); if (x) { o.photos[p.id] = await blobToUrl(x.blob); nIn++; } }
   let body = JSON.stringify(o);
   if (D.set.lock && LOCK.key) body = JSON.stringify({ v: 1, app: "bj-diary-note", enc: 1, lock: D.set.lock, data: hex(await encBytes(LOCK.key, new TextEncoder().encode(body))) });
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" })); a.download = `일기노트_백업_${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
-  D.set.lastBackup = Date.now(); save(); toast("백업 파일을 받았어요" + (D.set.lock ? " (비밀번호로 잠긴 채로)" : ""));
+  D.set.lastBackup = Date.now(); save(); toast("백업 파일을 받았어요" + (D.set.lock ? " (비밀번호로 잠긴 채로)" : "") + (nIn < nAll ? ` — 사진 ${nAll}장 중 ${nIn}장(이 기기에 없는 사진은 빠짐)` : ""));
+  } catch (e) { toast(`백업 파일을 만들지 못했어요 — 사진이 많아(${nAll}장) 브라우저 메모리가 모자란 것 같아요. 일기는 이 기기 · 연결한 폴더 · 드라이브에 그대로 있어요`, 7000); }   /* 12-06 레드팀 4번 ③ */
 }
 async function backupIn(file) {
   try {
     let o = JSON.parse(await file.text());
     if (o.enc) { const pin = prompt("이 백업은 비밀번호로 잠겨 있어요 — 비밀번호"); if (!pin) return; const key = await tryPin(o.lock, pin); if (!key) return toast("비밀번호가 달라요"); o = JSON.parse(new TextDecoder().decode(await decBytes(key, unhex(o.data)))); }
     if (!o.days) throw new Error("일기 노트 백업 파일이 아니에요");
-    if (!confirm("백업 파일의 기록을 합칠까요? (같은 날은 더 최근에 고친 쪽으로)")) return;
-    for (const [id, u] of Object.entries(o.photos || {})) { const blob = await (await fetch(u)).blob(); const th = await shrink(blob, 400, 0.8); await st("photos", "readwrite", s => s.put({ id, blob, th })); }
-    const wasNew = !D.set.setupDone; const keepSet = D.set; mergeIn(o); D.set = Object.assign(keepSet, { on: D.set.on || (o.set && o.set.on), preset: D.set.preset || (o.set && o.set.preset) || null, setupDone: true });
+    o = cleanData(o);
+    /* 12-06 레드팀 3번: 되돌리기(백업 때 모습으로 — 지운 것 · 고친 것도 돌아옴) / 합치기(백업에만 있는 것만 더함) 중에서 고름 */
+    const has = Object.keys(D.days).length || SECS.some(k => Array.isArray(D[k]) && D[k].length);
+    if (!confirm("백업 파일을 불러올까요?")) return;
+    const replace = !has || confirm("백업을 만든 때의 모습으로 되돌릴까요?\n\n확인 = 되돌리기(지운 일기 · 목록도 돌아와요. 지금 자료는 이 기기에 따로 보관해 둬요)\n취소 = 합치기(백업에만 있는 날 · 목록만 더해요)");
+    let bad = 0;
+    for (const [id, u] of Object.entries(o.photos || {})) { if (!/^[\w-]{1,40}$/.test(id) || typeof u !== "string" || !u.startsWith("data:image/")) { bad++; continue; } try { const blob = await (await fetch(u)).blob(); const th = await shrink(blob, 400, 0.8); await st("photos", "readwrite", s => s.put({ id, blob, th })); } catch (e) { bad++; } }
+    const wasNew = !D.set.setupDone; const keepSet = D.set; let msg;
+    if (replace) {
+      if (has) await setMeta("prerestore", { at: Date.now(), data: packLocal() }).catch(() => {});
+      const now = Date.now(); let nd = 0, ns = 0;
+      const days = {}; Object.keys(o.days).forEach(k => { const b = Object.assign({}, o.days[k], { u: now }); if (JSON.stringify(Object.assign({}, D.days[k] || {}, { u: 0 })) !== JSON.stringify(Object.assign({}, b, { u: 0 }))) nd++; days[k] = b; });
+      Object.keys(D.days).forEach(k => { if (!days[k]) { nd++; days[k] = { u: now }; } });   /* 백업 뒤에 생긴 날은 빈 날로(다른 기기에서도 비워지게) */
+      D.days = days;
+      SECS.forEach(k => { if (o[k] === undefined) return; if (JSON.stringify(D[k]) !== JSON.stringify(o[k])) ns++; D[k] = o[k]; D.su[k] = now; });
+      msg = nd || ns ? `백업 때로 되돌렸어요 — 날 ${nd}개 · 목록 ${ns}묶음이 바뀌었어요` : "되돌릴 것이 없었어요 — 지금 자료가 백업과 같아요";
+    } else {
+      const before = JSON.stringify(SECS.map(k => D[k])); const nd = mergeIn(o); const ns = before === JSON.stringify(SECS.map(k => D[k])) ? 0 : 1;
+      msg = nd || ns ? `합쳤어요 — 백업에서 날 ${nd}개${ns ? " · 목록 일부" : ""}를 넣었어요` : "합칠 것이 없었어요 — 이 기기 쪽이 더 최근이라 그대로 두었어요";
+    }
+    D.set = Object.assign(keepSet, { on: D.set.on || (o.set && o.set.on), preset: D.set.preset || (o.set && o.set.preset) || null, setupDone: true });
     if (wasNew) { S.welOld = true; S.welDone = false; }   /* 11-08: 처음 화면에서 되살리면 처음 설정 화면 대신 일기로 */
-    await save(true); toast("백업을 불러왔어요"); render();
+    await save(true); toast(msg + (bad ? ` · 읽지 못한 사진 ${bad}장은 건너뛰었어요` : ""), 6000); render();
   } catch (e) { toast("불러오지 못했어요: " + e.message); }
 }
 
@@ -2708,7 +2768,7 @@ async function boot() {
   try { db = await idbOpen(); } catch (e) { toast("이 브라우저는 저장을 쓸 수 없어요(사생활 보호 창이면 일반 창에서)"); }
   try { loadInto(await getMeta("data")); } catch (e) {}
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  await dirBoot(); if (DIR.h && DIR.perm === "granted" && !Object.keys(D.days).length) await dirRead();
+  await dirBoot(); if (DIR.h && DIR.perm === "granted" && !Object.keys(D.days).length) { const rr = await dirRead(); if (rr.st === "fail") { DIR.perm = "prompt"; DIR.blockWrite = true; } }
   if (!D.set.on) { S.v = "set"; }
   const q = new URLSearchParams(location.search);
   if (D.set.lock) await lockRestore();

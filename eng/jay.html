@@ -309,6 +309,7 @@ body.hasmini #syband{bottom:calc(148px + env(safe-area-inset-bottom))}
   body[data-scr="play"] .stagep .exx small{font-size:calc(5vh * var(--lf))}
   body[data-scr="play"] .count{padding-top:8px}
 }
+.pvbox{margin:0 0 10px;font-size:13.5px}.pvbox summary{cursor:pointer;color:#0C737D;font-weight:700;padding:4px 0}.pvt{width:100%;border-collapse:collapse;margin-top:6px}.pvt td{border-top:1px solid #E5DED1;padding:5px 6px;vertical-align:top;word-break:break-word;width:50%}.pvsk{margin-top:8px;padding:8px;background:#F3EEE3;border-radius:8px;color:#5F6B7A}.pvsk b{display:block;color:#C23A2B;margin-bottom:4px}
 </style></head><body>
 <header class="hd"><div class="hd-in"><div class="logo"><img src="icon-192.png" alt=""><div><small>Blog J · 회화 · 단어</small><b>영어 노트</b></div></div><span class="sp"></span><nav class="nav" id="nav"></nav><span class="gdot" id="gdot"></span></div></header>
 <main class="wrap" id="main"></main>
@@ -582,7 +583,7 @@ function baseChapters() {
    음성: ① 기기 음성(화면 켜 둠) ② 내 Azure 키(이 기기 + 내 구글 드라이브 설정, 백업 파일에는 안 넣음 · 챕터 한 파일 → 화면 꺼도) ③ 내 음성 서버(EC2) */
 "use strict";
 const QR_SVG = "<svg xmlns='http://www.w3.org/2000/svg' width='164' height='164' class='segno'><path transform='scale(4)' class='qrline' stroke='#14202b' d='M4 4.5h7m2 0h1m1 0h1m2 0h1m1 0h2m1 0h5m2 0h7m-33 1h1m5 0h1m4 0h2m2 0h1m1 0h1m2 0h1m5 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1m2 0h4m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m4 0h1m8 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m5 0h1m3 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h1m2 0h5m1 0h3m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m3 0h2m2 0h1m2 0h2m-23 1h1m1 0h5m6 0h3m1 0h1m1 0h1m2 0h2m2 0h5m-30 1h2m5 0h1m4 0h1m2 0h1m1 0h3m1 0h2m2 0h2m1 0h2m1 0h1m-28 1h5m1 0h1m1 0h3m1 0h2m1 0h1m1 0h1m5 0h1m1 0h2m-30 1h4m1 0h1m2 0h1m2 0h1m1 0h2m3 0h3m1 0h2m2 0h4m-32 1h1m3 0h4m1 0h2m1 0h1m1 0h4m1 0h1m2 0h1m1 0h2m1 0h3m2 0h1m-32 1h1m1 0h3m3 0h1m2 0h1m6 0h3m1 0h1m1 0h1m3 0h1m1 0h2m-32 1h1m2 0h3m4 0h1m1 0h6m1 0h1m4 0h2m1 0h2m1 0h1m-32 1h2m1 0h1m4 0h2m2 0h2m1 0h2m2 0h5m1 0h3m2 0h1m-29 1h1m2 0h2m1 0h1m1 0h5m1 0h2m1 0h1m3 0h3m1 0h2m3 0h1m-33 1h2m5 0h3m2 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h3m1 0h2m1 0h1m-33 1h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h3m4 0h2m2 0h4m1 0h2m-29 1h1m4 0h1m1 0h1m3 0h2m2 0h1m2 0h3m1 0h6m1 0h1m-33 1h2m4 0h4m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m2 0h2m1 0h2m-33 1h4m3 0h1m1 0h1m2 0h1m4 0h3m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m2 0h2m1 0h1m1 0h2m2 0h2m1 0h1m2 0h1m1 0h2m7 0h1m1 0h1m-32 1h1m9 0h1m2 0h4m1 0h4m1 0h1m5 0h2m-31 1h1m2 0h4m1 0h1m2 0h4m2 0h4m2 0h6m2 0h2m-25 1h4m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m8 0h2m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h1m3 0h1m3 0h1m4 0h1m1 0h2m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h8m1 0h1m4 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m5 0h1m1 0h4m1 0h1m1 0h3m2 0h1m2 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h3m1 0h2m-28 1h1m5 0h1m2 0h2m1 0h1m1 0h3m1 0h5m2 0h1m2 0h3m-31 1h7m1 0h2m1 0h3m3 0h1m2 0h1m2 0h2m2 0h1m3 0h1'/></svg>";
-const APP_VER = "1.0", BUILD = "2026-12-06(일) 22:00";
+const APP_VER = "1.0", BUILD = "2026-12-06(일) 23:00";
 const LSK = "bj-eng-";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -641,7 +642,7 @@ function ensureBase(force) {
   if (n) { const order = id => { const i = BASE_IDS.indexOf(id); return i < 0 ? 999 : i; }; D.chapters.sort((a, b) => (a.base || b.base) ? order(a.id) - order(b.id) : 0); }
   return n;
 }
-ensureBase(false); ls.set("data", D);
+ensureBase(false); saveD();
 const SET0 = { mode: "k2e", wmode: "we2k", spell: true, wex: true, exReps: 1, exFirst: "en", azMyKey: "", azRegion: "koreacentral", azCap: 450000, reps: 3, faster: true, think: "auto", thinkF: 1, speed: 1, shuffle: false, doneMode: "skip", loop: "off", reveal: true, autoStar: true, gapF: 1,
   engine: "device", vKo: "", vEn: "", azUrl: "", azKey: "", azKo: "ko-KR-SunHiNeural", azEn: "en-US-JennyNeural", azChars: {}, gdOn: false, gdEmail: "", gdLast: 0, bkAt: 0, keep: true, keepHQ: false, setAt: 0 };
 /* 「내 음성 서버」는 제이 전용 파일(jay.html)에서만 — 공개판(index.html)에서는 숨김.
@@ -680,7 +681,13 @@ function setIn(o, at, chars, first) {
   if (o && typeof o === "object" && at && (first || at > (SET.setAt || 0))) { Object.entries(o).forEach(([k, v]) => { if (SET_LOCAL.includes(k)) return; if (!setOk(k, v)) return; if (k === "engine" && v === "azure" && !SERVER_OK) return; if ((k === "azMyKey" || k === "azKey" || k === "azUrl") && !v && SET[k]) return; SET[k] = v; }); SET.setAt = Math.max(at, SET.setAt || 0); ch = true; }
   if (ch) saveSet(); return ch;
 }
-function touch(ch) { if (ch) ch.at = Date.now(); ls.set("data", D); if (SYNC) SYNC.markDirty(); }
+/* 12-06 레드팀 8번: 저장이 실패하면 한 번 분명히 알림(닫기 창 문구도 마지막 저장 결과대로) */
+var SAVE_OK = true, SAVE_WARNED = false;
+function saveD() { const ok = ls.set("data", D); SAVE_OK = ok; if (!ok && !SAVE_WARNED) { SAVE_WARNED = true; setTimeout(() => window.alert("이 기기에 저장하지 못했어요(저장 공간이 꽉 찼을 수 있어요).\n방금 고친 내용이 앱을 닫으면 사라질 수 있어요.\n설정 → 백업 파일 만들기로 지금 자료를 꼭 받아 두세요."), 50); } if (ok) SAVE_WARNED = false; return ok; }
+const DEV = (() => { let d = ls.get("dev", ""); if (!/^[a-z0-9]{6,16}$/.test(d)) { d = Math.random().toString(36).slice(2, 10) || "d" + Date.now().toString(36); ls.set("dev", d); } return d; })();
+const LF = ["ms", "n", "ok", "ng"], lnum = v => Math.max(0, Math.min(+v || 0, 1e9));
+function logSum(k) { const L = D.log[k]; if (!L || !L.dv) return; LF.forEach(f => L[f] = Object.values(L.dv).reduce((t, x) => t + lnum(x && x[f]), 0)); }
+function touch(ch) { if (ch) ch.at = Date.now(); logSum(todayS()); saveD(); if (SYNC) SYNC.markDirty(); }
 const STAR = { talk: "__star_talk", word: "__star_word" };
 function starCh(sec) { const items = []; D.chapters.forEach(c => { if (c.sec === sec) c.items.forEach(it => { if (it.star && !it.done) items.push(it); }); }); return { id: STAR[sec], sec, name: sec === "word" ? "☆ 어려운 단어 모음" : "☆ 어려운 문장 모음", items, virtual: true }; }
 /* 11-30 제이: 다 익힌 문장 · 단어는 연습에서 빼기 */
@@ -695,12 +702,12 @@ const isAz = () => SET.engine === "azure" || SET.engine === "azkey";
 
 /* ── 복습 1 · 3 · 7 · 14일 ── */
 const RV = [1, 3, 7, 14];
-function rvDue(c) { if (!c.rv) return null; if (c.rv.stage >= RV.length) return null; return addD(c.rv.start, RV[c.rv.stage]); }
+function rvDue(c) { if (!c.rv) return null; const s = c.rv.stage; if (s >= RV.length) return null; const base = c.rv.base || (s ? (c.rv.last || c.rv.start) : c.rv.start); return addD(base, RV[s] - (s ? RV[s - 1] : 0)); }
 function rvDone(c) {
   if (!c || c.virtual) return; const t = todayS();
-  if (!c.rv) c.rv = { start: t, stage: 0, last: t };
-  else { const due = rvDue(c); if (due && t >= due && c.rv.last !== t) { c.rv.stage++; } c.rv.last = t; }
-  touch(c);
+  if (!c.rv) c.rv = { start: t, stage: 0, last: t, base: t };
+  else { const due = rvDue(c); if (due && t >= due && c.rv.last !== t) { c.rv.stage++; c.rv.base = t; } c.rv.last = t; }
+  c.rv.at = Date.now(); touch();
 }
 function rvLabel(c) {
   if (!c.rv) return "아직 안 들음";
@@ -741,7 +748,7 @@ function askExit() {
   if (U.scr === "edit") saveEdit();
   const sh = $("#sheet"); sh.hidden = false; sh.dataset.exit = "1";
   sh.innerHTML = `<div class="shbox exitbox" role="alertdialog" aria-modal="true"><div class="edh"><b>영어 노트를 닫을까요?</b></div>
-  <p class="lead" style="margin-bottom:14px">${P.playing ? "지금 듣고 있는 것도 멈춰요. " : ""}고친 내용은 모두 저장돼 있어요.</p>
+  <p class="lead" style="margin-bottom:14px">${P.playing ? "지금 듣고 있는 것도 멈춰요. " : ""}${SAVE_OK ? "고친 내용은 모두 저장돼 있어요." : "<b style=\"color:#C23A2B\">마지막 저장이 실패했어요 — 닫기 전에 설정에서 백업 파일을 만들어 두세요.</b>"}</p>
   <div class="row" style="justify-content:flex-end"><button class="btn" data-a="exitno">계속 쓰기</button><button class="btn go" data-a="exityes">닫기</button></div></div>`;
 }
 function openSheet(html) { const sh = $("#sheet"); sh.hidden = false; sh.dataset.exit = ""; sh.innerHTML = html; }
@@ -827,13 +834,17 @@ function findItem(id) { for (const c of D.chapters) { const it = c.items.find(i 
 function parsePaste(txt) {
   const L = txt.replace(/\r/g, "").split("\n").map(s => s.trim()).filter(Boolean), out = [];
   const hasKo = s => /[가-힣]/.test(s);
-  let pend = null, pendEn = null;
-  for (const s of L) {
+  let pend = null, pendEn = null; const skip = [];
+  /* 12-06 레드팀 9번: 한글 줄 · 영어 줄을 번갈아 쓴 글이 한글 먼저인지 먼저 봄(기호로 시작한 한글 줄을 살릴지 판단) */
+  const pure = L.map(x => x.replace(/^[^\p{L}\p{N}"'“‘(]+/u, "")).filter(x => x && !(/[가-힣]/.test(x) && /[A-Za-z]/.test(x)));
+  const koFirst = pure.length ? /[가-힣]/.test(pure[0]) : true;
+  const enOnly = x => !!x && /^[A-Za-z"'“‘(]/.test(x) && !/[가-힣]/.test(x), koOnly = x => !!x && /^[가-힣]/.test(x) && !/[A-Za-z]/.test(x);
+  for (let li = 0; li < L.length; li++) { const s = L[li], nx = L[li + 1];
     let p = null;
     const s1 = s.replace(/^[*•·▪◦‣\-–]\s+/, "").replace(/^\d+[.)]\s*/, "");
     /* 11-15 제이: 💡 · ※ 같은 덧붙임 줄, 「I'd like to ~ (~하고 싶어요)」 같은 틀 제목 줄은 건너뜀 */
-    if (/^[^\p{L}\p{N}"'“‘(]/u.test(s1)) { pend = pendEn = null; continue; }
-    if (/~/.test(s1) && hasKo(s1) && /[A-Za-z]/.test(s1)) { pend = pendEn = null; continue; }
+    if (/^[^\p{L}\p{N}"'“‘(]/u.test(s1)) { const r = s1.replace(/^[^\p{L}\p{N}"'“‘(]+/u, "").trim(); if (koFirst && koOnly(r) && enOnly(nx) && !pend) { pend = r; continue; } skip.push(s); pend = pendEn = null; continue; }
+    if (/~/.test(s1) && hasKo(s1) && /[A-Za-z]/.test(s1)) { skip.push(s); pend = pendEn = null; continue; }
     if (/\s*(?:→|->|=>|⇒|➜|➔)\s*/.test(s1)) { let [x, y] = s1.split(/\s*(?:→|->|=>|⇒|➜|➔)\s*/).map(v => v.trim()); if (x && y) { if (!hasKo(x) && hasKo(y)) [x, y] = [y, x]; out.push([x, y]); } pend = pendEn = null; continue; }
     const m = s1.match(/^(.+?)\s*[(（]([^()（）]+)[)）]\s*$/);
     if (m && hasKo(m[1]) !== hasKo(m[2]) && /[A-Za-z]/.test(m[1] + m[2])) { let [x, y] = [m[1].trim(), m[2].trim()]; if (!hasKo(x)) [x, y] = [y, x]; out.push([x, y]); pend = pendEn = null; continue; }
@@ -843,15 +854,17 @@ function parsePaste(txt) {
     const t = s1;
     /* 11-15 제이: 한 줄에 「영어 문장 한글 뜻」 · 「한글 뜻 영어 문장」(구분 기호 없이 띄어쓰기만) */
     const isSent = e => e.split(/\s+/).length >= 2 || /[.?!]$/.test(e);
-    if (/^[A-Za-z"'“‘(]/.test(t) && hasKo(t)) { const i = t.search(/[가-힣]/), en = t.slice(0, i).trim(), ko = t.slice(i).trim(); if (/[A-Za-z]/.test(en) && isSent(en) && ko) { out.push([ko, en]); pend = pendEn = null; continue; } }
+    if (/^[A-Za-z"'“‘(]/.test(t) && hasKo(t) && !(koOnly(nx) && !pend)) { const i = t.search(/[가-힣]/), en = t.slice(0, i).trim(), ko = t.slice(i).trim(); if (/[A-Za-z]/.test(en) && isSent(en) && ko) { out.push([ko, en]); pend = pendEn = null; continue; } }
     if (/^[가-힣]/.test(t) && /[A-Za-z]/.test(t)) { const i = t.search(/\s[A-Z"'“‘]/); if (i > 0) { const ko = t.slice(0, i).trim(), en = t.slice(i).trim(); if (!hasKo(en) && isSent(en)) { out.push([ko, en]); pend = pendEn = null; continue; } } }
     /* 12-02 제이: 영어 줄이 먼저 오는 「영어 줄 / 한글 줄」 번갈아도 — 예전엔 첫 영어 줄을 버려 한 줄씩 밀림 */
-    if (hasKo(t)) { if (pendEn) { out.push([t, pendEn]); pendEn = null; } else pend = t; }
+    if (hasKo(t) && !/^[A-Za-z"'“‘(]/.test(t)) { if (pendEn) { out.push([t, pendEn]); pendEn = null; } else pend = t; }   /* 12-06: 「I love 김치.」처럼 영어로 시작하면 영어 줄 */
     else if (pend) { out.push([pend, t]); pend = null; }
     else pendEn = t;
   }
   /* 12-02 제이: 대화문 앞 화자 표시 「A: · B:」는 빼고 저장(소리로 「에이」라고 읽지 않게) */
+  if (pend) skip.push(pend); if (pendEn) skip.push(pendEn);
   const spk = x => x.replace(/^[A-Z]\s*[:：]\s*/, "");
+  parsePaste.skip = skip;
   return out.map(([ko, en]) => [spk(ko), spk(en)]);
 }
 /* 단어: 「단어[탭]뜻[탭]예문[탭]예문 뜻」 · 「단어 | 뜻 | 예문」 · 「단어 - 뜻」 */
@@ -901,8 +914,10 @@ function openPaste(chId) {
   ${chId ? "" : `<div class="lab">챕터 이름</div><input class="inp" id="pName" value="${W ? "단어" : "회화"} 챕터 ${D.chapters.filter(c => c.sec === (W ? "word" : "talk")).length + 1}" maxlength="40" style="margin-bottom:12px">`}
   <div class="lab">${W ? "「1. take a look (한번 보다)」 줄 아래에 「* 예문 → 뜻」을 있는 만큼(1개든 4개든 그대로 들어가요) — 엑셀 칸(단어 · 뜻 · 예문 · 예문 뜻 · 예문 · 예문 뜻…)을 복사해 붙여도 돼요" : "한 줄에 한 문장 — 「* 영어 → 한글」 · 「영어 (한글)」 · 「영어 문장 한글 뜻」 · 엑셀 두 칸(한글 · 영어) · 한글 줄과 영어 줄 번갈아, 모두 돼요"}</div>
   <textarea class="inp" id="pTxt" rows="9" placeholder="${W ? "1. take a look (한번 보다)&#10;* Can you take a look at this? → 이것 좀 봐 줄래요?&#10;* Let me take a look. → 제가 한번 볼게요.&#10;&#10;또는  figure out&#9;알아내다&#9;I can't figure it out.&#9;잘 모르겠어.&#10;또는  figure out | 알아내다" : "카페에서&#10;* Can I get an iced Americano? → 아이스 아메리카노 하나 주세요.&#10;* For here or to go? → 드시고 가세요, 가져가세요?&#10;&#10;또는  오늘 시간 있어요?&#9;Do you have time today?&#10;또는 한글 줄 · 영어 줄을 번갈아"}"></textarea>
-  <p class="hint" id="pCnt">0${un}</p><button class="btn go full" data-a="pasteok" data-id="${chId || ""}" data-w="${W ? 1 : ""}">${svg(IC.check)}넣기</button></div>`;
-  $("#pTxt").addEventListener("input", () => { if (W) { const r = parseWords($("#pTxt").value), ne = r.reduce((k, w) => k + exOf(w).length, 0); $("#pCnt").textContent = r.length + "단어" + (ne ? ` · 예문 ${ne}개` : "") + " 알아봤어요"; } else { const n = parsePaste($("#pTxt").value).length, g = chId ? 1 : pasteGroups($("#pTxt").value, "").length; $("#pCnt").textContent = n + un + " 알아봤어요" + (g > 1 ? ` · 틀 제목마다 챕터 ${g}개로 나눠요` : ""); } });
+  <p class="hint" id="pCnt">0${un}</p>${W ? "" : `<details class="pvbox" id="pPrev" hidden></details>`}<button class="btn go full" data-a="pasteok" data-id="${chId || ""}" data-w="${W ? 1 : ""}">${svg(IC.check)}넣기</button></div>`;
+  $("#pTxt").addEventListener("input", () => { if (W) { const r = parseWords($("#pTxt").value), ne = r.reduce((k, w) => k + exOf(w).length, 0); $("#pCnt").textContent = r.length + "단어" + (ne ? ` · 예문 ${ne}개` : "") + " 알아봤어요"; } else { const r = parsePaste($("#pTxt").value), sk = parsePaste.skip || [], g = chId ? 1 : pasteGroups($("#pTxt").value, "").length; const pv = $("#pPrev");
+    $("#pCnt").textContent = r.length + un + " 알아봤어요" + (g > 1 ? ` · 틀 제목마다 챕터 ${g}개로 나눠요` : "") + (sk.length ? ` · ${sk.length}줄은 짝을 못 찾아 뺐어요` : "");
+    pv.hidden = !r.length && !sk.length; pv.innerHTML = r.length || sk.length ? `<summary>넣기 전에 짝 확인하기</summary><table class="pvt">${r.map(([k, e]) => `<tr><td>${esc(k)}</td><td>${esc(e)}</td></tr>`).join("")}</table>${sk.length ? `<div class="pvsk"><b>뺀 줄</b>${sk.map(x => `<div>${esc(x)}</div>`).join("")}</div>` : ""}` : ""; } });
   setTimeout(() => $("#pTxt").focus(), 100);
 }
 
@@ -1205,12 +1220,12 @@ function judge(ok) {
   const it = curIt(); if (!it) return;
   const [, real] = findItem(it.id); const x = real || it;
   let sug = false; if (ok) { x.ok = (x.ok || 0) + 1; const td = todayS(); x.okd = (x.okd || []).filter(d => d !== td).concat(td).slice(-3); if (x.okd.length >= 3 && !x.done && !x.sug) { x.sug = 1; sug = true; } } else { x.ng = (x.ng || 0) + 1; if (SET.autoStar) x.star = true; }
-  const L = dayLog(); if (ok) L.ok++; else L.ng++;
+  x.st = Date.now(); const L = dayLog(); if (ok) L.ok++; else L.ng++;
   const un = unitOf(P.ch); touch(); toast(sug ? `서로 다른 날 3번 맞혔어요 — 다 익혔으면 ✓를 눌러 연습에서 빼세요` : ok ? (un === "단어" ? "알아요 — 좋아요" : "맞혔어요") : SET.autoStar ? `☆ 어려운 ${un}에 넣었어요` : "다음엔 맞혀요");
   if (SET.engine === "device" && P.phase === "judge") { P.tok++; if (SS) SS.cancel(); if (advance()) runDevice(); else { P.playing = false; paintPlay(); } }
 }
-function toggleStar(id) { const [c, it] = findItem(id); if (!it) return; it.star = !it.star; if (it.star) it.done = 0; touch(c); }
-function toggleDone(id) { const [c, it] = findItem(id); if (!it) return; it.done = it.done ? 0 : Date.now(); if (it.done) it.star = false; touch(c); if (P.ch && (P.ch.id === c.id || P.ch.virtual)) { P.built = null; if (U.scr === "play") requeue(id); } }
+function toggleStar(id) { const [c, it] = findItem(id); if (!it) return; it.star = !it.star; if (it.star) it.done = 0; it.st = Date.now(); touch(); }
+function toggleDone(id) { const [c, it] = findItem(id); if (!it) return; it.done = it.done ? 0 : Date.now(); if (it.done) it.star = false; it.st = Date.now(); touch(); if (P.ch && (P.ch.id === c.id || P.ch.virtual)) { P.built = null; if (U.scr === "play") requeue(id); } }
 /* 12-01 제이: 재생 중 ✓ 눌러도 계속 나오던 것 — 재생 목록을 바로 다시 짜고(익힌 것 빼기) 지금 문장 자리는 그대로 */
 function requeue(id) {
   if (P.ch.virtual) P.ch = chById(P.ch.id) || P.ch;
@@ -1227,11 +1242,16 @@ function requeue(id) {
 }
 
 /* ── 기록 ── */
-function dayLog() { const k = todayS(); return D.log[k] = D.log[k] || { ms: 0, n: 0, ok: 0, ng: 0 }; }
+/* 12-06 레드팀 14번: 하루 기록을 기기별로(dv[기기]) 두고 합계를 보여 줌 — 두 기기로 공부한 날도 다 더해짐. 합계 칸(ms · n · ok · ng)은 예전 판도 그대로 읽음 */
+function dayLog() { const k = todayS(); const L = D.log[k] = D.log[k] || { ms: 0, n: 0, ok: 0, ng: 0 }; if (!L.dv) { L.dv = {}; if (L.ms || L.n || L.ok || L.ng) L.dv._ = { ms: L.ms || 0, n: L.n || 0, ok: L.ok || 0, ng: L.ng || 0 }; } return L.dv[DEV] = L.dv[DEV] || { ms: 0, n: 0, ok: 0, ng: 0 }; }
+function logMerge(k, l) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !l || typeof l !== "object") return; const a = D.log[k] || (D.log[k] = { ms: 0, n: 0, ok: 0, ng: 0 });
+  const dv = o => o.dv && typeof o.dv === "object" ? o.dv : { _: { ms: o.ms, n: o.n, ok: o.ok, ng: o.ng } }, A = dv(a), B = dv(l), out = {};
+  new Set(Object.keys(A).concat(Object.keys(B))).forEach(id => { if (!/^[\w]{1,16}$/.test(id)) return; const x = A[id] || {}, y = B[id] || {}; out[id] = {}; LF.forEach(f => out[id][f] = Math.max(lnum(x[f]), lnum(y[f]))); });
+  a.dv = out; logSum(k); }
 function logStart() { P.startAt = Date.now(); }
-function logTick() { if (P.playing && P.startAt) { const now = Date.now(); dayLog().ms += now - P.startAt; P.startAt = now; ls.set("data", D); } else P.startAt = P.playing ? Date.now() : 0; }
+function logTick() { if (P.playing && P.startAt) { const now = Date.now(); dayLog().ms += now - P.startAt; P.startAt = now; logSum(todayS()); saveD(); } else P.startAt = P.playing ? Date.now() : 0; }
 setInterval(logTick, 15000);
-function logSent() { dayLog().n++; ls.set("data", D); }
+function logSent() { dayLog().n++; logSum(todayS()); saveD(); }
 
 
 /* 11-24 제이: 휴대폰 가로 큰 글자 플레이어 — 글자가 넘치면 줄이기 · 전체 화면 */
@@ -1431,15 +1451,26 @@ function cleanCh(c) {
   x.items = x.items.filter(it => it && typeof it === "object").map(it => { const y = Object.assign({}, it); y.id = IDOK.test(String(y.id)) ? String(y.id) : uid(); return y; });
   return x;
 }
+/* 12-06 레드팀 5번: 두 기기의 같은 챕터 합치기 — 내용(이름 · 문장)은 at이 새로운 쪽, 문장별 ☆ · ✓ · 맞음/틀림은 st가 새로운 쪽(맞음 · 틀림 수는 큰 값), 복습은 더 나아간 쪽 */
+const IST = ["star", "done", "okd", "sug", "st"];
+function rvRank(rv) { return rv ? [rv.stage || 0, rv.last || "", rv.at || 0] : [-1, "", 0]; }
+function rvBetter(x, y) { const a = rvRank(x), b = rvRank(y); for (let i = 0; i < 3; i++) { if (a[i] > b[i]) return true; if (a[i] < b[i]) return false; } return false; }
+function chMerge(a, c) {
+  const newer = (c.at || 0) > (a.at || 0), base = JSON.parse(JSON.stringify(newer ? c : a)), other = newer ? a : c, before = JSON.stringify(a);
+  const om = new Map((other.items || []).map(i => [i.id, i]));
+  base.items.forEach(it => { const y = om.get(it.id); if (!y) return; if ((y.st || 0) > (it.st || 0)) IST.forEach(f => { if (f in y) it[f] = y[f]; else delete it[f]; }); it.ok = Math.max(+it.ok || 0, +y.ok || 0); it.ng = Math.max(+it.ng || 0, +y.ng || 0); });
+  if (rvBetter(other.rv, base.rv)) base.rv = other.rv;
+  return { c: base, ch: JSON.stringify(base) !== before };
+}
 function mergeIn(o, first) {
   if (!o || o.app !== "bj-eng") throw new Error("영어 노트 자료가 아니에요");
   let n = 0; const gone = Object.assign({}, D.gone);
   Object.entries(o.gone || {}).forEach(([id, ts]) => { if (!gone[id] || ts > gone[id]) gone[id] = ts; });
   const m = new Map(D.chapters.map(c => [c.id, c]));
-  (Array.isArray(o.chapters) ? o.chapters : []).map(cleanCh).filter(Boolean).forEach(c => { const a = m.get(c.id); if (!a || (c.at || 0) > (a.at || 0)) { m.set(c.id, c); n++; } });
+  (Array.isArray(o.chapters) ? o.chapters : []).map(cleanCh).filter(Boolean).forEach(c => { const a = m.get(c.id); if (!a) { m.set(c.id, c); n++; return; } const r = chMerge(a, c); m.set(c.id, r.c); if (r.ch) n++; });
   D.chapters = [...m.values()].filter(c => !(gone[c.id] && gone[c.id] >= (c.at || 0)));
-  Object.entries(o.log || {}).forEach(([k, l]) => { const a = D.log[k]; if (!a) D.log[k] = l; else ["ms", "n", "ok", "ng"].forEach(f => a[f] = Math.max(a[f] || 0, l[f] || 0)); });
-  D.gone = gone; ls.set("data", D);
+  Object.entries(o.log || {}).forEach(([k, l]) => logMerge(k, l));
+  D.gone = gone; saveD();
   if (setIn(o.set, o.setAt, o.azChars, first) && o.setAt && o.setAt === SET.setAt) GD.setGot = true;
   return n;
 }
@@ -1460,7 +1491,7 @@ function restoreIn(o, replace) {
     if (!same) { c.at = now; m.set(c.id, c); n++; }
   });
   D.chapters = [...m.values()];
-  Object.entries(o.log || {}).forEach(([k, l]) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !l || typeof l !== "object") return; const a = D.log[k]; if (!a) D.log[k] = { ms: +l.ms || 0, n: +l.n || 0, ok: +l.ok || 0, ng: +l.ng || 0 }; else ["ms", "n", "ok", "ng"].forEach(f => a[f] = Math.max(a[f] || 0, +l[f] || 0)); });
+  Object.entries(o.log || {}).forEach(([k, l]) => logMerge(k, l));
   return n;
 }
 function backupPick() { const ip = document.createElement("input"); ip.type = "file"; ip.accept = ".json,application/json"; ip.onchange = async () => { const f = ip.files[0]; if (!f) return; try {

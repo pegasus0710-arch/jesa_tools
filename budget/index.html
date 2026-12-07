@@ -1195,7 +1195,7 @@ const GS = {
   locked() { try { const r = Store.rawSettings(); return !!(r && r.enc && !Store.key); } catch (e) { return false; } },
   hasTx() { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && new RegExp("^" + GS_CFG.pfx + ":tx:\\d{4}$").test(k)) { const v = localStorage.getItem(k) || ""; if (v.length > 2 && v !== "[]") return true; } } return false; },
   /* 앱이 파일을 쓸 때마다(Store.writeFile) — 바뀐 것으로 표시하고, 연결돼 있으면 잠시 뒤 올림 */
-  touch(n) { if (this.importing || !this.key(n)) return; const m = this.m(); m.dirty[n] = 1; m.savedAt = Date.now(); this.save(); this.auto(); },
+  touch(n) { if (!this.key(n)) return;   /* 12-07 레드팀 3: 동기화 도중 저장한 것도 올릴 것으로 표시 */ const m = this.m(); m.dirty[n] = 1; m.savedAt = Date.now(); this.save(); this.auto(); },
   touchAll() { for (const n of this.localNames()) this.m().dirty[n] = 1; this.save(); this.auto(); },
   auto() { SYNC.markDirty(); this.paint(); },   /* 11-09: 「올릴 것 있음」을 남기고 2.5초 뒤 올림(토큰이 쉬면 띠) · 폴더도 밀린 것으로 표시 */
   ago(t) { if (!t) return "아직 없음"; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.round(m / 60) + "시간 전" : ymdw(new Date(t)); },
@@ -1238,6 +1238,8 @@ const gsIds = async txt => { try { const o = await Store.unpack(txt); return Arr
 /* 11-01 동기화 점검: 마지막으로 맞춘 내용(바탕)을 내역 · 설정 묶음마다 짧은 지문으로 기억 — 둘 다 바뀌었을 때 「이 기기에서 안 고친 것」은 다른 기기 것을 따름 */
 const gsH = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 const gsBase = async (n, txt) => { try { const o = await Store.unpack(txt); if (GS.isYear(n)) return Array.isArray(o) ? Object.fromEntries(o.map(x => [x.id, gsH(JSON.stringify(x))])) : null; if (n === "settings.json" && o && typeof o === "object") return Object.fromEntries(Object.keys(o).map(k => [k, gsH(JSON.stringify(o[k]))])); return null; } catch (e) { return null; } };
+/* 12-07 레드팀 2: 설정이 처음 기본값 그대로인지(분류 · 카드 · 계좌 · 고정비) — 잠겨 있으면 「기본값 아님」으로 봄 */
+const gsDefault = async txt => { try { const o = await Store.unpack(txt); if (!o) return true; const d = DEFAULT_SETTINGS(), k = x => JSON.stringify([x.categories, x.cards, x.accounts, x.fixed || []]); return k(o) === k(d); } catch (e) { return false; } };
 const gsHas = (B, id) => Array.isArray(B) ? B.includes(id) : !!(B && Object.prototype.hasOwnProperty.call(B, id));
 const gsSalt = txt => { try { const o = JSON.parse(txt || "null"); return o && o.enc ? o.salt || "?" : ""; } catch (e) { return ""; } };
 
@@ -1253,7 +1255,16 @@ GS.sync = async function (opt = {}) {
     /* 11-01: 바탕이 비었거나 예전 모양(id 목록)이면 — 이 기기가 안 고친 파일은 지금 내용이 곧 바탕(잠금이 바뀌어 받은 뒤 지운 내역이 되살아나던 문제) */
     await this.fillBase();
     const pull = async (n, f, txt) => { if (txt == null) txt = await gdText(f.id); localStorage.setItem(this.key(n), txt); m.rev[n] = f.modifiedTime; m.base[n] = await gsBase(n, txt); delete m.dirty[n]; pulled++; };
-    const push = async (n, f) => { const txt = localStorage.getItem(this.key(n)); if (txt == null) return; const r = await gdUpload(n, txt, f && f.id); files[n] = r; m.rev[n] = r.modifiedTime; m.base[n] = await gsBase(n, txt); delete m.dirty[n]; pushed++; };
+    /* 12-07 레드팀 3: 올리기 직전에 드라이브 파일 수정 시각을 한 번 더 봄 — 그 사이 다른 기기가 올렸으면 이번엔 올리지 않고 다음 맞추기에서 합침 */
+    const still = async f => { if (!f || !f.id) return true; try { const x = await (await gdApi(`files/${f.id}?fields=modifiedTime`)).json(); return !x.modifiedTime || x.modifiedTime === f.modifiedTime; } catch (e) { return true; } };
+    const settle = (n, txt) => { if (localStorage.getItem(this.key(n)) === txt) delete m.dirty[n]; else { m.dirty[n] = 1; this.again = true; } };
+    const push = async (n, f) => { const txt = localStorage.getItem(this.key(n)); if (txt == null) return; if (!(await still(f))) { this.again = true; return; } const r = await gdUpload(n, txt, f && f.id); files[n] = r; m.rev[n] = r.modifiedTime; m.base[n] = await gsBase(n, txt); settle(n, txt); pushed++; };
+    /* 합친 내용을 쓰는 사이 이 기기에서 저장한 내역(새로 넣음 · 고침 · 지움)을 합친 결과 위에 다시 얹음 */
+    const relay = async (n, Lsnap, out, txt) => { const now = localStorage.getItem(this.key(n)); if (now === txt) return false; let N; try { N = await Store.unpack(now); } catch (e) { return false; } if (!Array.isArray(N)) return false;
+      const Lm = new Map(Lsnap.map(x => [x.id, x])), Nm = new Map(N.map(x => [x.id, x])), res = new Map(out.map(x => [x.id, x]));
+      for (const [id, x] of Nm) { const a = Lm.get(id); if (!a || gsH(JSON.stringify(a)) !== gsH(JSON.stringify(x))) res.set(id, x); }
+      for (const id of Lm.keys()) if (!Nm.has(id)) res.delete(id);
+      const arr = [...res.values()].sort((a, b) => String(a.date || "").localeCompare(String(b.date || ""))); localStorage.setItem(this.key(n), await Store.pack(arr)); m.dirty[n] = 1; this.again = true; return true; };
     /* ① 암호 잠금이 다르면(다른 기기에서 암호를 켜거나 바꿈) 내역을 합칠 수 없음 → 드라이브 것으로 바꾸고 다시 열기(잠금 화면에서 그 암호) */
     const rs = files["settings.json"];
     let rsTxt = null;
@@ -1270,8 +1281,13 @@ GS.sync = async function (opt = {}) {
         this.importing = false; reload = true;
       }
     }
-    /* ② 처음 연결하는 기기 — 이 기기와 드라이브 모두 기록이 있으면 하나를 고름 */
-    if (!reload && first && Object.keys(files).some(n => this.isYear(n)) && this.hasTx()) {
+    /* ② 처음 연결하는 기기 — 이 기기와 드라이브 모두 기록이 있으면 하나를 고름
+       12-07 레드팀 2: 「기록」= 내역이 있거나 설정(분류 · 카드 · 계좌 · 고정비)이 기본값과 다름. 드라이브가 기본 설정뿐이면 묻지 않고 이 기기 것을 올림 */
+    const locSet = localStorage.getItem(this.key("settings.json"));
+    const locHas = this.hasTx() || (locSet != null && !(await gsDefault(locSet)));
+    const drvYear = Object.keys(files).some(n => this.isYear(n)), drvHas = drvYear || (rs && !(await gsDefault(rsTxt)));
+    if (!reload && first && locHas && rs && !drvHas) { m.dirty["settings.json"] = 1; m.rev["settings.json"] = rs.modifiedTime; }   /* ③에서 이 기기 설정을 올림 */
+    if (!reload && first && locHas && drvHas) {
       if (confirm(`이 기기와 구글 드라이브에 모두 ${GS_CFG.app} 기록이 있어요.\n\n[확인] 드라이브 기록으로 이 기기를 바꿔요 (이 기기 기록은 먼저 백업 파일로 받아 둬요)\n[취소] 다른 방법 고르기`)) {
         if (window.__bjBackup) await window.__bjBackup("동기화전");
         this.importing = true; for (const n of this.localNames()) localStorage.removeItem(this.key(n)); m.dirty = {};
@@ -1302,13 +1318,14 @@ GS.sync = async function (opt = {}) {
               const txt = await Store.pack(out); localStorage.setItem(k, txt); const r = await gdUpload(n, txt, f.id); files[n] = r; m.rev[n] = r.modifiedTime; m.base[n] = await gsBase(n, txt); delete m.dirty[n]; pulled++; pushed++; } }   /* 처음엔 드라이브 설정, 그다음엔 마지막에 고친 이 기기 설정 */
             else if (this.isYear(n)) {
               const R = (await Store.unpack(await gdText(f.id))) || [], L = (await Store.unpack(loc)) || [], B = m.base[n] || {};
+              if (!(await still(f))) { this.again = true; continue; }
               const Lm = new Map(L.map(x => [x.id, x])), Rm = new Map(R.map(x => [x.id, x])), out = [];
               for (const id of new Set([...Lm.keys(), ...Rm.keys()])) { const a = Lm.get(id), b = Rm.get(id);
                 if (a && b) { const ha = gsH(JSON.stringify(a)), h0 = Array.isArray(B) ? null : B[id]; out.push(h0 != null && h0 === ha ? b : a); }   /* 11-01: 이 기기에서 안 고친 내역 = 다른 기기에서 고친 것(드라이브)을 씀 */
                 else if (a) { if (!gsHas(B, id)) out.push(a); } else if (b) { if (!gsHas(B, id)) out.push(b); } }
               if (this.locked()) throw new Error("잠겨서 동기화를 멈췄어요");   /* 동기화 중에 잠기면 암호 없이 쓰지 않게 */
               out.sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
-              const txt = await Store.pack(out); localStorage.setItem(k, txt); const r = await gdUpload(n, txt, f.id); files[n] = r; m.rev[n] = r.modifiedTime; m.base[n] = await gsBase(n, txt); delete m.dirty[n]; pulled++; pushed++;
+              const txt = await Store.pack(out); localStorage.setItem(k, txt); const r = await gdUpload(n, txt, f.id); files[n] = r; m.rev[n] = r.modifiedTime; m.base[n] = await gsBase(n, txt); if (!(await relay(n, L, out, txt))) delete m.dirty[n]; pulled++; pushed++;
             } else {   /* 시세 등: 종목마다 더 최근 날짜 */
               const R = (await Store.unpack(await gdText(f.id))) || {}, L = (await Store.unpack(loc)) || {}, out = { ...R };
               for (const [c, v] of Object.entries(L)) if (!out[c] || String((v && v.date) || "") >= String((out[c] && out[c].date) || "")) out[c] = v;
@@ -1519,15 +1536,19 @@ const DEFAULT_SETTINGS = () => ({
 
 /* ── 공휴일 ── */
 const HOL_FIXED = {"01-01":"신정","03-01":"삼일절","05-05":"어린이날","06-06":"현충일","08-15":"광복절","10-03":"개천절","10-09":"한글날","12-25":"성탄절"};
+const HOL_FROM = {"05-01":[2026,"노동절"],"07-17":[2026,"제헌절"]};   /* 12-07: 2026년부터 공휴일(관공서의 공휴일 규정 개정) */
+const HOL_LAST = 2027;   /* 설 · 추석 · 대체공휴일 표가 있는 마지막 해 */
 const HOL_VAR = {
   "2024-02-09":"설날","2024-02-10":"설날","2024-02-11":"설날","2024-02-12":"대체공휴일","2024-04-10":"국회의원선거","2024-05-06":"대체공휴일","2024-05-15":"부처님오신날","2024-09-16":"추석","2024-09-17":"추석","2024-09-18":"추석","2024-10-01":"국군의날",
   "2025-01-27":"임시공휴일","2025-01-28":"설날","2025-01-29":"설날","2025-01-30":"설날","2025-03-03":"대체공휴일","2025-05-05":"부처님오신날","2025-05-06":"대체공휴일","2025-06-03":"대통령선거","2025-10-03":"개천절","2025-10-05":"추석","2025-10-06":"추석","2025-10-07":"추석","2025-10-08":"대체공휴일",
   "2026-02-16":"설날","2026-02-17":"설날","2026-02-18":"설날","2026-03-02":"대체공휴일","2026-05-24":"부처님오신날","2026-05-25":"대체공휴일","2026-06-03":"지방선거","2026-08-17":"대체공휴일","2026-09-24":"추석","2026-09-25":"추석","2026-09-26":"추석","2026-10-05":"대체공휴일",
-  "2027-02-06":"설날","2027-02-07":"설날","2027-02-08":"설날","2027-02-09":"대체공휴일","2027-03-02":"대체공휴일","2027-05-13":"부처님오신날","2027-08-16":"대체공휴일","2027-09-14":"추석","2027-09-15":"추석","2027-09-16":"추석","2027-10-04":"대체공휴일","2027-10-11":"대체공휴일","2027-12-27":"대체공휴일",
+  "2027-02-06":"설날","2027-02-07":"설날","2027-02-08":"설날","2027-02-09":"대체공휴일","2027-05-13":"부처님오신날","2027-08-16":"대체공휴일","2027-09-14":"추석","2027-09-15":"추석","2027-09-16":"추석","2027-10-04":"대체공휴일","2027-10-11":"대체공휴일","2027-12-27":"대체공휴일",
 };
-function holidayOf(y,m,d){ const mm=p2(m+1), dd=p2(d); return HOL_VAR[`${y}-${mm}-${dd}`]||HOL_FIXED[`${mm}-${dd}`]||null; }
+function holidayOf(y,m,d){ const mm=p2(m+1), dd=p2(d), f=HOL_FROM[`${mm}-${dd}`]; return HOL_VAR[`${y}-${mm}-${dd}`]||HOL_FIXED[`${mm}-${dd}`]||(f&&y>=f[0]?f[1]:null)||null; }
 function isOff(y,m,d){ const w=new Date(y,m,d).getDay(); return w===0||w===6||!!holidayOf(y,m,d); }
 function nextBizDay(y,m,day){ const dim=dim_(y,m); let d=Math.min(day,dim); for(let i=0;i<6;i++){ if(!isOff(y,m,d))break; if(d>=dim)break; d++; } return d; }
+/* 12-07 레드팀 6: 쉬는 날이면 달 · 해를 넘겨서라도 다음 영업일 */
+function nextBizDate(y,m,day){ const d=new Date(y,m,Math.min(day,dim_(y,m))); for(let i=0;i<10&&isOff(d.getFullYear(),d.getMonth(),d.getDate());i++) d.setDate(d.getDate()+1); return ymd(d.getFullYear(),d.getMonth(),d.getDate()); }
 
 /* ── utils ── */
 function p2(n){ return String(n).padStart(2,"0"); }
@@ -1541,7 +1562,10 @@ function uid(p="t"){ return p+Date.now().toString(36)+Math.random().toString(36)
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function dateLabel(s){ const [y,m,d]=s.split("-").map(Number); const w="일월화수목금토"[new Date(y,m-1,d).getDay()]; return `${y}-${p2(m)}-${p2(d)}(${w})`; }
 
-function parseDate(s, defYear){
+/* 12-07 레드팀 5: 2월 30일 · 13월처럼 없는 날짜는 받지 않음 */
+function realDate(t){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||""); if(!m) return false; const d=new Date(+m[1],+m[2]-1,+m[3]); return d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3]; }
+function parseDate(s, defYear){ const r=parseDate0(s, defYear); return r&&realDate(r)?r:null; }
+function parseDate0(s, defYear){
   if(!s) return null; s=String(s).trim();
   let m;
   if((m=s.match(/^(\d{4})[.\-\/년]\s?(\d{1,2})[.\-\/월]\s?(\d{1,2})/))) return ymd(+m[1],+m[2]-1,+m[3]);
@@ -1551,7 +1575,8 @@ function parseDate(s, defYear){
   const d=new Date(s); if(!isNaN(d)) return ymd(d.getFullYear(),d.getMonth(),d.getDate());
   return null;
 }
-function parseAmount(s){ if(s==null) return NaN; s=String(s).replace(/[,\s₩원]/g,""); if(s==="") return NaN; return Number(s); }
+/* 12-07 레드팀 15: 원 단위 정수만(쉼표 · 원 · ₩ 허용, 「(5,000)」 = -5000, 전각 숫자 읽음) — 「1e5」 · 「0x10」 · 소수는 오류 */
+function parseAmount(s){ if(s==null) return NaN; s=String(s).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,\s₩원]/g,""); if(s==="") return NaN; let neg=false; if(/^\(.*\)$/.test(s)){ neg=true; s=s.slice(1,-1); } if(!/^[-+]?\d+$/.test(s)) return NaN; const v=Number(s); return neg?-v:v; }
 
 /* ── 암호화 (Web Crypto, AES-GCM + PBKDF2) ── */
 /* 바이너리 ↔ 16진수 문자열 (난독화로 오인되는 base64 함수 대신 사용) */
@@ -1583,8 +1608,9 @@ const Store = {
   async loadSettings(){ return await this.unpack(localStorage.getItem(LS.settings)); },
   async loadYear(y){ return (await this.unpack(localStorage.getItem(LS.year(y))))||[]; },
   years(){ const r=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); const m=k&&k.match(/^hb1:tx:(\d{4})$/); if(m) r.push(+m[1]); } return r.sort(); },
-  async saveSettings(s){ const p=await this.pack(s); localStorage.setItem(LS.settings,p); this.writeFile("settings.json",p); },
-  async saveYear(y,list){ const p=await this.pack(list); localStorage.setItem(LS.year(y),p); this.writeFile(`가계부_${y}.json`,p); },
+  /* 12-07 레드팀 8: 이 기기에 저장이 안 되면(용량 초과 등) 오류를 돌려줌 → 화면에 「저장하지 못했어요」 */
+  async saveSettings(s){ const p=await this.pack(s); try{ localStorage.setItem(LS.settings,p); }catch(e){ throw new Error("SAVEFAIL"); } this.writeFile("settings.json",p); },
+  async saveYear(y,list){ const p=await this.pack(list); try{ localStorage.setItem(LS.year(y),p); }catch(e){ throw new Error("SAVEFAIL"); } this.writeFile(`가계부_${y}.json`,p); },
   async writeFile(name, content){
     GS.touch(name); if(!this.dirHandle) return;
     try{ const fh=await this.dirHandle.getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(content); await w.close(); }
@@ -1640,12 +1666,21 @@ function cardBillingFor(card,y,m,getEntries){
     list=cur.filter(t=>t.type==="expense"&&t.method==="card"&&t.methodId===card.id&&+t.date.slice(8)>=pf&&+t.date.slice(8)<=pt);
   }
   const total=list.reduce((s,t)=>s+t.amount,0);
-  const day=nextBizDay(y,m,card.billingDay);
-  return { card, total, count:list.length, date:ymd(y,m,day), items:list };
+  return { card, total, count:list.length, date:nextBizDate(y,m,card.billingDay), items:list };
 }
 
+/* 12-07 레드팀 4: 되살리기 전에 백업 파일 모양을 끝까지 검사 — 틀린 곳이 있으면 지금 자료를 지우지 않음 */
+function checkBackup(o){ const st=o.settings, d=DEFAULT_SETTINGS();
+  st.categories=st.categories&&typeof st.categories==="object"?st.categories:d.categories;
+  for(const t of ["expense","income"]){ if(!Array.isArray(st.categories[t])) st.categories[t]=d.categories[t]; }
+  for(const k of ["cards","accounts","fixed"]){ if(st[k]==null) st[k]=k==="fixed"?[]:d[k]; if(!Array.isArray(st[k])) return `백업 파일의 ${k==="cards"?"카드":k==="accounts"?"계좌":"고정비"} 목록 모양이 틀려 되살리지 않았어요 — 지금 자료는 그대로예요`; }
+  const ys=o.years||{}; if(typeof ys!=="object"||Array.isArray(ys)) return "백업 파일의 내역 모양이 틀려 되살리지 않았어요 — 지금 자료는 그대로예요";
+  let bad=0; for(const [y,L] of Object.entries(ys)){ if(!/^\d{4}$/.test(y)||!Array.isArray(L)){ bad++; continue; }
+    for(const t of L){ if(!t||typeof t!=="object"||!t.id||typeof t.date!=="string"||!realDate(t.date)||!(isFinite(+t.amount)&&+t.amount>0)||!["expense","income"].includes(t.type)) bad++; } }
+  return bad?`백업 파일에 읽을 수 없는 내역 ${bad}건이 있어 되살리지 않았어요 — 지금 자료는 그대로예요`:""; }
 /* ══════════ UI 공통 ══════════ */
 let _toast=null;
+function saveFail(){ setTimeout(()=>{ alert("이 기기에 저장하지 못했어요(저장 공간이 꽉 찼을 수 있어요).\n방금 넣은 내용은 저장되지 않았어요.\n설정 › 데이터에서 백업 파일을 받아 두고, 오래된 연도는 백업 뒤 정리해 주세요."); },30); }
 function toast(msg){ if(_toast) _toast(msg); }
 function Toast(){ const [m,setM]=useState(""); useEffect(()=>{ _toast=(s)=>{ setM(s); setTimeout(()=>setM(""),2200); }; },[]); return m?html`<div class="toast">${m}</div>`:null; }
 
@@ -1707,9 +1742,9 @@ function TxModal({db,init,onClose}){
     if(!f.date||!parseDate(f.date)) return toast("날짜를 확인해 주세요");
     if(!f.name.trim()) return toast("항목명을 입력해 주세요");
     if(!(amt>0)) return toast("금액을 입력해 주세요");
-    db.upsertTx({...f,id:f.id||uid(),date:parseDate(f.date),name:f.name.trim(),amount:amt});
-    toast(f.id?"수정했습니다":"저장했습니다");
-    if(again) setF(p=>({...p,id:"",name:"",amount:"",memo:""})); else onClose();
+    db.upsertTx({...f,id:f.id||uid(),date:parseDate(f.date),name:f.name.trim(),amount:amt}).then(()=>{
+      toast(f.id?"수정했습니다":"저장했습니다");
+      if(again) setF(p=>({...p,id:"",name:"",amount:"",memo:""})); else onClose(); }).catch(()=>{});
   };
   const del=()=>{ if(confirm("이 내역을 삭제할까요?")){ db.delTx(f.id,f.date); onClose(); } };
   const isExp=f.type==="expense";
@@ -1748,7 +1783,8 @@ function parseBulk(text,settings){
   if(!lines.length) return {rows:[],err:"내용이 없습니다"};
   const sep=lines[0].includes("\t")?"\t":(lines[0].includes(",")?",":null);
   if(!sep) return {rows:[],err:"탭 또는 쉼표로 구분된 표를 붙여넣어 주세요 (엑셀에서 복사)"};
-  let rows=lines.map(l=>l.split(sep).map(x=>x.trim().replace(/^"|"$/g,"")));
+  const splitQ=l=>{ const out=[]; let cur="",q=false; for(let i=0;i<l.length;i++){ const c=l[i]; if(q){ if(c==='"'){ if(l[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; } else if(c==='"'&&!cur.trim()) q=true; else if(c===sep){ out.push(cur.trim()); cur=""; } else cur+=c; } out.push(cur.trim()); return out; };   /* 12-07 레드팀 7: 「"54,300"」 · 「"빵, 우유"」를 한 칸으로 */
+  let rows=lines.map(l=>splitQ(l));
   let map={date:0,type:1,cat:2,sub:3,name:4,amount:5,method:6,memo:7};
   const hd=rows[0].map(x=>x.replace(/\s/g,""));
   if(hd.some(x=>/날짜|일자|date/i.test(x))){
@@ -1761,7 +1797,7 @@ function parseBulk(text,settings){
   const out=rows.map((r,i)=>{
     const o={line:i+1,raw:r,ok:true,msgs:[],newCat:false,newSub:false};
     o.date=parseDate(g(r,"date")); if(!o.date){o.ok=false;o.msgs.push("날짜 오류");}
-    let amt=parseAmount(g(r,"amount")); if(isNaN(amt)||amt===0){o.ok=false;o.msgs.push("금액 오류");}
+    let amt=parseAmount(g(r,"amount")); if(isNaN(amt)||amt===0){o.ok=false;o.msgs.push("금액 오류");} else if(amt<0){o.ok=false;o.msgs.push("음수 금액(취소 · 환불) — 원래 내역을 고치거나 지워 주세요");}   /* 12-07 레드팀 7 */
     const ts=g(r,"type"); o.type=/수입|소득|income|입금/i.test(ts)?"income":(/지출|expense|출금/i.test(ts)?"expense":(amt<0?"expense":"expense"));
     if(!ts&&amt>0&&/급여|월급|상여|이자|배당|환급/.test(g(r,"name"))) o.type="income";
     o.amount=Math.abs(amt);
@@ -2079,12 +2115,26 @@ function DataSettings({db}){
   const [files,setFiles]=useState([]); const [dirName,setDirName]=useState(Store.dirHandle?Store.dirHandle.name:""); const [dfull,setDfull]=useState(()=>{try{return localStorage.getItem("bj-budget-dfull")||"";}catch(e){return "";}}); const setFull=v=>{try{v?localStorage.setItem("bj-budget-dfull",v):localStorage.removeItem("bj-budget-dfull");}catch(e){} setDfull(v);}; const askFull=async()=>{ const v=await FPATH.ask({name:dirName,cur:dfull,what:"저장 폴더"}); if(v!=null){ setFull(v); if(v) toast("정확한 경로를 기억했어요"); } }; const fileRef=useRef();
   const refresh=async()=>{ setFiles(await Store.listFolder()); setDirName(Store.dirHandle?Store.dirHandle.name:""); };
   useEffect(()=>{ refresh(); },[]);
-  const connect=async()=>{ try{ const h=await window.showDirectoryPicker({mode:"readwrite"}); Store.dirHandle=h; Store.pendDir=null; await HDB.set(h); setFull(""); await db.writeAllToFolder(); await refresh(); toast("폴더에 저장했습니다"); SYNC.folderFlush(); }catch(e){ if(e.name!=="AbortError") toast("폴더 연결 실패: "+e.message); } };
+  /* 12-07 레드팀 1: 폴더에 settings.json · 가계부_연도.json이 있으면 바로 덮지 않음 — 이 기기가 비어 있으면 폴더 것을 불러오고, 아니면 고르게 함(덮을 때는 예전 파일을 「_이전_날짜」로 남김) */
+  const connect=async()=>{ try{ const h=await window.showDirectoryPicker({mode:"readwrite"});
+    const names=[]; for await(const [n,hh] of h.entries()) if(hh.kind==="file") names.push(n);
+    const found=names.filter(n=>n==="settings.json"||/^가계부_\d{4}\.json$/.test(n));
+    const localEmpty=!Object.values(db.txByYear||{}).some(L=>L&&L.length)&&(await gsDefault(await Store.pack(db.settings)));
+    let mode="write";
+    if(found.length){ if(localEmpty) mode="read";
+      else if(confirm(`이 폴더에 가계부 파일이 ${found.length}개 있어요.\n\n[확인] 폴더 기록을 불러와요 (이 기기 기록은 먼저 백업 파일로 받아 둬요)\n[취소] 다른 방법 고르기`)) mode="read";
+      else if(confirm(`[확인] 이 기기 기록으로 폴더 파일을 덮어써요 (폴더의 예전 파일은 「_이전_날짜」 이름으로 남겨 둬요)\n[취소] 연결하지 않아요`)) mode="write";
+      else return; }
+    if(mode==="read"&&!localEmpty&&window.__bjBackup) await window.__bjBackup("폴더불러오기전");
+    if(mode==="write"&&found.length){ const tag=todayStr().replace(/-/g,""); for(const n of found){ try{ const src=await (await (await h.getFileHandle(n)).getFile()).text(); const nh=await h.getFileHandle(n.replace(/\.json$/,"")+"_이전_"+tag+".json",{create:true}); const w=await nh.createWritable(); await w.write(src); await w.close(); }catch(e){} } }
+    Store.dirHandle=h; Store.pendDir=null; await HDB.set(h); setFull("");
+    if(mode==="read"){ const n=await db.loadAllFromFolder(); await refresh(); toast(n<0?"암호가 달라 읽을 수 없는 파일이 있어요 — 폴더 파일은 그대로 두었어요":`폴더에서 ${n}개 파일을 불러왔어요`); }
+    else { await db.writeAllToFolder(); await refresh(); toast("폴더에 저장했습니다"); SYNC.folderFlush(); } }catch(e){ if(e.name!=="AbortError") toast("폴더 연결 실패: "+e.message); } };
   const disconnect=async()=>{ Store.dirHandle=null; Store.pendDir=null; { const bb=document.getElementById("bjsBand"); if(bb) bb.remove(); } await HDB.del(); setFull(""); await refresh(); toast("폴더 연결을 해제했습니다"); };
   const loadFromFolder=async()=>{ if(!confirm("폴더의 파일로 현재 데이터를 덮어씁니다. 계속할까요?")) return; const n=await db.loadAllFromFolder(); if(n<0) toast("암호가 달라 읽을 수 없는 파일이 있습니다"); else toast(`폴더에서 ${n}개 파일을 불러왔습니다`); };
   const backup=async()=>{ const blob=await db.exportBackup(); dl(blob,`가계부_백업_${todayStr().replace(/-/g,"")}.json`); };
   const restore=async(e)=>{ const f=e.target.files[0]; if(!f) return; e.target.value=""; if(!confirm("백업 파일로 현재 데이터를 모두 덮어씁니다. 계속할까요?")) return; const r=await db.importBackup(await f.text()); toast(r); };
-  const reset=()=>{ if(prompt("모든 데이터를 삭제합니다. 삭제하려면 '삭제'라고 입력하세요")==="삭제"){ Store.clearAll(); try{ localStorage.removeItem(GS.MK); }catch(e){} location.reload(); } };
+  const reset=async()=>{ if(prompt("모든 데이터를 삭제합니다. 삭제하려면 '삭제'라고 입력하세요")==="삭제"){ Store.dirHandle=null; Store.pendDir=null; try{ await HDB.del(); }catch(e){} Store.clearAll(); try{ localStorage.removeItem(GS.MK); }catch(e){} location.reload(); } };   /* 12-07 레드팀 1: 폴더 연결도 끊어 다시 열릴 때 기본 설정이 폴더를 덮지 않게 */
   return html`<${GdSection} /><div class="sec"><h3>이 기기 저장 · 폴더</h3><div class="desc">기록은 늘 <b>이 기기 브라우저 안</b>에 먼저 저장돼요(인터넷 없어도 됨). 브라우저 데이터를 지우면 함께 사라지니 위 구글 드라이브 동기화나 아래 폴더 저장 · 백업을 함께 쓰세요.</div>
     ${FS_OK?html`
       <div class="sw"><div class="grow"><div class="t">내 PC 폴더에 함께 저장</div><div class="d">${dirName?html`연결됨 <code class="dpath">${dfull||"…\\"+dirName}</code> <button class="lkf" onClick=${askFull}>${dfull?"경로 고치기":"정확한 경로 넣기"}</button><br />저장할 때마다 연도별 파일(가계부_2026.json)과 settings.json을 폴더에 기록`:"저장할 때마다 선택한 폴더에 연도별 파일로 기록합니다"}</div></div>
@@ -2127,9 +2177,11 @@ function App(){
 
   // ── 초기 로드 ──
   const loadAll=async()=>{
-    let s=await Store.loadSettings(); if(!s){ s=DEFAULT_SETTINGS(); await Store.saveSettings(s); }
+    let s=await Store.loadSettings(); if(!s){ s=DEFAULT_SETTINGS(); try{ localStorage.setItem(LS.settings,await Store.pack(s)); }catch(e){} }   /* 12-07 레드팀 1 · 2: 처음 기본 설정은 이 기기에만 */
     s={...DEFAULT_SETTINGS(),...s,prefs:{...DEFAULT_SETTINGS().prefs,...(s.prefs||{})},security:s.security||{enabled:false}};
-    const tb={}; for(const yr of Store.years()) tb[yr]=await Store.loadYear(yr);
+    const tb={}; let bad=0, badDate=0; for(const yr of Store.years()){ let L=[]; try{ L=await Store.loadYear(yr); }catch(e){ if(e&&e.message==="locked") throw e; L=[]; bad++; } if(!Array.isArray(L)){ L=[]; bad++; }
+      tb[yr]=L.filter(t=>{ const ok=t&&typeof t==="object"&&typeof t.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&isFinite(+t.amount); if(!ok) bad++; else if(!realDate(t.date)) badDate++; return ok; }); }
+    if(bad||badDate) setTimeout(()=>toast(`${bad?`읽지 못한 내역 ${bad}건은 건너뛰었어요`:""}${bad&&badDate?" · ":""}${badDate?`없는 날짜(예: 2월 30일) 내역 ${badDate}건이 있어요`:""}`),800);
     setSettings(s); setTxByYear(tb); setView(s.prefs.defaultView||"cal"); setReady(true);
   };
   useEffect(()=>{ (async()=>{
@@ -2148,13 +2200,13 @@ function App(){
   const db=useMemo(()=>({
     get settings(){ return settings; }, get txByYear(){ return txByYear; },
     tx(yr){ return txByYear[yr]||[]; },
-    async saveSettings(ns){ setSettings(ns); await Store.saveSettings(ns); },
-    async saveYear(yr,list){ setTxByYear(p=>({...p,[yr]:list})); await Store.saveYear(yr,list); },
+    async saveSettings(ns){ try{ await Store.saveSettings(ns); }catch(e){ saveFail(); throw e; } setSettings(ns); },
+    async saveYear(yr,list){ try{ await Store.saveYear(yr,list); }catch(e){ saveFail(); throw e; } setTxByYear(p=>({...p,[yr]:list})); },
     async upsertTx(t){ const yr=+t.date.slice(0,4); // 연도가 바뀐 수정이면 이전 연도에서 제거
       for(const k of Object.keys(txByYear)){ if(+k!==yr&&txByYear[k].some(x=>x.id===t.id)) await this.saveYear(+k,txByYear[k].filter(x=>x.id!==t.id)); }
       const list=(txByYear[yr]||[]).filter(x=>x.id!==t.id); list.push(t); list.sort((a,b)=>a.date.localeCompare(b.date)); await this.saveYear(yr,list); },
-    async delTx(id,date){ const yr=+date.slice(0,4); await this.saveYear(yr,(txByYear[yr]||[]).filter(x=>x.id!==id)); },
-    async addMany(list){ const by={...txByYear}; for(const t of list){ const yr=+t.date.slice(0,4); by[yr]=[...(by[yr]||[]),t]; } for(const yr of Object.keys(by)){ if(list.some(t=>+t.date.slice(0,4)===+yr)){ by[yr].sort((a,b)=>a.date.localeCompare(b.date)); await Store.saveYear(+yr,by[yr]); } } setTxByYear(by); },
+    async delTx(id,date){ for(const k of Object.keys(txByYear)){ if((txByYear[k]||[]).some(x=>x.id===id)) await this.saveYear(+k,txByYear[k].filter(x=>x.id!==id)); } },   /* 12-07 레드팀 14 */
+    async addMany(list){ const by={...txByYear}; for(const t of list){ const yr=+t.date.slice(0,4); by[yr]=[...(by[yr]||[]),t]; } try{ for(const yr of Object.keys(by)){ if(list.some(t=>+t.date.slice(0,4)===+yr)){ by[yr].sort((a,b)=>a.date.localeCompare(b.date)); await Store.saveYear(+yr,by[yr]); } } }catch(e){ saveFail(); await loadAll(); throw e; } setTxByYear(by); },
     async setPassword(pw){ // 재암호화
       const ns=clone(settings);
       if(pw){ const {key,salt}=await deriveKey(pw); Store.key=key; Store.salt=salt; ns.security={enabled:true}; } else { Store.key=null; Store.salt=null; ns.security={enabled:false}; }
@@ -2170,7 +2222,10 @@ function App(){
     async importBackup(text){ try{ let o=JSON.parse(text);
       if(o.enc){ let key=Store.key; let ok=false; if(key){ try{ o=JSON.parse(await decryptStr(key,o)); ok=true; }catch(e){} }
         if(!ok){ const pw=prompt("백업 파일의 암호를 입력하세요"); if(!pw) return "취소했습니다"; const {key:k}=await deriveKey(pw,o.salt); o=JSON.parse(await decryptStr(k,o)); } }
-      if(o.app!=="hb"||!o.settings) return "가계부 백업 파일이 아닙니다";
+      if(o.app!=="hb"||!o.settings||typeof o.settings!=="object") return "가계부 백업 파일이 아닙니다";
+      const chk=checkBackup(o); if(chk) return chk;
+      o.settings.security={enabled:!!Store.key};   /* 12-07 레드팀 10 */
+      if(window.__bjBackup&&window.__bjCount) await window.__bjBackup("되살리기전");
       Store.clearAll(); await Store.saveSettings(o.settings); for(const yr of Object.keys(o.years||{})) await Store.saveYear(+yr,o.years[yr]); await loadAll(); return "복원했습니다"; }
       catch(e){ return "복원 실패: 파일이 손상되었거나 암호가 다릅니다"; } },
   }),[settings,txByYear]);
@@ -2180,6 +2235,7 @@ function App(){
   useEffect(()=>{ if(!ready||window.__bjBk) return; window.__bjBk=1; BKUP.setup({ app:"budget", name:"가계부 달력", prefix:"가계부_백업_", ext:"json", mime:"application/json", accept:".hb,application/json",
     make:()=>window.__bjDb.exportBackup(), count:()=>window.__bjCount||0, dataDir:()=>Store.dirHandle||null, dataFull:()=>{try{return localStorage.getItem("bj-budget-dfull")||"";}catch(e){return "";}}, toast,
     restore:async f=>{ if(!confirm("백업 파일로 현재 데이터를 모두 덮어씁니다. 계속할까요?")) return; toast(await window.__bjDb.importBackup(await f.text())); } }); },[ready]);
+  useEffect(()=>{ const on=e=>{ if(e.key&&e.key.startsWith("hb1:")&&window.__bjLoadAll) window.__bjLoadAll(); }; addEventListener("storage",on); return ()=>removeEventListener("storage",on); },[]);   /* 12-07 레드팀 8: 다른 창에서 저장하면 이 창도 다시 읽음(서로 덮지 않게) */
   useEffect(()=>{ window.__bjLoadAll=async()=>{ const v=window.BJV&&window.BJV.view; await loadAll(); if(v&&window.BJV&&window.BJV.setView) window.BJV.setView(v); }; /* 11-01: 동기화로 받아도 보던 화면 그대로 */ window.__bjBackup=async(t)=>{ dl(await db.exportBackup(),`가계부_백업_${t||""}_${todayStr().replace(/-/g,"")}.json`); }; window.__bjGoData=()=>{ window.__bjSec="data"; setSk(k=>k+1); setView("set"); }; });
 
 

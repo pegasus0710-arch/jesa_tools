@@ -588,29 +588,53 @@ const SAMPLES = {
 };
 
 /* ── 숫자 읽기: 천 단위 쉼표는 지우고 읽음(쉼표로 칸을 나누지 않음) ── */
-function parseNum(s) {
-  if (s == null) return null;
-  let t = String(s).trim(); if (!t || t === "-" || t === "—") return null;
+/* 12-07 레드팀 O1: 억 · 만 · 천 같은 크기 단위를 따로 읽음(mul) — 한 열에 단위가 섞이면 parseTable이 원 단위로 바꿔 읽고 알림. 「2E3」 같은 과학 표기는 숫자로 읽지 않음 */
+const SCALE = { "백만": 1e6, "억": 1e8, "만": 1e4, "천": 1e3 };
+function parseNumS(s) {
+  if (s == null) return { v: null, mul: 1 };
+  let t = String(s).trim(); if (!t || t === "-" || t === "—") return { v: null, mul: 1 };
   let neg = false;
   if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
-  t = t.replace(/[,\s₩$€¥원%]|백만원|천원|만원|억원|억|만|개|명|건|회|점|kg|km|g/g, "").replace(/[−–]/g, "-");
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return NaN;
-  const v = parseFloat(t); return neg ? -v : v;
+  t = t.replace(/[,\s₩$€¥%]/g, "").replace(/[−–]/g, "-").replace(/(원|개|명|건|회|점|kg|km|g)$/, "");
+  let sign = 1; if (/^[-+]/.test(t)) { if (t[0] === "-") sign = -1; t = t.slice(1); }
+  if (/^(\d+\.?\d*|\.\d+)$/.test(t)) { const v = parseFloat(t) * sign; return { v: neg ? -v : v, mul: 1 }; }
+  const tok = [...t.matchAll(/(\d+(?:\.\d+)?)(백만|억|만|천)?/g)]; if (!tok.length || tok.map(m => m[0]).join("") !== t) return { v: NaN, mul: 1 };
+  if (tok.length === 1) { const v = parseFloat(tok[0][1]) * sign; return { v: neg ? -v : v, mul: SCALE[tok[0][2]] || 1 }; }
+  let tot = 0; for (const m of tok) tot += parseFloat(m[1]) * (SCALE[m[2]] || 1); tot *= sign; return { v: neg ? -tot : tot, mul: 0 };   /* 0 = 「3억 5,000만」처럼 여러 단위 — 원 단위 값 */
 }
+function parseNum(s) { const r = parseNumS(s); return r.mul === 0 ? r.v : r.v; }
+/* 12-07 레드팀 O2: 엑셀 칸 안 줄바꿈 · 따옴표(""= 따옴표 한 개)를 한 칸으로 읽는 탭 표 읽기 */
+function splitTSV(text) { const rows = [[]]; let cur = "", q = false, i = 0, start = true;
+  for (; i < text.length; i++) { const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+    if (ch === '"' && start) { q = true; start = false; continue; }
+    if (ch === "\t") { rows[rows.length - 1].push(cur); cur = ""; start = true; continue; }
+    if (ch === "\n") { rows[rows.length - 1].push(cur); rows.push([]); cur = ""; start = true; continue; }
+    if (ch !== "\r") { cur += ch; start = false; } }
+  rows[rows.length - 1].push(cur); return rows.map(r => r.map(x => x.replace(/\s*\n\s*/g, " ").trim())).filter(r => r.some(x => x !== "")); }
+function autoHead(cells) { const v = cells[0].slice(1).filter(x => x !== ""); if (!v.length) return true; if (v.some(x => isNaN(parseNum(x)))) return true;
+  const n = v.map(parseNum); return n.length > 1 && n.every((x, i) => Number.isInteger(x) && x >= 1900 && x <= 2100 && (i === 0 || x > n[i - 1])); }
 /* 붙여넣은 표(탭·줄바꿈) 읽기 */
 function parseTable(text, head) {
+  parseTable.why = "";
   const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim() !== "");
   if (!lines.length) return null;
-  const sep = lines.some(l => l.includes("\t")) ? "\t" : /;/.test(lines[0]) && !/\t/.test(lines[0]) ? ";" : null;
-  const cells = lines.map(l => sep ? l.split(sep).map(x => x.trim()) : l.trim().split(/\s{2,}/).map(x => x.trim()));
-  const w = Math.max(...cells.map(r => r.length)); if (w < 2) return null;
+  const tab = text.includes("\t"), sep = tab ? "\t" : /;/.test(lines[0]) ? ";" : null;
+  const cells = tab ? splitTSV(text.replace(/\r/g, "")) : lines.map(l => sep ? l.split(sep).map(x => x.trim()) : l.trim().split(/\s{2,}/).map(x => x.trim()));
+  const w = Math.max(...cells.map(r => r.length)); if (w < 2) { parseTable.why = /,/.test(lines[0]) ? "쉼표로 나뉜 표(CSV)는 읽지 못해요 — 엑셀에서 표 범위를 복사해 붙여 주세요" : "탭으로 나뉜 표가 아니에요 — 엑셀에서 표 범위를 복사(Ctrl+C)해 붙여 주세요"; return null; }
   cells.forEach(r => { while (r.length < w) r.push(""); });
   /* 첫 줄이 머리글인지: 값 칸이 숫자가 아니면 머리글 */
-  const headLike = head === undefined ? cells[0].slice(1).some(x => x && isNaN(parseNum(x))) : head;
+  const headLike = head === undefined ? autoHead(cells) : head;
   let header = headLike ? cells[0] : ["항목", ...cells[0].slice(1).map((_, i) => "계열 " + (i + 1))];
   const body = headLike ? cells.slice(1) : cells;
   /* 세로로 긴 표가 아니라 가로로 긴 표(항목이 첫 줄)면 뒤집기 */
-  return { cat: header[0] || "항목", series: header.slice(1).map((x, i) => x || "계열 " + (i + 1)), rows: body.map(r => [r[0], ...r.slice(1).map(x => { const v = parseNum(x); return v == null || isNaN(v) ? (x === "" ? null : x) : v; })]) };
+  /* 열마다 단위(억 · 만 · 천)가 하나로 같으면 지금처럼 숫자만, 섞이면 모두 원 단위로 바꿔 읽고 알림 */
+  const warn = [], cols = header.length - 1, conv = [];
+  for (let j = 1; j <= cols; j++) { const ms = new Set(); body.forEach(r => { const p = parseNumS(r[j]); if (p.v != null && !isNaN(p.v)) ms.add(p.mul); }); conv[j] = ms.size > 1 || ms.has(0);
+    if (conv[j]) warn.push(`「${header[j] || "계열 " + j}」 열에 억 · 만 단위가 섞여 있어 모두 원 단위로 바꿔 읽었어요`); }
+  if (headLike && cells[0].slice(1).filter(x => x !== "").length && cells[0].slice(1).every(x => x === "" || !isNaN(parseNum(x))) && !autoHead(cells)) warn.push("첫 줄의 숫자를 계열 이름으로 썼어요 — 첫 줄도 자료라면 「첫 줄은 범례 이름」을 끄세요");
+  const res = { cat: header[0] || "항목", series: header.slice(1).map((x, i) => x || "계열 " + (i + 1)), rows: body.map(r => [r[0], ...r.slice(1).map((x, k) => { const p = parseNumS(x); if (p.v == null || isNaN(p.v)) return x === "" ? null : x; return conv[k + 1] && p.mul ? p.v * p.mul : p.v; })]) };
+  if (warn.length) res.warn = warn; return res;
 }
 
 /* ── 상태 ── */
@@ -623,11 +647,32 @@ const DEF = {
   fill: "solid", colors: {}, catColors: {}, barLabelPos: "out", lineLabelPos: "top", labelColor: "auto", marker: "circle",
   legend: "top", grid: true, zero: false, serLbl: {}, serLc: {}, lineAx: {}, lblOv: {}, ptOv: {}, size: "ppt", w: 1920, h: 1080, bg: "white", bgColor: "#f4f6fb", font: 100, source: ""
 };
-let S = { ...DEF, ...load("set", {}) };
+/* 12-07 레드팀 O3: 파일 · 백업 · 저장 폴더에서 들어온 설정은 DEF의 형식대로만 받음(색은 #색값 · 낱말만, 숫자는 숫자, 고르는 값은 목록 안) */
+const CLR = v => typeof v === "string" && (/^#[0-9a-f]{3,8}$/i.test(v) || /^[a-z]{1,20}$/i.test(v));
+const SAFE = v => String(v).replace(/[<>"'`&\\]/g, "").slice(0, 200), TEXTK = ["title", "sub", "unit", "unit2", "source"];
+function normOv(o) { const out = {}; if (!o || typeof o !== "object") return out; Object.keys(o).forEach(k => { if (!/^\d{1,3}:\d{1,5}$/.test(k) || !o[k] || typeof o[k] !== "object") return; const x = {};
+  Object.entries(o[k]).forEach(([f, v]) => { if (f === "color") { if (CLR(v)) x.color = v; } else if (typeof v === "number") { if (isFinite(v)) x[f] = Math.max(-5000, Math.min(5000, v)); } else if (typeof v === "boolean") x[f] = v; else if (typeof v === "string") x[f] = SAFE(v).slice(0, 20); }); out[k] = x; }); return out; }
+function normS(raw) { const o = { ...DEF }; if (!raw || typeof raw !== "object") return o;
+  Object.keys(DEF).forEach(k => { const v = raw[k], d = DEF[k]; if (v === undefined || v === null) return;
+    if (k === "type") { if (TYPES.some(t => t[0] === v)) o[k] = v; return; }
+    if (k === "theme") { if (Object.prototype.hasOwnProperty.call(THEMES, v)) o[k] = v; return; }
+    if (k === "dec") { if (["auto", "0", "1", "2", "3", "4"].includes(String(v))) o[k] = String(v); return; }
+    if (k === "lblOv" || k === "ptOv") { o[k] = normOv(v); return; }
+    if (typeof d === "number") { const n = +v; if (isFinite(n)) o[k] = Math.max(-100000, Math.min(100000, n)); return; }
+    if (typeof d === "boolean") { o[k] = !!v; return; }
+    if (typeof d === "string") { if (/color$/i.test(k)) { if (CLR(v)) o[k] = v; } else o[k] = TEXTK.includes(k) ? String(v).slice(0, 300) : SAFE(v); return; }
+    if (Array.isArray(d)) { if (Array.isArray(v)) o[k] = v.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < 100); return; }
+    if (d && typeof d === "object") { if (v && typeof v === "object" && !Array.isArray(v)) { const m = {}; Object.keys(v).forEach(kk => { if (!/^\d{1,5}$/.test(kk)) return; const x = v[kk]; if (/colors|Lc$/i.test(k)) { if (CLR(x)) m[kk] = x; } else if (typeof x === "number" || typeof x === "boolean") m[kk] = x; else if (typeof x === "string") m[kk] = SAFE(x).slice(0, 20); }); o[k] = m; } return; } });
+  if (raw.legXY) o.legXY = SAFE(raw.legXY).slice(0, 10); return o; }
+function normD(raw) { if (!raw || typeof raw !== "object" || !Array.isArray(raw.series) || !Array.isArray(raw.rows)) return null;
+  const series = raw.series.slice(0, 50).map(x => String(x == null ? "" : x).slice(0, 80)), n = series.length; if (!n) return null;
+  const rows = raw.rows.slice(0, 5000).filter(Array.isArray).map(r => [String(r[0] == null ? "" : r[0]).slice(0, 120), ...Array.from({ length: n }, (_, j) => { const v = r[j + 1]; return typeof v === "number" ? (isFinite(v) ? v : null) : v == null ? null : String(v).slice(0, 60); })]);
+  return { cat: String(raw.cat == null ? "항목" : raw.cat).slice(0, 80), series, rows, sample: !!raw.sample }; }
+let S = normS(load("set", {}));
 function syncH() { S.rw = Math.max(1, Math.min(100, S.rw || 16)); S.rh = Math.max(1, Math.min(100, S.rh || 9)); S.w = Math.max(300, Math.min(4000, Math.round(S.w) || 1920)); S.h = Math.round(S.w * S.rh / S.rw);
   if (S.h > 4000) { S.h = 4000; S.w = Math.round(4000 * S.rw / S.rh); } if (S.h < 200) S.h = 200; }
 syncH();
-let D = load("data", null);
+let D = normD(load("data", null));
 function useSample(t) { const s = SAMPLES[t]; D = { cat: s.cat, series: s.series.slice(), rows: s.rows.map(r => r.slice()), sample: true };
   S.title = s.title; S.sub = s.sub; S.unit = s.unit; S.unit2 = s.unit2 || ""; if (s.lineSer) S.lineSer = s.lineSer.slice(); }
 /* 글에서 다른 차트로 열면: 예시 데이터일 때만 그 차트 예시로 바꾸고, 직접 넣은 표는 그대로 둠 */
@@ -646,7 +691,10 @@ function libSave(name) { name = name.trim().slice(0, 40); if (!name) { toast("�
   if (i >= 0) a[i] = it; else a.unshift(it);
   if (!libPut(a)) { toast("이 브라우저에서는 저장이 막혀 있어요 (시크릿 창·저장 공간 부족 등)"); return; }
   LIBNAME = name; render(); toast(`'${name}'(으)로 이 브라우저에 저장했어요`); }
-function libLoad(i) { const it = libGet()[i]; if (!it) return; S = { ...DEF, ...it.S }; D = { ...it.D, sample: false }; LIBNAME = it.name; syncH(); STEP = 2; render(); toast(`'${it.name}'을(를) 불러왔어요. 숫자를 바꾸면 바로 반영돼요`); }
+/* 12-07 레드팀 O7: 직접 넣은 표가 있고 내 차트에 그대로 저장돼 있지 않으면 바꾸기 전에 한 번 물음 */
+function keepOk(what) { if (!D || D.sample) return true; const it = LIBNAME && libGet().find(x => x.name === LIBNAME); if (it && JSON.stringify(it.D.rows) === JSON.stringify(D.rows) && JSON.stringify(it.D.series) === JSON.stringify(D.series)) return true;
+  return confirm(`지금 만들던 차트를 ${what}(으)로 바꿀까요?\n내 차트에 저장하지 않은 내용은 사라져요.`); }
+function libLoad(i) { const it = libGet()[i]; if (!it) return; const nd = normD(it.D); if (!nd) { toast("이 차트를 읽지 못했어요"); return; } if (!keepOk(`'${it.name}'`)) return; S = normS(it.S); D = { ...nd, sample: false }; LIBNAME = it.name; syncH(); STEP = 2; render(); toast(`'${it.name}'을(를) 불러왔어요. 숫자를 바꾸면 바로 반영돼요`); }
 /* 계열 순서 바꾸기: 표의 열과 계열에 걸린 설정(색 · 꺾은선 · 숨김 · 숫자 · 정렬 · 강조)을 함께 옮김 */
 function moveSeries(j, d) { const k = j + d; if (k < 0 || k >= D.series.length) return;
   const sw = i => i === j ? k : i === k ? j : i;
@@ -660,8 +708,10 @@ function moveSeries(j, d) { const k = j + d; if (k < 0 || k >= D.series.length) 
 function libDel(i) { const a = libGet(), it = a[i]; if (!it || !confirm(`'${it.name}'을(를) 지울까요? 되돌릴 수 없어요.`)) return; a.splice(i, 1); libPut(a); render(); }
 function libExport() { const a = libGet(); if (!a.length) return; dl(new Blob([JSON.stringify({ app: "BlogJ-chart", ver: 1, items: a }, null, 1)], { type: "application/json" }), `내차트_백업_${new Date().toISOString().slice(0, 10)}.json`); toast("백업 파일을 내려받았어요"); }
 function libImport(f) { const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result), items = (j && j.items) || []; if (!items.length || !items.every(x => x && x.name && x.S && x.D)) throw 0;
-    const a = libGet(); let n = 0; items.forEach(x => { const i = a.findIndex(y => y.name === x.name); if (i >= 0) a[i] = x; else if (a.length < LIB_MAX) { a.push(x); n++; } });
-    if (!libPut(a)) throw 0; render(); toast(`${items.length}개를 가져왔어요`); } catch (e) { toast("Blog J 차트 백업 파일이 아니에요"); } }; r.readAsText(f); }
+    const ok = items.map(x => ({ name: String(x.name).slice(0, 40), at: +x.at || Date.now(), type: SAFE(x.type || ""), S: normS(x.S), D: normD(x.D) })).filter(x => x.D);
+    const a = libGet(), same = ok.filter(x => a.some(y => y.name === x.name)).length; const repl = same ? confirm(`같은 이름의 내 차트가 ${same}개 있어요.\n\n확인 = 백업 파일 것으로 바꾸기\n취소 = 둘 다 두기(이름 뒤에 (2))`) : true;
+    let n = 0, r2 = 0, skip = 0; ok.forEach(x => { let i = a.findIndex(y => y.name === x.name); if (i >= 0 && repl) { a[i] = x; r2++; return; } if (i >= 0) { let k = 2; while (a.some(y => y.name === `${x.name} (${k})`)) k++; x.name = `${x.name} (${k})`.slice(0, 44); } if (a.length < LIB_MAX) { a.push(x); n++; } else skip++; });
+    if (!libPut(a)) throw 0; render(); toast(`가져왔어요 — 새로 ${n}개${r2 ? ` · 바꾼 것 ${r2}개` : ""}${skip ? ` · 50개가 넘어 못 넣은 것 ${skip}개` : ""}${items.length - ok.length ? ` · 읽지 못한 것 ${items.length - ok.length}개` : ""}`); } catch (e) { toast("Blog J 차트 백업 파일이 아니에요"); } }; r.readAsText(f); }
 /* ── 차트 파일(.bjchart): 디자인 + 데이터를 파일 하나로. 열면 그대로, 또는 디자인만 지금 데이터에 ── */
 function fileSave() { const name = (S.title.trim() || LIBNAME || "차트").replace(/[\\/:*?"<>|]/g, "").slice(0, 40);
   dl(new Blob([JSON.stringify({ app: "BlogJ-chart", kind: "chart", ver: 1, name, at: Date.now(), S, D: { ...D, sample: false } }, null, 1)], { type: "application/json" }), `${name}.bjchart`);
@@ -669,15 +719,16 @@ function fileSave() { const name = (S.title.trim() || LIBNAME || "차트").repla
 const DATA_KEYS = ["hide", "noVal", "noBg", "lineSer", "barLine", "sortBy", "colors", "catColors", "accent", "title", "sub", "source", "serLbl", "serLc", "lineAx", "lblOv", "ptOv"];
 function fileOpen(f, designOnly) { const r = new FileReader(); r.onload = () => { let j; try { j = JSON.parse(r.result); } catch (e) { j = null; }
     if (j && j.app === "BlogJ-chart" && j.items && !designOnly) { libImport(f); return; }
-    if (!j || j.app !== "BlogJ-chart" || j.kind !== "chart" || !j.S || !j.D) { toast("Blog J 차트 파일(.bjchart)이 아니에요"); return; }
-    if (designOnly) { const keep = {}; DATA_KEYS.forEach(k => keep[k] = S[k]); S = { ...DEF, ...j.S, ...keep }; syncH(); render(); toast(`'${j.name || f.name}'의 디자인을 지금 데이터에 적용했어요`); }
-    else { S = { ...DEF, ...j.S }; D = { ...j.D, sample: false }; LIBNAME = j.name || ""; syncH(); STEP = 2; render(); toast(`'${j.name || f.name}'을(를) 열었어요. 숫자를 바꾸면 바로 반영돼요`); } };
+    const jd = j && normD(j.D);
+    if (!j || j.app !== "BlogJ-chart" || j.kind !== "chart" || !j.S || typeof j.S !== "object" || !jd) { toast("Blog J 차트 파일(.bjchart)이 아니에요"); return; }
+    if (designOnly) { const keep = {}; DATA_KEYS.forEach(k => keep[k] = S[k]); S = { ...normS(j.S), ...keep }; syncH(); render(); toast(`'${j.name || f.name}'의 디자인을 지금 데이터에 적용했어요`); }
+    else { if (!keepOk(`'${SAFE(j.name || f.name)}'`)) return; S = normS(j.S); D = { ...jd, sample: false }; LIBNAME = SAFE(j.name || "").slice(0, 40); syncH(); STEP = 2; render(); toast(`'${j.name || f.name}'을(를) 열었어요. 숫자를 바꾸면 바로 반영돼요`); } };
   r.readAsText(f); }
 const libDate = t => { const d = new Date(t), p2 = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}(${"일월화수목금토"[d.getDay()]}) ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
 const LIB_WARN = `<b>이 브라우저에만</b> 저장돼요. 다른 PC·다른 브라우저·시크릿 창에서는 보이지 않고, 인터넷 사용 기록(사이트 데이터)을 지우면 함께 지워져요. 아이폰 사파리는 7일 동안 열지 않으면 지워질 수 있어요. 오래 둘 차트는 <b>백업 파일</b>로도 받아 두세요.`;
 
 /* ── 숫자 표시 ── */
-function decOf(vals) { if (S.dec !== "auto") return +S.dec; const m = Math.max(0, ...vals.filter(v => typeof v === "number" && isFinite(v)).map(v => { const s = String(v); return s.includes(".") ? Math.min(2, s.split(".")[1].length) : 0; })); return Math.min(m, 1); }
+function decOf(vals) { if (S.dec !== "auto") return +S.dec; const m = Math.max(0, ...vals.filter(v => typeof v === "number" && isFinite(v)).map(v => { const s = String(v); return s.includes(".") ? Math.min(4, s.split(".")[1].length) : 0; })); return m; }   /* 12-07 레드팀 R3: 넣은 자릿수대로(4자리까지) — 0.02가 「0.0」으로 보이던 것 */
 function fmt(v, d, unit, on) { if (v == null || !isFinite(v)) return ""; const s = v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }); return unit && (on == null ? S.unitOnVal : on) ? s + unit : s; }
 function niceStep(range, n) { const raw = range / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
 function niceScale(min, max, n) {
@@ -913,8 +964,17 @@ function drawXY(P, cats, ser, lineIdx) {
   const nt = Math.max(3, Math.round((barBot - barTop) / (70 * k)));
   const sc = niceScale(lo, hi, Math.min(nt, 7));
   let sc2 = null;
-  if (axis2) { let [a, b] = range(rIdx); a = Math.min(a, 0); b = Math.max(b, 0); sc2 = niceScale(a, b, sc.ticks.length - 1);
-    if (sc2.ticks.length !== sc.ticks.length) { const nst = niceStep(b - a || 1, sc.ticks.length - 1); const lo2 = Math.floor(a / nst) * nst; sc2 = { lo: lo2, hi: lo2 + nst * (sc.ticks.length - 1), st: nst, ticks: sc.ticks.map((_, i) => +(lo2 + nst * i).toFixed(10)) }; } }
+  if (axis2) { let [a, b] = range(rIdx); a = Math.min(a, 0); b = Math.max(b, 0); if (a === b) b = 1;
+    /* 12-07 레드팀 R2: 왼쪽 축에 0이 있으면 0 아래 · 위 눈금 수를 양쪽이 같게(0 높이 맞춤), 오른쪽 값이 모두 들어가는 눈금 간격을 고름 */
+    const nextSt = st => { const p = Math.pow(10, Math.floor(Math.log10(st) + 1e-9)), f = Math.round(st / p * 100) / 100; return (f < 2 ? 2 : f < 2.5 ? 2.5 : f < 5 ? 5 : 10) * p; };
+    const tk = (lo2, st, n) => Array.from({ length: n }, (_, i) => +(lo2 + st * i).toFixed(10));
+    if (sc.lo <= 0 && sc.hi >= 0) { const stL = sc.st, pL = Math.round(sc.hi / stL), nL = Math.round(-sc.lo / stL); let s2 = niceStep(b - a, Math.max(1, sc.ticks.length - 1)), best = null;
+      for (let i = 0; i < 10; i++) { const pR = Math.ceil(b / s2 - 1e-9), nR = Math.ceil(-a / s2 - 1e-9), tot = Math.max(pL, pR) + Math.max(nL, nR); if (!best || tot < best.tot) best = { tot, s2, pR, nR }; s2 = nextSt(s2); }
+      const up = Math.max(pL, best.pR), dn = Math.max(nL, best.nR), N = up + dn + 1;
+      sc.lo = -dn * stL; sc.hi = up * stL; sc.ticks = tk(sc.lo, stL, N); sc2 = { lo: -dn * best.s2, hi: up * best.s2, st: best.s2, ticks: tk(-dn * best.s2, best.s2, N) }; }
+    else { const N = sc.ticks.length; let nst = niceStep(b - a, Math.max(1, N - 1)), lo2 = Math.floor(a / nst) * nst;
+      for (let i = 0; i < 10 && lo2 + nst * (N - 1) < b - 1e-9; i++) { nst = nextSt(nst); lo2 = Math.floor(a / nst) * nst; }
+      sc2 = { lo: lo2, hi: lo2 + nst * (N - 1), st: nst, ticks: tk(lo2, nst, N) }; } }
   const yl = sc.ticks.map(v => pct ? v + "%" : fmt(v, tickDec(sc.ticks)));
   const yl2 = sc2 ? sc2.ticks.map(v => fmt(v, tickDec(sc2.ticks))) : [];
   const axW = !S.yAxis ? 6 * k : Math.max(...yl.map(t => textW(t, fsA)), unitTxt ? textW(unitTxt, fsA * .92) * .6 : 0) + 14 * k;
@@ -1057,8 +1117,13 @@ function drawHbar(P, cats, ser) {
   const fills = ser.map((_, i) => fillOf(col[i], "h"));
   idx.forEach((c, r) => { const y0 = Tp + band * r + (band - inner) / 2;
     if (S.yAxis) o.push(T(L - 10 * k, Tp + band * (r + .5) + catFs * .35, clip(cats[c], catFs, labW - 12 * k), catFs, INK2, "end", 600, ' data-ce="axis"'));
-    if (stack) { let pp = 0; const tot = ser.reduce((s, x) => s + Math.max(0, x.v[c] || 0), 0) || 1; const lastI = ser.map((_, i) => i).reverse().find(i => (ser[i].v[c] || 0) > 0);
-      ser.forEach((s, i) => { let v = s.v[c]; if (v == null || v <= 0) return; const raw = v; if (pct) v = v / tot * 100; const a = x(pp), b = x(pp + v); pp += v;
+    if (stack) { let pp = 0, nn = 0; const tot = ser.reduce((s, x) => s + Math.max(0, x.v[c] || 0), 0) || 1; const lastI = ser.map((_, i) => i).reverse().find(i => (ser[i].v[c] || 0) > 0);
+      ser.forEach((s, i) => { let v = s.v[c]; if (v == null || v === 0 || (pct && v < 0)) return; const raw = v;
+        if (v < 0) { const a = x(nn + v), b = x(nn); nn += v;   /* 12-07 레드팀 O6 */
+          o.push(`<path d="M${a},${y0}h${Math.max(.5, b - a - gap)}v${bh}h${-Math.max(.5, b - a - gap)}Z" fill="${ptCol(s.oi, c, fills[i])}" data-ce="p:${ckOf(s.oi, c)}"/>`);
+          HIT.push({ x: a, y: y0, w: b - a, h: bh, cat: cats[c], ser: s.name, val: fmt(raw, d, S.unit), c: col[i] });
+          if (S.vals === "all" && !S.noVal.includes(s.oi) && b - a > textW(fmt(raw, d), fsV * .9) + 10 * k) o.push(VT((a + b) / 2, y0 + bh / 2 + fsV * .32, fmt(raw, d, S.unit), fsV * .9, labCol(true, col[i]), "middle", 700, "", s.oi)); return; }
+        if (pct) v = v / tot * 100; const a = x(pp), b = x(pp + v); pp += v;
         o.push(`<path d="${i === lastI ? barPath(y0, a, bh, b, 4 * k, true) : `M${a},${y0}h${Math.max(.5, b - a - gap)}v${bh}h${-Math.max(.5, b - a - gap)}Z`}" fill="${ptCol(s.oi, c, fills[i])}" data-ce="p:${ckOf(s.oi, c)}"/>`);
         HIT.push({ x: a, y: y0, w: b - a, h: bh, cat: cats[c], ser: s.name, val: fmt(raw, d, S.unit) + (pct ? ` (${v.toFixed(1)}%)` : ""), c: col[i] });
         if (S.vals === "all" && !S.noVal.includes(s.oi) && b - a > textW(pct ? "100%" : fmt(raw, d), fsV * .9) + 10 * k) o.push(VT((a + b) / 2, y0 + bh / 2 + fsV * .32, pct ? v.toFixed(0) + "%" : fmt(raw, d, S.unit), fsV * .9, labCol(true, col[i]), "middle", 700, "", s.oi)); });
@@ -1089,7 +1154,7 @@ function drawHbar(P, cats, ser) {
 function drawPie(P, cats, s) {
   const { k, T, VT, o, fsA, fsV, fsL } = P;
   let items = cats.map((c, i) => ({ c, v: s.v[i], i })).filter(x => x.v != null && x.v > 0);
-  const neg = cats.length - items.length;
+  const neg = cats.length - items.length, nBlank = s.v.filter(v => v == null).length, nNeg = s.v.filter(v => v != null && v <= 0).length;
   if (S.pieSort) items.sort((a, b) => b.v - a.v);
   const tot = items.reduce((a, b) => a + b.v, 0); if (!tot) return;
   const col = P.col, d = decOf(s.v);
@@ -1127,7 +1192,7 @@ function drawPie(P, cats, s) {
       o.push(T(x0 + 26 * k, y + 2 * k, clip(it.c, fsL, legW * .48), fsL, INK, "start", 600));
       o.push(T(P.right, y + 2 * k, (it.v / tot * 100).toFixed(pctD) + "%", fsL, INK, "end", 800));
       o.push(T(P.right - textW("100.0%", fsL) - 12 * k, y + 2 * k, fmt(it.v, d, S.unit), fsL * .9, INK3, "end", 500)); y += lh; }); }
-  if (neg) o.push(T(P.left, P.bottom, "0 이하 값 " + neg + "개는 원그래프에 넣지 않았어요", fsA * .8, INK3, "start", 500));
+  if (neg) o.push(T(P.left, P.bottom, [nNeg ? "0 · 음수 " + nNeg + "개" : "", nBlank ? "빈칸 " + nBlank + "개" : ""].filter(Boolean).join(" · ") + "는 원그래프에 넣지 않았어요", fsA * .8, INK3, "start", 500));
 }
 
 /* ══════════ 화면 ══════════ */
@@ -1209,7 +1274,7 @@ function render() {
       ${hasBar && t !== "pie" ? `<label class="f">막대 숫자 위치</label>${seg("barLabelPos", [["out", "막대 위"], ["inEnd", "막대 안"], ["center", "가운데"], ["inBase", "막대 아래"]])}${t === "hbar" ? `<p class="hint">가로 막대에서는 위 = 막대 끝 바깥, 아래 = 막대 시작 쪽이에요.</p>` : ""}` : ""}
       ${hasLine ? `<label class="f">꺾은선 숫자 위치 <span class="muted">${lines.length > 1 ? "모든 꺾은선 기본 · 겹치면 알아서 비켜요" : ""}</span></label>${seg("lineLabelPos", [["top", "위"], ["bottom", "아래"], ["left", "왼쪽"], ["right", "오른쪽"]])}
       ${lines.length > 1 ? `<label class="f">계열마다 숫자 위치 <span class="muted">정하면 그 계열은 그 자리에 고정</span></label><div class="serpos">${lines.map(i => `<div class="spr"><span class="sw" style="background:${sc[i]}"></span><b>${esc(D.series[i] || "계열 " + (i + 1))}</b><select class="inp" data-slp="${i}" aria-label="${esc(D.series[i])} 숫자 위치">${[["", "기본"], ["top", "위"], ["bottom", "아래"], ["left", "왼쪽"], ["right", "오른쪽"], ["none", "숨기기"]].map(([v, l]) => `<option value="${v}" ${(S.serLbl[i] || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>`).join("")}</div>` : ""}` : ""}
-      <label class="f">소수점</label><select class="inp" data-k="dec">${[["auto", "자동"], ["0", "없음"], ["1", "1자리"], ["2", "2자리"]].map(([v, l]) => `<option value="${v}" ${S.dec === v ? "selected" : ""}>${l}</option>`).join("")}</select>${Object.keys(S.lblOv || {}).length + Object.keys(S.ptOv || {}).length ? `<div class="note" style="margin-top:12px">차트에서 하나씩 바꾼 숫자 · 막대 · 점이 ${Object.keys(S.lblOv).length + Object.keys(S.ptOv).length}개 있어요. <button class="lnk" data-ceovall="1">모두 원래대로</button></div>` : ""}`],
+      <label class="f">소수점</label><select class="inp" data-k="dec">${[["auto", "자동"], ["0", "없음"], ["1", "1자리"], ["2", "2자리"], ["3", "3자리"], ["4", "4자리"]].map(([v, l]) => `<option value="${v}" ${S.dec === v ? "selected" : ""}>${l}</option>`).join("")}</select>${Object.keys(S.lblOv || {}).length + Object.keys(S.ptOv || {}).length ? `<div class="note" style="margin-top:12px">차트에서 하나씩 바꾼 숫자 · 막대 · 점이 ${Object.keys(S.lblOv).length + Object.keys(S.ptOv).length}개 있어요. <button class="lnk" data-ceovall="1">모두 원래대로</button></div>` : ""}`],
     ["valstyle", "숫자 꾸미기", "숫자 색 · 숫자 배경", `      <label class="f">숫자 색</label><div class="corow"><div class="seg" style="flex:1">${[["auto", "자동"], ["#20241f", "검정"], ["#ffffff", "흰색"], ["#20263a", "네이비"]].map(([v, l]) => `<button class="${S.labelColor === v ? "on" : ""}" data-seg="labelColor" data-v='${JSON.stringify(v)}'>${l}</button>`).join("")}</div><input type="color" data-lc="1" value="${S.labelColor === "auto" ? "#20241f" : S.labelColor}" aria-label="숫자 색 직접 고르기" title="직접 고르기"></div>
       <p class="hint">자동은 막대 안이면 흰색, 밖이면 검정이에요. 꺾은선이 여러 개면 숫자를 선 색으로 칠해 어느 선 숫자인지 보이게 해요.</p>
       ${t !== "pie" && vis.length > 1 ? `<label class="f">계열마다 숫자 색 <span class="muted">고르면 위 색보다 먼저</span></label><div class="serpos">${vis.map(i => `<div class="spr"><span class="sw" style="background:${sc[i]}"></span><b>${esc(D.series[i] || "계열 " + (i + 1))}</b><input type="color" data-slc="${i}" value="${S.serLc[i] || (S.labelColor === "auto" ? "#20241f" : S.labelColor)}" aria-label="${esc(D.series[i])} 숫자 색">${S.serLc[i] ? `<button class="lnk" data-slcr="${i}">기본으로</button>` : `<button class="lnk" data-slcs="${i}">계열 색으로</button>`}</div>`).join("")}</div>` : ""}
@@ -1283,7 +1348,7 @@ let toastT; function toast(m) { const t = $("#toast"); if (!t) return; t.textCon
 
 /* ── 엑셀 붙여넣기 창: 붙여넣기 → 표로 확인 → 확정하면 닫히며 입력 ── */
 let PM = { open: false, text: "", head: true, flip: false };
-function pmParse() { if (!PM.text.trim()) return null; let p = parseTable(PM.text, PM.head); if (p && PM.flip) p = flipTable(p); return p; }
+function pmParse() { if (!PM.text.trim()) return null; if (!PM.headSet) { const c = PM.text.includes("\t") ? splitTSV(PM.text) : null; if (c && c.length) PM.head = autoHead(c); } let p = parseTable(PM.text, PM.head); if (p && PM.flip) p = flipTable(p); return p; }
 function flipTable(p) { const cats = p.rows.map(r => String(r[0] == null ? "" : r[0]));
   return { cat: p.series.length ? "항목" : p.cat, series: cats.map((c, i) => c || "계열 " + (i + 1)), rows: p.series.map((s, j) => [s, ...p.rows.map(r => r[j + 1])]) }; }
 function pasteModal() {
@@ -1297,7 +1362,8 @@ function pasteModal() {
         <label class="chk"><input type="checkbox" data-pm="head" ${PM.head ? "checked" : ""}> 첫 줄은 범례(계열) 이름</label>
         <label class="chk"><input type="checkbox" data-pm="flip" ${PM.flip ? "checked" : ""}> 행과 열 바꾸기 <span class="muted">항목이 첫 줄에 가로로 있을 때</span></label></div>
       <div class="pm-r"><p class="pm-s"><b>2</b> 표로 확인 ${p ? `<span>${p.rows.length}줄 × ${p.series.length}계열${bad ? ` · <em>숫자로 못 읽은 칸 ${bad}개</em>` : ""}</span>` : ""}</p>
-        <div class="pm-t">${p ? `<table class="grid ro"><thead><tr><th>${esc(p.cat)}</th>${p.series.map(s => `<th>${esc(s)}</th>`).join("")}</tr></thead><tbody>${p.rows.slice(0, 200).map(r => `<tr><td><b>${esc(r[0])}</b></td>${p.series.map((_, j) => { const v = r[j + 1]; return `<td class="${typeof v === "string" ? "bad" : "n"}">${v == null ? "" : typeof v === "number" ? v.toLocaleString("ko-KR", { maximumFractionDigits: 6 }) : esc(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>` : `<div class="pm-empty">붙여넣으면 여기에 표로 보여요</div>`}</div>
+        <div class="pm-t">${p ? `<table class="grid ro"><thead><tr><th>${esc(p.cat)}</th>${p.series.map(s => `<th>${esc(s)}</th>`).join("")}</tr></thead><tbody>${p.rows.slice(0, 200).map(r => `<tr><td><b>${esc(r[0])}</b></td>${p.series.map((_, j) => { const v = r[j + 1]; return `<td class="${typeof v === "string" ? "bad" : "n"}">${v == null ? "" : typeof v === "number" ? v.toLocaleString("ko-KR", { maximumFractionDigits: 6 }) : esc(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>` : `<div class="pm-empty">${PM.text.trim() && parseTable.why ? esc(parseTable.why) : "붙여넣으면 여기에 표로 보여요"}</div>`}</div>
+        ${p && p.warn ? p.warn.map(w => `<div class="note">${esc(w)}</div>`).join("") : ""}
         ${p && p.series.length > 8 ? `<div class="note">계열이 ${p.series.length}개예요. 차트에는 앞의 8개까지만 들어가요.</div>` : ""}</div>
     </div>
     <div class="pm-f"><button class="btn ghost" data-act="pmclose">취소</button><button class="btn accent" data-act="pmok" ${p && p.rows.length ? "" : "disabled"}>${IC(I.check, 16)} 이 데이터로 확정</button></div>
@@ -1308,9 +1374,9 @@ function pmRefresh() { const old = $(".pm"); const html = pasteModal(); if (old)
 function applyData(p) {
   if (p.series.length > 8) { p.series = p.series.slice(0, 8); p.rows = p.rows.map(r => r.slice(0, 9)); }
   D = p; if (Object.values(SAMPLES).some(x => x.title === S.title)) { S.title = ""; S.sub = ""; S.source = ""; }
-  S.colors = {}; S.catColors = {}; S.hide = []; S.noVal = []; S.noBg = []; S.lblOv = {}; S.ptOv = {}; ceClose(); S.sortBy = "none"; S.lineSer = S.lineSer.filter(i => i < p.series.length); S.barLine = S.barLine.filter(i => i < p.series.length);
+  S.colors = {}; S.catColors = {}; S.hide = []; S.noVal = []; S.noBg = []; S.lblOv = {}; S.ptOv = {}; S.serLbl = {}; S.serLc = {}; S.lineAx = {}; S.accent = 0; ceClose(); S.sortBy = "none"; S.lineSer = S.lineSer.filter(i => i < p.series.length); S.barLine = S.barLine.filter(i => i < p.series.length);
   if (S.type === "combo" && p.series.length > 1) S.lineSer = [p.series.length - 1];  /* 새 데이터: 콤보는 마지막 계열을 꺾은선으로 */
-  render(); toast(`${p.rows.length}줄 × ${p.series.length}계열을 넣었어요`); }
+  render(); toast(`${p.rows.length}줄 × ${p.series.length}계열을 넣었어요${p.warn ? " · " + p.warn[0] : ""}`); }
 
 /* ── 입력 처리 ── */
 document.addEventListener("click", e => {
@@ -1332,7 +1398,9 @@ document.addEventListener("click", e => {
   if (b.dataset.slcr != null) { delete S.serLc[b.dataset.slcr]; render(); return; }
   if (b.dataset.slcs != null) { const i = +b.dataset.slcs; S.serLc[i] = colors(D.series.length)[i]; render(); return; }
   if (b.dataset.ccreset != null) { delete S.catColors[b.dataset.ccreset]; render(); return; }
-  if (b.dataset.delr != null) { D.sample = false; D.rows.splice(+b.dataset.delr, 1); if (!D.rows.length) D.rows.push(["", ...D.series.map(() => null)]); render(); return; }
+  if (b.dataset.delr != null) { D.sample = false; const dr = +b.dataset.delr; D.rows.splice(dr, 1);   /* 12-07 레드팀 Y1 */
+    ["ptOv", "lblOv"].forEach(nm => { const o = S[nm] || {}, n2 = {}; Object.keys(o).forEach(key => { const [a2, c2] = key.split(":").map(Number); if (c2 === dr) return; n2[a2 + ":" + (c2 > dr ? c2 - 1 : c2)] = o[key]; }); S[nm] = n2; });
+    { const cc = S.catColors || {}, n3 = {}; Object.keys(cc).forEach(key => { const c2 = +key; if (c2 === dr) return; n3[c2 > dr ? c2 - 1 : c2] = cc[key]; }); S.catColors = n3; } if (!D.rows.length) D.rows.push(["", ...D.series.map(() => null)]); render(); return; }
   if (b.dataset.mvc != null) { moveSeries(+b.dataset.mvc, +b.dataset.d); return; }
   if (b.dataset.delc != null) { if (D.series.length < 2) { toast("계열은 하나 이상 있어야 해요"); return; } D.sample = false; const j = +b.dataset.delc; D.series.splice(j, 1); D.rows.forEach(r => r.splice(j + 1, 1));
     const fix = a => a.filter(i => i !== j).map(i => i > j ? i - 1 : i); S.hide = fix(S.hide); S.noVal = fix(S.noVal); S.noBg = fix(S.noBg); S.sortBy = "none"; S.lineSer = fix(S.lineSer); S.barLine = fix(S.barLine); S.colors = {}; S.serLbl = {}; S.serLc = {}; S.lineAx = {}; S.lblOv = {}; S.ptOv = {}; ceClose(); render(); return; }
@@ -1342,8 +1410,8 @@ document.addEventListener("click", e => {
   else if (a === "pmok") { const p = pmParse(); if (!p) return; PM.open = false; pmRefresh(); applyData(p); }
   else if (a === "addr") { D.sample = false; D.rows.push(["", ...D.series.map(() => null)]); render(); const ins = document.querySelectorAll(`[data-r="${D.rows.length - 1}"]`); ins[0] && ins[0].focus(); }
   else if (a === "addc") { if (D.series.length >= 8) { toast("계열은 8개까지 넣을 수 있어요. 더 많으면 차트를 나누는 게 읽기 좋아요"); return; } D.sample = false; D.series.push("계열 " + (D.series.length + 1)); D.rows.forEach(r => r.push(null)); render(); }
-  else if (a === "sample") { useSample(S.type); S.colors = {}; S.catColors = {}; render(); toast("예시 데이터를 넣었어요"); }
-  else if (a === "clear") { D = { cat: "항목", series: ["계열 1"], rows: [["", null], ["", null], ["", null]] }; S.title = ""; S.sub = ""; S.colors = {}; S.catColors = {}; render(); }
+  else if (a === "sample") { if (!keepOk("예시 데이터")) return; useSample(S.type); S.colors = {}; S.catColors = {}; render(); toast("예시 데이터를 넣었어요"); }
+  else if (a === "clear") { if (!keepOk("빈 표")) return; D = { cat: "항목", series: ["계열 1"], rows: [["", null], ["", null], ["", null]] }; S.title = ""; S.sub = ""; S.colors = {}; S.catColors = {}; render(); }
   else if (a === "libsave") libSave(($("#libname") || {}).value || "");
   else if (a === "libexp") libExport();
   else if (a === "filesave") fileSave();

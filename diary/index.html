@@ -1244,8 +1244,8 @@ function pendingRoutines(k, d) { const now = k < today() ? "24:00" : k === today
 function routineBlk(k, d) {
   const rs = routinesFor(k); if (!rs.length) return `<div class="blk"><span class="lbl">오늘 루틴</span><button class="add" data-page="routine">+ 루틴 넣기 (부록 › 루틴)</button></div>`;
   const pend = pendingRoutines(k, d), done = rs.filter(r => d.rt && d.rt[r.id] === 1).length;
-  return `${pend.slice(0, 2).map(r => `<div class="ask"><span class="o">●</span><span class="q"><b class="num">${r.t}</b> ${esc(r.name)} 했나요?</span><button class="mini g" data-rt="${r.id}" data-v="1">했어요</button><button class="mini ln" data-rt="${r.id}" data-v="0">못 했어요</button></div>`).join("")}
-  <div class="blk"><span class="lbl">오늘 루틴 <small>${done} / ${rs.length}</small></span>${rs.map(r => { const v = d.rt ? d.rt[r.id] : undefined; return `<div class="li ${v === 0 ? "done" : ""}">${ck(v === 1, `data-rt="${r.id}" data-v="${v === 1 ? "x" : "1"}"`, v === 0)}<span class="tm" style="width:46px">${r.t}</span><span class="t">${esc(r.name)}</span></div>`; }).join("")}</div>`;
+  return `${pend.slice(0, 2).map(r => `<div class="ask"><span class="o">●</span><span class="q"><b class="num">${esc(r.t)}</b> ${esc(r.name)} 했나요?</span><button class="mini g" data-rt="${r.id}" data-v="1">했어요</button><button class="mini ln" data-rt="${r.id}" data-v="0">못 했어요</button></div>`).join("")}
+  <div class="blk"><span class="lbl">오늘 루틴 <small>${done} / ${rs.length}</small></span>${rs.map(r => { const v = d.rt ? d.rt[r.id] : undefined; return `<div class="li ${v === 0 ? "done" : ""}">${ck(v === 1, `data-rt="${r.id}" data-v="${v === 1 ? "x" : "1"}"`, v === 0)}<span class="tm" style="width:46px">${esc(r.t)}</span><span class="t">${esc(r.name)}</span></div>`; }).join("")}</div>`;
 }
 /* 학교 시간표 — 그날 */
 function schoolDay(wd) {
@@ -1434,7 +1434,7 @@ const PAGEF = {
   memo: () => memoView(),
   memoOld: () => PH("임시 메모장") + `<textarea class="memo" data-sec="memo" placeholder="날짜 없이 바로 적어요 — 택배 번호, 전화할 곳, 떠오른 것">${esc(D.memo)}</textarea>`,
   routine: () => PH("루틴 · 생활계획표") + `<div class="row2">
-     <div class="blk"><span class="lbl">생활 루틴 <small>시간이 지나면 했는지 물어봐요</small></span>${D.routines.sort((a, b) => a.t < b.t ? -1 : 1).map((r, i) => `<div class="li"><input class="tm" type="time" data-rtt="${r.id}" value="${r.t}" aria-label="시간" style="width:96px" /><input type="text" data-rtn="${r.id}" value="${esc(r.name)}" aria-label="루틴" /><button class="x" data-rtdel="${r.id}" aria-label="지우기">×</button></div><div class="chips" style="padding:2px 0 6px 0">${WD.map((w, j) => `<button class="chip ${!r.days || !r.days.length || r.days.includes(j) ? "on" : ""}" data-rtday="${r.id}" data-j="${j}">${w}</button>`).join("")}</div>`).join("")}<button class="add" id="rtAdd">+ 루틴</button></div>
+     <div class="blk"><span class="lbl">생활 루틴 <small>시간이 지나면 했는지 물어봐요</small></span>${D.routines.sort((a, b) => a.t < b.t ? -1 : 1).map((r, i) => `<div class="li"><input class="tm" type="time" data-rtt="${r.id}" value="${esc(r.t)}" aria-label="시간" style="width:96px" /><input type="text" data-rtn="${r.id}" value="${esc(r.name)}" aria-label="루틴" /><button class="x" data-rtdel="${r.id}" aria-label="지우기">×</button></div><div class="chips" style="padding:2px 0 6px 0">${WD.map((w, j) => `<button class="chip ${!r.days || !r.days.length || r.days.includes(j) ? "on" : ""}" data-rtday="${r.id}" data-j="${j}">${w}</button>`).join("")}</div>`).join("")}<button class="add" id="rtAdd">+ 루틴</button></div>
      <div class="blk"><span class="lbl">매일 체크리스트 <small>시간 없이 매일</small></span>${D.checks.map((c, i) => `<div class="li"><input type="text" data-ckn="${i}" value="${esc(c)}" aria-label="체크 항목" /><button class="x" data-ckdel="${i}" aria-label="지우기">×</button></div>`).join("")}<button class="add" id="ckAdd">+ 체크 항목</button></div></div>
      <div class="row2"><div class="blk"><span class="lbl">생활계획표 <small>${S.lw === "we" ? "주말" : "평일"}</small></span><div class="chips"><button class="chip ${S.lw !== "we" ? "on" : ""}" data-lw="wk">평일</button><button class="chip ${S.lw === "we" ? "on" : ""}" data-lw="we">주말</button></div>${(D.life[S.lw === "we" ? "we" : "wk"]).map((r, i) => `<div class="li"><input class="tm" data-lf="${i}" data-key="s" value="${esc(r.s)}" aria-label="시작" style="width:52px" />~<input class="tm" data-lf="${i}" data-key="e" value="${esc(r.e)}" aria-label="끝" style="width:52px" /><input type="text" data-lf="${i}" data-key="n" value="${esc(r.n)}" aria-label="할 일" /><button class="x" data-lfdel="${i}" aria-label="지우기">×</button></div>`).join("")}<button class="add" id="lfAdd">+ 시간 칸</button>${!(D.life.wk.length) ? `<button class="add" id="lfEx">예시로 채우기</button>` : ""}</div>
      <div class="blk" style="align-items:center">${pie(D.life[S.lw === "we" ? "we" : "wk"])}<button class="mini ln" onclick="window.print()">인쇄</button></div></div>`,
@@ -2599,12 +2599,12 @@ async function gdUpload(name, blob, id) {
 const gdGet = async id => (await gdApi(`files/${id}?alt=media`)).arrayBuffer();
 function syncObj() { const o = { v: 1, app: "bj-diary-note", days: D.days, su: D.su, set: { on: D.set.on, preset: D.set.preset, pm: D.set.pm, setupDone: D.set.setupDone, bookGoal: D.set.bookGoal || {} } }; SECS.forEach(s => o[s] = D[s]); return o; }
 /* 12-06 레드팀 7번: 밖에서 받은 자료의 id · 날짜 · 시각 · 숫자 칸은 화면 코드로 바뀔 글자(< > " ' ` &)를 빼고, 날짜 키는 날짜 모양만 받음 */
-const SAFEK = new Set(["id", "cover", "pid", "due", "date", "from", "to", "t", "m", "d", "y", "cur", "pages", "wake", "bed", "r", "done", "start", "end", "k", "at", "u"]);
+const SAFEK = new Set(["id", "cover", "pid", "due", "date", "from", "m", "d", "y", "cur", "pages", "wake", "bed", "r", "done", "k", "at", "u"]);
 function cleanIn(v, k, depth) {
   if (depth > 12) return undefined;
   if (Array.isArray(v)) return v.map(x => cleanIn(x, k, depth + 1)).filter(x => x !== undefined);
   if (v && typeof v === "object") { const out = {}; Object.keys(v).forEach(kk => { if (kk === "__proto__" || kk === "constructor" || kk === "prototype") return; const c = cleanIn(v[kk], kk, depth + 1); if (c !== undefined) out[kk] = c; }); return out; }
-  if (typeof v === "string" && SAFEK.has(k)) return v.replace(/[<>"'`&\\]/g, "").slice(0, 80);
+  if (typeof v === "string" && SAFEK.has(k)) return v.replace(/[<>"'`&\\]/g, "").slice(0, 200);
   return v;
 }
 function cleanData(o) {

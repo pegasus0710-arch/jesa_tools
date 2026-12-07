@@ -886,7 +886,11 @@ function parseWords(txt) {
     if (/\s[—–]\s/.test(s0) && !/^\d+[.)]/.test(s0) && !ARW.test(s0)) { cur = null; return; }
     const s = s0.replace(/^\d+[.)]\s*/, "").replace(BUL, "");
     let w = null, m = s.match(/^(.+?)\s*[(（]([^()（）]+)[)）]\s*$/);
-    if (m) { let [a, b] = [m[1].trim(), m[2].trim()]; if (hasKo(a) && !hasKo(b)) [a, b] = [b, a]; w = { en: a, ko: b, exs: [] }; }
+    // 12-07 제이: 「I'm busy with (~하느라 바빠) | I'm busy with a project. (나 … 바빠.)」 — 「틀 (뜻) | 예문 (해석)」 한 줄
+    if (/\s\|\s/.test(s)) { const P = s.split(/\s\|\s/).map(x => x.trim()).filter(Boolean), pp = t => { const q = t.match(/^(.+?)\s*[(（]([^()（）]*[가-힣][^()（）]*)[)）]\s*$/); return q && !hasKo(q[1]) ? [q[1].trim(), q[2].trim()] : null; }, hd = pp(P[0]);
+      if (hd) { const exs = []; for (let i = 1; i < P.length; i++) { const q = pp(P[i]); if (q) exs.push({ e: q[0], k: q[1] }); } w = { en: hd[0], ko: hd[1], exs }; m = null; } }
+    if (w) {}
+    else if (m) { let [a, b] = [m[1].trim(), m[2].trim()]; if (hasKo(a) && !hasKo(b)) [a, b] = [b, a]; w = { en: a, ko: b, exs: [] }; }
     else {
       let p = s.includes("\t") ? s.split("\t") : /\s\|\s/.test(s) ? s.split(/\s\|\s/) : ARW.test(s) ? s.split(ARW) : /\s[-–:]\s/.test(s) ? s.split(/\s[-–:]\s/) : null;
       // 11-15 제이: 「get up 일어나다」처럼 구분 기호 없이 띄어쓰기만 — 첫 한글 낱말 앞에서 나눔

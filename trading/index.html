@@ -1392,7 +1392,7 @@ GS.sync = async function (opt = {}) {
 /* 11-01 동기화 점검: 바탕이 비었거나 예전 모양(id 목록)이면 — 이 기기가 안 고친 파일은 지금 내용이 곧 바탕.
    잠금이 바뀌어 드라이브 것을 받으면 그때는 풀 수 없어 바탕이 비어 → 잠금을 푼 뒤 처음 고친 파일에서 지운 내역이 되살아나던 문제. 잠금을 풀자마자 채움 */
 GS.fillBase = async function () { if (this.locked()) return; const m = this.m(); let ch = 0;
-  for (const n of this.localNames()) if ((m.base[n] == null || Array.isArray(m.base[n])) && !m.dirty[n] && m.rev[n]) { const b = await gsBase(n, localStorage.getItem(this.key(n))); if (b) { m.base[n] = b; ch++; } }
+  for (const n of this.localNames()) if ((m.base[n] == null || Array.isArray(m.base[n]) || (n === "settings.json" && !Object.keys(m.base[n]).some(k => k.includes("@")))) && !m.dirty[n] && m.rev[n]) {   /* 12-08 재검증 N9: 예전 판의 설정 지문 → 계좌별 지문 */ const b = await gsBase(n, localStorage.getItem(this.key(n))); if (b) { m.base[n] = b; ch++; } }
   if (ch) this.save(); };
 setInterval(() => { const l = GS.locked(); if (GS._wasL && !l && GS.m().on) GS.fillBase(); GS._wasL = l; }, 700);
 GS.connect = async function () {
@@ -1444,7 +1444,7 @@ document.addEventListener("input", e => {
 
 </script>
 <script>
-const APP_VER = "1.1";
+const APP_VER = "1.1"; const APP_BUILD = "2026-12-09(수)";   /* 12-08 재검증 N8: 고친 판을 가려내는 날짜(번호는 같은 판 고침이라 그대로) */
 const { h, render, Fragment } = preact;
 const { useState, useEffect, useRef, useMemo } = preactHooks;
 const html = htm.bind(h);
@@ -1671,8 +1671,10 @@ function SecSettings({db,onLock}){
 const isAppFile=n=>n==="settings.json"||n==="시세.json"||/^매매일지_\d{4}\.json$/.test(n);
 async function appFilesIn(h){ const out=[]; for await(const [n,x] of h.entries()) if(x.kind==="file"&&isAppFile(n)) out.push(n); return out; }
 async function keepOldFiles(h,names){ const t=new Date(), st=`${t.getFullYear()}${p2(t.getMonth()+1)}${p2(t.getDate())}-${p2(t.getHours())}${p2(t.getMinutes())}`; const d=await h.getDirectoryHandle("_예전파일_"+st,{create:true});
-  for(const n of names){ const txt=await (await (await h.getFileHandle(n)).getFile()).text(); const fh=await d.getFileHandle(n,{create:true}); const w=await fh.createWritable(); await w.write(txt); await w.close(); } }
-function lsUsage(){ let all=0,mine=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||"", v=localStorage.getItem(k)||"", b=(k.length+v.length)*2; all+=b; if(/^mm1/.test(k)) mine+=b; } }catch(e){} return {all,mine}; }
+  for(const n of names){ const txt=await (await (await h.getFileHandle(n)).getFile()).text(); const fh=await d.getFileHandle(n,{create:true}); const w=await fh.createWritable(); await w.write(txt); await w.close(); }
+  for(const n of names) await h.removeEntry(n).catch(()=>{}); }   /* 12-08 재검증 N4: 복사만 하던 것 → 옮김(이 기기에 없는 연도가 폴더 맨 위에 남아 나중에 섞이던 것) */
+const LS_CAP=5e6;   /* 12-08 재검증 N5: 크롬 · 엣지의 한 주소 저장 한도 ≈ 글자 500만 자(사파리는 더 작을 수 있음) */
+function lsUsage(){ let all=0,mine=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||"", v=localStorage.getItem(k)||"", b=k.length+v.length; all+=b; if(/^mm1/.test(k)) mine+=b; } }catch(e){} return {all,mine,pa:Math.min(100,Math.round(all/LS_CAP*100)),pm:Math.round(mine/LS_CAP*100)}; }
 function mb(b){ return b>=1048576?(b/1048576).toFixed(1)+"MB":Math.max(1,Math.round(b/1024))+"KB"; }
 function DataSettings({db}){
   const [files,setFiles]=useState([]); const [dirName,setDirName]=useState(Store.dirHandle?Store.dirHandle.name:""); const [dfull,setDfull]=useState(()=>{try{return localStorage.getItem("bj-trading-dfull")||"";}catch(e){return "";}}); const setFull=v=>{try{v?localStorage.setItem("bj-trading-dfull",v):localStorage.removeItem("bj-trading-dfull");}catch(e){} setDfull(v);}; const askFull=async()=>{ const v=await FPATH.ask({name:dirName,cur:dfull,what:"저장 폴더"}); if(v!=null){ setFull(v); if(v) toast("정확한 경로를 기억했어요"); } }; const fileRef=useRef();
@@ -1689,9 +1691,9 @@ function DataSettings({db}){
       if(mode==="write") await db.writeAllToFolder(); await refresh(); toast(mode==="load"?`폴더에서 ${n}개 파일을 불러왔어요`:"폴더에 저장했습니다"); SYNC.folderFlush(); }
     catch(e){ toast("폴더 연결 실패: "+((e&&e.message)||e)); } };
   const disconnect=async()=>{ Store.dirHandle=null; Store.pendDir=null; { const bb=document.getElementById("bjsBand"); if(bb) bb.remove(); } await HDB.del(); setFull(""); await refresh(); toast("폴더 연결을 해제했습니다"); };
-  const loadFromFolder=async()=>{ if(!confirm("폴더의 기록으로 이 기기 기록을 바꿉니다(폴더에 없는 연도도 지워져요). 이 기기 기록은 먼저 백업 파일로 받아 둬요. 계속할까요?")) return; const r=await db.loadFromDir(Store.dirHandle); toast(r.ok?`폴더에서 ${r.n}개 파일을 불러왔습니다`:r.msg); };
+  const loadFromFolder=async()=>{ if(!confirm(`폴더의 기록으로 이 기기 기록을 바꿉니다(폴더에 없는 연도도 지워져요${GS.m().on?" — 구글 드라이브와 다른 기기에서도 그 연도가 비워져요":""}). 이 기기 기록은 먼저 백업 파일로 받아 둬요. 계속할까요?`)) return; const r=await db.loadFromDir(Store.dirHandle); toast(r.ok?`폴더에서 ${r.n}개 파일을 불러왔습니다`:r.msg); };
   const backup=async()=>{ const blob=await db.exportBackup(); dl(blob,`매매일지_백업_${todayStr().replace(/-/g,"")}.json`); };
-  const restore=async(e)=>{ const f=e.target.files[0]; if(!f) return; e.target.value=""; if(!confirm("백업 파일로 현재 데이터를 모두 덮어씁니다. 계속할까요?")) return; const r=await db.importBackup(await f.text()); toast(r); };
+  const restore=async(e)=>{ const f=e.target.files[0]; if(!f) return; e.target.value=""; if(!confirm(`백업 파일로 현재 데이터를 모두 덮어씁니다${GS.m().on?"(백업에 없는 연도는 구글 드라이브와 다른 기기에서도 비워져요)":""}. 계속할까요?`)) return; const r=await db.importBackup(await f.text()); toast(r); };
   /* 12-08 레드팀 O7: 지울 때 폴더 연결도 끊음 — 다시 열면서 폴더의 settings.json을 기본값으로 덮던 문제 */
   const reset=async()=>{ if(prompt("모든 데이터를 삭제합니다. 삭제하려면 '삭제'라고 입력하세요")==="삭제"){ Store.clearAll(); try{ localStorage.removeItem(GS.MK); }catch(e){} Store.dirHandle=null; Store.pendDir=null; await HDB.del(); try{ localStorage.removeItem("bj-trading-dfull"); }catch(e){} location.reload(); } };
   const U=lsUsage();
@@ -1703,8 +1705,8 @@ function DataSettings({db}){
         <div class="muted">폴더 파일: ${files.filter(f=>/\.json$/.test(f)).join(", ")||"(없음)"}</div>`:null}
       <div class="muted" style="margin-top:6px">브라우저를 다시 열면 보안상 폴더 접근 허용을 한 번 더 물어볼 수 있습니다.</div>`
     :html`<div class="note w">이 브라우저(휴대폰 등)는 폴더 저장을 지원하지 않아요. 위 구글 드라이브 동기화나 아래 백업 파일을 써 주세요.</div>`}
-    <div class="muted" style="margin-top:8px">이 기기 저장 공간: 약 <b>${mb(U.all)}</b> 사용 (매매일지 ${mb(U.mine)}) · 같은 주소의 Blog J 앱이 함께 쓰며 보통 약 5MB까지예요.</div>
-    ${U.all>4*1048576?html`<div class="note w" style="margin-top:6px">저장 공간이 거의 찼어요. 저장이 안 되면 「저장하지 못했어요」가 떠요 — 다른 Blog J 앱의 오래된 기록을 정리하거나 백업 뒤 정리해 주세요.</div>`:null}
+    <div class="muted" style="margin-top:8px">이 기기 저장 공간: 약 <b>${U.pa}%</b> 사용 (매매일지 ${U.pm<1&&U.mine?"1% 미만":U.pm+"%"}) · 같은 주소의 Blog J 앱이 함께 쓰는 한도(크롬 기준 글자 약 500만 자) 대비예요.</div>
+    ${U.pa>=80?html`<div class="note w" style="margin-top:6px">저장 공간이 거의 찼어요. 저장이 안 되면 「저장하지 못했어요」가 떠요 — 다른 Blog J 앱의 오래된 기록을 정리하거나 백업 뒤 정리해 주세요.</div>`:null}
     <h3 style="margin-top:22px">백업 · 복원</h3><div class="desc">전체 데이터(설정 + 모든 연도)를 파일 하나로 내려받습니다. 암호 잠금이 켜져 있으면 백업 파일도 암호화됩니다.</div>
     <div class="row"><button class="btn p" onClick=${()=>BKUP.run()}>백업 만들기</button><button class="btn" onClick=${()=>BKUP.restore()}>백업에서 되살리기</button><button class="btn" onClick=${()=>BKUP.settings()}>백업 설정</button><input ref=${fileRef} type="file" accept=".json,.hb" class="hide" onChange=${restore} /></div>
     <h3 style="margin-top:22px">초기화</h3><div class="desc">이 브라우저에 저장된 모든 매매일지 데이터를 삭제합니다. 폴더·백업 파일과 구글 드라이브 파일은 지워지지 않아요(구글 드라이브 · PC 폴더 연결은 끊겨요).</div>
@@ -1740,8 +1742,8 @@ function stockList(s){ const cs=s.customStocks||null, n=cs?cs.length:0; let r=_s
 function normName(x){ return String(x||"").replace(/\s/g,"").toLowerCase(); }
 function nameToCode(s,name){ stockList(s); const r=_slc.get(s); return (r&&r.byName.get(normName(name)))||""; }
 /* 12-08 레드팀 O1: 국내 상장 ETF는 매도 증권거래세 면제 — 운용사 상표로 시작하는 이름이면 「거래세 없음」을 기본으로 */
-const ETF_RE=/^(KODEX|TIGER|ACE|RISE|SOL|KBSTAR|HANARO|ARIRANG|KOSEF|PLUS|TIMEFOLIO|WON|BNK|1Q|TREX|UNICORN|KIWOOM|VITA|FOCUS|KCGI|TRUSTON|마이다스|에셋플러스|파워|마이티|히어로즈|흥국)\s/i;
-function isEtf(name){ return ETF_RE.test(String(name||"").trim()); }
+const ETF_RE=/^(KODEX|TIGER|ACE|RISE|SOL|KBSTAR|HANARO|ARIRANG|KOSEF|PLUS|TIMEFOLIO|WON|BNK|1Q|TREX|UNICORN|KIWOOM|VITA|FOCUS|KCGI|TRUSTON|KoAct|HK|DAISHIN343|WOORI|ITF|마이다스|에셋플러스|파워|마이티|히어로즈|흥국)(\s|(?=\d))/i;   /* 12-08 재검증 N6: 상표 추가 · 「KODEX200」처럼 붙여 쓴 이름 */
+function isEtf(name){ const s=String(name||"").trim(); return ETF_RE.test(s)||/\sETN(\(H\))?$|ETN$/.test(s); }   /* ETN(국내주식형)도 거래 시 비과세(키움 ETN 안내) — 체크 상자로 바꿀 수 있음 */
 /* 매도 거래세 + 농특세(합계, %) — 매도일 기준. 2026년부터 코스피 0.05%+농특세 0.15% · 코스닥 0.20% = 0.20% */
 function taxByDate(d){ d=String(d||todayStr()); return d<"2019-06-03"?0.30:d<"2021-01-01"?0.25:d<"2023-01-01"?0.23:d<"2024-01-01"?0.20:d<"2025-01-01"?0.18:d<"2026-01-01"?0.15:0.20; }
 function taxRateOf(s,d){ return s.fees.taxMode==="auto"?taxByDate(d):(+s.fees.taxRate||0); }
@@ -1749,11 +1751,22 @@ function taxRateOf(s,d){ return s.fees.taxMode==="auto"?taxByDate(d):(+s.fees.ta
 let _lastOrd=0; function newOrd(){ let v=Date.now()*1000; if(v<=_lastOrd) v=_lastOrd+1; return _lastOrd=v; }
 function txCmp(a,b){ const d=String(a.date||"").localeCompare(String(b.date||"")); if(d) return d; const ao=a.ord!=null&&a.ord!=="", bo=b.ord!=null&&b.ord!=="";
   if(ao!==bo) return ao?1:-1; if(ao) return (+a.ord-+b.ord)||String(a.id||"").localeCompare(String(b.id||""));
-  return ((a.kind==="sell"?1:0)-(b.kind==="sell"?1:0))||((a.seq||0)-(b.seq||0))||String(a.id||"").localeCompare(String(b.id||"")); }
+  return (a.seq||0)-(b.seq||0); }   /* 12-08 재검증 N1: 예전 거래끼리는 업데이트 전과 같이 저장 순서(안정 정렬) — 「매수 먼저」 규칙은 빼고 replay의 legacyFix가 모자란 매도만 보정 */
+/* 12-08 N1: 같은 날 · 만든 순서가 없는 예전 거래 — 저장 순서대로 계산하다가 「가진 것보다 많이 판」 매도가 나오면 그날 그 종목의 뒤 매수를 앞으로 당김 */
+function legacyFix(tx,key){ const q={}, out=[], noOrd=t=>t.ord==null||t.ord==="", step=t=>{ const k=key(t); if(t.kind==="buy") q[k]=(q[k]||0)+t.qty; else if(t.kind==="sell") q[k]=Math.max(0,(q[k]||0)-t.qty); };
+  for(let i=0;i<tx.length;){ let j=i; while(j<tx.length&&tx[j].date===tx[i].date) j++; const pend=tx.slice(i,j);
+    while(pend.length){ const t=pend.shift();
+      if(t.kind==="sell"&&noOrd(t)&&(q[key(t)]||0)<t.qty){ const bi=pend.findIndex(x=>x.kind==="buy"&&noOrd(x)&&key(x)===key(t)); if(bi>=0){ const b=pend.splice(bi,1)[0]; pend.unshift(b,t); continue; } }
+      step(t); out.push(t); }
+    i=j; }
+  return out; }
 function stockSearch(s,q){ q=(q||"").trim().toLowerCase(); if(!q) return []; const l=stockList(s); const isCode=/^\d{2,6}$/.test(q);
   const r=l.filter(x=>isCode?x.code.startsWith(q):x.name.toLowerCase().includes(q)); r.sort((a,b)=>{ const al=a.name.toLowerCase(), bl=b.name.toLowerCase(); const as=al.startsWith(q)?0:1, bs=bl.startsWith(q)?0:1; return as-bs||al.length-bl.length; }); return r.slice(0,8); }
+/* 12-08 재검증 N3: 종목코드 = 6자리(2024년부터 새 상장은 영문이 섞임, 예 0005A0). 앞의 증권사 표기 A는 뗌 · 숫자만 6자리 미만이면 앞에 0 */
+const CODE_RE=/^\d[0-9A-Z]{5}$/;
+function normCode(c){ let s=String(c||"").trim().toUpperCase().replace(/\s/g,""); if(/^A[0-9A-Z]{6}$/.test(s)) s=s.slice(1); if(/^\d{1,5}$/.test(s)) s=s.padStart(6,"0"); return CODE_RE.test(s)?s:""; }
 function stockByCode(s,c){ c=(c||"").trim(); return stockList(s).find(x=>x.code===c); }
-function learnStock(ns,code,name){ code=(code||"").trim(); name=(name||"").trim(); if(!/^\d{6}$/.test(code)||!name) return false; if(stockByCode(ns,code)?.name===name) return false; ns.customStocks=(ns.customStocks||[]).filter(x=>x.code!==code); ns.customStocks.push({code,name}); return true; }
+function learnStock(ns,code,name){ code=normCode(code); name=(name||"").trim(); if(!code||!name) return false; if(stockByCode(ns,code)?.name===name) return false; ns.customStocks=(ns.customStocks||[]).filter(x=>x.code!==code); ns.customStocks.push({code,name}); return true; }
 const MK={P:"코스피",Q:"코스닥",X:"코넥스","?":""};
 
 function acctName(s,id){ const a=s.accounts.find(x=>x.id===id); return a?a.name:"-"; }
@@ -1771,7 +1784,7 @@ function replay(settings,allTx,merge){
   const key=t=>merge?sk(t):(t.accountId+"|"+sk(t));
   const pos={}; // key -> {code,name,accountId,qty,cost,firstDate,buys:[]}
   const sells=[]; // 실현 손익 레코드
-  const tx=allTx.slice().sort(txCmp);
+  const tx=legacyFix(allTx.slice().sort(txCmp),key);
   for(const t of tx){
     // 평단·투자원금은 매수단가 기준(수수료 제외). 매수 수수료는 포지션에 따로 누적해 두었다가 매도 시 수량 비율만큼 손익에 반영
     if(t.kind==="buy"){ const k=key(t); const p=pos[k]||(pos[k]={code:resolveCode(settings,t)||t.code||"",name:t.name,accountId:t.accountId,qty:0,cost:0,feeAcc:0,firstDate:t.date,lastDate:t.date,buys:0}); p.qty+=t.qty; p.cost+=t.price*t.qty; p.feeAcc+=(t.fee||0); p.name=t.name||p.name; p.lastDate=t.date; p.buys++; if(p.qty===t.qty) p.firstDate=t.date; }
@@ -1839,7 +1852,7 @@ function StockInput({s,name,code,onPick,onName,onCode}){
   const pick=x=>{ onPick(x); setOpen(false); };
   return html`<div class="dd" style="position:relative">
     <div><label class="f">종목명</label><input value=${name} placeholder="예: 삼성전자" autocomplete="off" onInput=${e=>{ onName(e.target.value); setQ(e.target.value); setOpen(true); }} onFocus=${e=>{ setQ(e.target.value); setOpen(true); }} onBlur=${()=>setTimeout(()=>setOpen(false),150)} /></div>
-    <div><label class="f">종목코드 (선택)</label><input value=${code} placeholder="005930" autocomplete="off" onInput=${e=>{ const v=e.target.value.replace(/[^0-9]/g,"").slice(0,6); onCode(v); if(v.length===6){ const x=stockByCode(s,v); if(x) onPick(x); else { setQ(v); setOpen(true); } } else { setQ(v); setOpen(v.length>=2); } }} onBlur=${()=>setTimeout(()=>setOpen(false),150)} /></div>
+    <div><label class="f">종목코드 (선택)</label><input value=${code} placeholder="005930" autocomplete="off" onInput=${e=>{ const v=e.target.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,6); onCode(v); if(v.length===6){ const x=stockByCode(s,v); if(x) onPick(x); else { setQ(v); setOpen(true); } } else { setQ(v); setOpen(v.length>=2); } }} onBlur=${()=>setTimeout(()=>setOpen(false),150)} /></div>
     ${open&&hits.length?html`<div class="ac">${hits.map(x=>html`<div class="ac-i" onMouseDown=${e=>{e.preventDefault();pick(x);}}><b>${x.name}</b><span class="muted">${x.code}${MK[x.mk]?" · "+MK[x.mk]:""}</span></div>`)}</div>`:null}
   </div>`;
 }
@@ -1913,7 +1926,7 @@ function parseBulk(text,s,existing){
     o.date=parseDate(g(r,"date")); if(!o.date){o.ok=false;o.msgs.push(g(r,"date")?"날짜 오류(없는 날짜)":"날짜 없음");}
     const ks=g(r,"kind"); o.kind=/매수|buy/i.test(ks)?"buy":/매도|sell/i.test(ks)?"sell":/배당|div/i.test(ks)?"div":/출금|withdraw/i.test(ks)?"wd":/입금|deposit/i.test(ks)?"dep":null; if(!o.kind){o.ok=false;o.msgs.push("구분 오류");}
     const an=g(r,"acct"); const a=s.accounts.find(x=>norm(x.name)===norm(an))||s.accounts.find(x=>an&&norm(an).includes(norm(x.name)))||(!an?s.accounts[0]:null); if(!a){o.ok=false;o.msgs.push(`'${an}' 계좌 없음`);} else o.accountId=a.id; o.acctName=a?a.name:an;
-    o.code=g(r,"code").replace(/[^0-9]/g,""); if(o.code&&o.code.length<6&&/^\d+$/.test(o.code)) o.code=o.code.padStart(6,"0"); o.name=g(r,"name"); o.memo=g(r,"memo");
+    const rc=g(r,"code").trim(); o.code=normCode(rc); if(rc&&!o.code&&/^\d/.test(rc)) o.msgs.push(`종목코드 「${rc}」를 읽지 못해 이름으로 구분해요`); o.name=g(r,"name"); o.memo=g(r,"memo");
     if(o.code&&!o.name){ const x=stockByCode(s,o.code); if(x) o.name=x.name; }
     if(o.name&&!o.code) o.code=nameToCode(s,o.name);
     const gn=g(r,"group"); if(gn){ const gr=s.groups.find(x=>norm(x.name)===norm(gn)); if(gr) o.groupId=gr.id; else { o.newGroup=gn; } }
@@ -2011,7 +2024,7 @@ function TradesView({db,allTx,rep,f,setF,onEdit,onBulk,prices}){
 
 /* ══════════ 보유종목 뷰 ══════════ */
 /* 코드가 없는 종목은 내장 종목 목록에서 이름으로 찾아 코드를 보완 */
-function resolveCode(s,h){ if(h.code&&/^\d{6}$/.test(h.code)) return h.code; return nameToCode(s,h.name)||(h.code||""); }
+function resolveCode(s,h){ const nc=normCode(h.code); if(nc) return nc; return nameToCode(s,h.name)||(h.code||""); }
 function priceOf(prices,h){ return prices?((h.code&&prices[h.code])||prices[h.name]||null):null; }
 function openNaver(s,h,e){ if(e){ e.stopPropagation(); e.preventDefault(); } const W=screen.availWidth||window.outerWidth, H=screen.availHeight||window.outerHeight; const w=window.open(naverUrl(s,h),"naverStock",`popup=yes,left=0,top=0,width=${W},height=${H},scrollbars=yes,resizable=yes`); if(w){ try{ w.moveTo(0,0); w.resizeTo(W,H); }catch(e){} w.focus(); } }
 function NaverLink({s,h}){ return html`<a class="nv" href=${naverUrl(s,h)} title="네이버 증권에서 보기 (새 창)" onClick=${e=>openNaver(s,h,e)}><${Icon} name="external" size=${14} /></a>`; }
@@ -2151,7 +2164,7 @@ function SettingsView({db,onLock}){
       ${sec==="view"&&html`<${ViewSettings} db=${db} />`}
       ${sec==="sec"&&html`<${SecSettings} db=${db} onLock=${onLock} />`}
       ${sec==="data"&&html`<${DataSettings} db=${db} />`}
-      ${sec==="about"&&html`<div class="sec"><h3>매매일지 v${APP_VER}</h3><div class="desc">회원가입 없는 무료 주식 매매일지예요. 휴대폰 · PC에 앱으로 설치해 쓰고, 기록은 이 기기와 <b>내 구글 드라이브</b>(연결했을 때)에만 저장돼요 — Blog J 서버는 없어요. 매수·매도·배당·입출금만 기록하면 보유종목, 실현손익, 기간별 손익, 효율분석이 자동으로 계산됩니다.</div><div class="note">기능 요청과 오류 제보는 블로그 댓글로 남겨 주세요. 버전마다 업데이트 글을 올립니다.</div><div class="muted small" style="margin-top:6px">2026-12-08(화) 고침: 종목코드 없는 종목 · 같은 날 매수·매도 계산, 동기화 · 폴더 · 백업 안전장치, 2026년 거래세 0.20% · ETF 거래세 없음, 총자산 현재가 기준</div></div><${HelpLinks} />`}
+      ${sec==="about"&&html`<div class="sec"><h3>매매일지 v${APP_VER} <span class="muted" style="font-size:13px;font-weight:600">(${APP_BUILD} 판)</span></h3><div class="desc">회원가입 없는 무료 주식 매매일지예요. 휴대폰 · PC에 앱으로 설치해 쓰고, 기록은 이 기기와 <b>내 구글 드라이브</b>(연결했을 때)에만 저장돼요 — Blog J 서버는 없어요. 매수·매도·배당·입출금만 기록하면 보유종목, 실현손익, 기간별 손익, 효율분석이 자동으로 계산됩니다.</div><div class="note">기능 요청과 오류 제보는 블로그 댓글로 남겨 주세요. 버전마다 업데이트 글을 올립니다.</div><div class="muted small" style="margin-top:6px">2026-12-08(화) 고침: 종목코드 없는 종목 · 같은 날 매수·매도 계산, 동기화 · 폴더 · 백업 안전장치, 2026년 거래세 0.20% · ETF 거래세 없음, 총자산 현재가 기준</div></div><${HelpLinks} />`}
     </div></div>`;
 }
 function ListSettings({db,field,title,desc,ph,idp}){
@@ -2175,14 +2188,14 @@ function parseKrxCsv(text){
   const codeIdx=findCol("단축코드","종목코드","Code"), nameIdx=findCol("한글종목약명","한글종목명","종목명","Name"), mktIdx=findCol("시장구분","Market","상장시장");
   if(nameIdx<0||codeIdx<0) return {err:"종목명/단축코드 열을 찾지 못했습니다. 헤더: "+headers.slice(0,8).join(" | ")};
   const out=[]; let konex=0;
-  for(let i=1;i<lines.length;i++){ const c=parseLine(lines[i]); const name=(c[nameIdx]||"").trim(); let code=(c[codeIdx]||"").trim(); if(!name||!code) continue; if(/^\d+$/.test(code)) code=code.padStart(6,"0"); if(!/^\d{6}$/.test(code)&&!/^\d{5}[A-Z0-9]$/.test(code)) continue;
+  for(let i=1;i<lines.length;i++){ const c=parseLine(lines[i]); const name=(c[nameIdx]||"").trim(); let code=(c[codeIdx]||"").trim(); if(!name||!code) continue; code=normCode(code); if(!code) continue;
     const m=(mktIdx>=0?c[mktIdx]:"")||""; const mu=m.toUpperCase(); if(/KONEX|코넥스/.test(mu)){ konex++; continue; } const mk=/KOSDAQ|코스닥/.test(mu)?"Q":/KOSPI|코스피|유가/.test(mu)?"P":"?";
     out.push({code,name,mk}); }
   return {rows:out,konex};
 }
 function StockSettings({db}){
   const s=db.settings; const [txt,setTxt]=useState(""); const custom=s.customStocks||[];
-  const apply=()=>{ const ns=clone(s); let n=0; txt.replace(/\r/g,"").split("\n").forEach(l=>{ const cells=l.split(/\t|,/).map(x=>x.trim().replace(/^"|"$/g,"")); const code=cells.find(c=>/^\d{6}$/.test(c)); const name=cells.find(c=>c&&!/^\d+$/.test(c)&&!/코스피|코스닥|코넥스|KOSPI|KOSDAQ/i.test(c)); if(code&&name&&learnStock(ns,code,name)) n++; });
+  const apply=()=>{ const ns=clone(s); let n=0; txt.replace(/\r/g,"").split("\n").forEach(l=>{ const cells=l.split(/\t|,/).map(x=>x.trim().replace(/^"|"$/g,"")); const code=cells.map(normCode).find(Boolean); const name=cells.find(c=>c&&!normCode(c)&&!/^\d+$/.test(c)&&!/코스피|코스닥|코넥스|KOSPI|KOSDAQ/i.test(c)); if(code&&name&&learnStock(ns,code,name)) n++; });
     if(!n) return toast("인식된 종목이 없습니다. 줄마다 종목명과 6자리 코드가 있어야 합니다"); db.saveSettings(ns); setTxt(""); toast(`${n}개 종목을 추가·갱신했습니다`); };
   const fileRef=useRef();
   const importCsv=async(e)=>{ const f=e.target.files[0]; if(!f) return; e.target.value=""; const r=parseKrxCsv(await readTextAuto(f)); if(r.err) return toast(r.err);
@@ -2289,7 +2302,8 @@ function App(){
       catch(e){ return {ok:false,msg:"암호가 다르거나 깨진 파일이 있어 불러오지 않았어요 (이 기기 기록은 그대로예요)"}; }
       if(GS.hasTx()&&window.__bjBackup){ try{ await window.__bjBackup("폴더불러오기전"); }catch(e){} }
       const old=[LS.settings,LS_PRICES,...Store.years().map(y=>LS.year(y))], snap=old.concat(Object.keys(out)).map(k=>[k,localStorage.getItem(k)]);
-      try{ for(const k of old) localStorage.removeItem(k); for(const [k,v] of Object.entries(out)) Store.put(k,v); }
+      const emp=GS.m().on?await Store.pack([]):null;   /* 12-08 재검증 N2: 드라이브를 쓰면 없앤 연도는 빈 목록으로 남겨 드라이브 · 다른 기기에서도 비움(지우기만 하면 다음 동기화가 다시 받음) */
+      try{ for(const k of old) localStorage.removeItem(k); for(const [k,v] of Object.entries(out)) Store.put(k,v); if(emp) for(const k of old) if(/^mm1:tx:\d{4}$/.test(k)&&!(k in out)) Store.put(k,emp); }
       catch(e){ for(const [k,v] of snap){ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(_){} } return {ok:false,msg:e.message}; }
       Store.key=key; Store.salt=salt; if(key&&window.BJSESS) try{ BJSESS.keep(key,JSON.stringify(salt)); }catch(e){}
       GS.touchAll(); await loadAll(); return {ok:true,n:Object.keys(out).length}; },
@@ -2302,17 +2316,18 @@ function App(){
       const ns={...o.settings,security:{enabled:!!Store.key}}; const pk=x=>Store.pack(x);
       const out=[[LS.settings,await pk(ns)]]; for(const [yr,L] of Object.entries(v.years)) out.push([LS.year(yr),await pk(L)]); out.push([LS_PRICES,await pk(o.prices&&typeof o.prices==="object"?o.prices:{})]);
       const old=[LS.settings,LS_PRICES,...Store.years().map(y=>LS.year(y))], snap=old.concat(out.map(x=>x[0])).map(k=>[k,localStorage.getItem(k)]);
-      try{ for(const k of old) localStorage.removeItem(k); for(const [k,val] of out) Store.put(k,val); }
+      const emp=GS.m().on?await Store.pack([]):null;   /* 12-08 N2 */
+      try{ for(const k of old) localStorage.removeItem(k); for(const [k,val] of out) Store.put(k,val); if(emp) for(const k of old) if(/^mm1:tx:\d{4}$/.test(k)&&!out.some(x=>x[0]===k)){ Store.put(k,emp); out.push([k,emp]); } }
       catch(e){ for(const [k,val] of snap){ try{ val==null?localStorage.removeItem(k):localStorage.setItem(k,val); }catch(_){} } return "복원하지 못했어요 — 예전 기록 그대로예요 ("+e.message+")"; }
       for(const [k,val] of out){ const n=k===LS.settings?"settings.json":k===LS_PRICES?"시세.json":`매매일지_${k.slice(7)}.json`; Store.writeFile(n,val); }
-      await loadAll(); return "복원했습니다"; }catch(e){ return "복원 실패: 파일이 손상되었거나 암호가 다릅니다"; } },
+      if(GS.m().on) GS.touchAll(); await loadAll(); return "복원했습니다"; }catch(e){ return "복원 실패: 파일이 손상되었거나 암호가 다릅니다"; } },
   }),[settings,txByYear,prices]);
   const [sk,setSk]=useState(0);
   useEffect(()=>{ window.__bjDb=db; window.__bjCount=Object.values(txByYear).reduce((a,L)=>a+(Array.isArray(L)?L.length:0),0); });
   /* 10-31 제이: 백업 = common/bkup.js (주기 알림 · 백업 폴더 기억 · 그 폴더에서 되살리기) */
   useEffect(()=>{ if(!ready||window.__bjBk) return; window.__bjBk=1; BKUP.setup({ app:"trading", name:"매매일지", prefix:"매매일지_백업_", ext:"json", mime:"application/json", accept:".hb,application/json",
     make:()=>window.__bjDb.exportBackup(), count:()=>window.__bjCount||0, dataDir:()=>Store.dirHandle||null, dataFull:()=>{try{return localStorage.getItem("bj-trading-dfull")||"";}catch(e){return "";}}, toast,
-    restore:async f=>{ if(!confirm("백업 파일로 현재 데이터를 모두 덮어씁니다. 계속할까요?")) return; toast(await window.__bjDb.importBackup(await f.text())); } }); },[ready]);
+    restore:async f=>{ if(!confirm(`백업 파일로 현재 데이터를 모두 덮어씁니다${GS.m().on?"(백업에 없는 연도는 구글 드라이브와 다른 기기에서도 비워져요)":""}. 계속할까요?`)) return; toast(await window.__bjDb.importBackup(await f.text())); } }); },[ready]);
   useEffect(()=>{ window.__bjLoadAll=async()=>{ const v=window.BJV&&window.BJV.view; await loadAll(); if(v&&window.BJV&&window.BJV.setView) window.BJV.setView(v); }; /* 11-01: 동기화로 받아도 보던 화면 그대로 */ window.__bjBackup=async(t)=>{ dl(await db.exportBackup(),`매매일지_백업_${t||""}_${todayStr().replace(/-/g,"")}.json`); }; window.__bjGoData=()=>{ window.__bjSec="data"; setSk(k=>k+1); setView("set"); }; });
 
   if(!ready) return html`<div class="lock"><div class="muted">불러오는 중…</div></div>`;
@@ -2325,7 +2340,7 @@ function App(){
   window.BJV={view,setView,home:(settings&&settings.prefs&&settings.prefs.defaultView)||"hold"}; /* 11-01 뒤로 가기 */
   return html`<div class="app">
     <div class="top">
-      <div class="brand"><span class="lg"><${Icon} name="trend" size=${20} sw=${2.4} /><span class="jmini">J</span></span>매매일지<span class="cat">재무</span><span class="ver">v${APP_VER}</span></div>
+      <div class="brand"><span class="lg"><${Icon} name="trend" size=${20} sw=${2.4} /><span class="jmini">J</span></span>매매일지<span class="cat">재무</span><span class="ver" title=${APP_BUILD+" 판"}>v${APP_VER}·${APP_BUILD.slice(5,10)}</span></div>
       <div class="tabs">${[["hold","pie","보유종목"],["trades","list","거래내역"],["anal","chart","분석"],["set","gear","설정"]].map(([k,ic,l])=>html`<button class=${view===k?"on":""} onClick=${()=>setView(k)}><${Icon} name=${ic} size=${16} /> ${l}</button>`)}</div>
       <div class="actions"><${GdChip} onGo=${()=>window.__bjGoData()} /><button class="btn ghost" onClick=${()=>setModal({kind:"bulk"})}><${Icon} name="upload" size=${16} /> 일괄 입력</button><button class="btn p hide-m" onClick=${()=>setModal({kind:"tx"})}><${Icon} name="plus" size=${16} sw=${2.4} /> 입력</button>${settings.security.enabled?html`<button class="btn ghost ic" aria-label="잠그기" onClick=${lockNow}><${Icon} name="lock" size=${17} /></button>`:null}</div>
     </div>
@@ -2410,13 +2425,20 @@ function BrokenScreen({ keys, db }) {
   const clear = () => { for (const k of keys) localStorage.removeItem(k); };
   const fromFile = async e => { const f = e.target.files[0]; if (!f) return; e.target.value = ""; toast(await db.importBackup(await f.text())); };
   const fromDrive = async () => { raw(); clear(); toast("깨진 값을 치웠어요 — 드라이브에서 다시 받아요"); await GS.tap(); };
-  const drop = async () => { if (!confirm("깨진 값만 지우고 계속할까요? (원문은 먼저 파일로 받아 둬요)")) return; raw(); clear(); if (window.__bjLoadAll) await window.__bjLoadAll(); };
+  const [hasDir, setHasDir] = useState(false); useEffect(() => { HDB.get().then(h => setHasDir(!!h)).catch(() => {}); }, []);
+  const fromFolder = async () => { const h = await HDB.get(); if (!h) return toast("연결된 폴더가 없어요"); let pm = "denied"; try { pm = await h.queryPermission({ mode: "readwrite" }); if (pm !== "granted") pm = await h.requestPermission({ mode: "readwrite" }); } catch (e) {} if (pm !== "granted") return toast("폴더를 열 수 없어요 — 허용을 눌러 주세요");
+    raw(); let n = 0; const miss = [];
+    for (const k of keys) { const nm = k === LS.settings ? "settings.json" : k === LS_PRICES ? "시세.json" : `매매일지_${k.slice(7)}.json`;
+      try { const txt = await (await (await h.getFileHandle(nm)).getFile()).text(), v = await Store.unpack(txt); const ok = k === LS.settings ? !!(v && Array.isArray(v.accounts)) : k === LS_PRICES ? !!(v && typeof v === "object") : Array.isArray(v); if (!ok) throw 0; localStorage.setItem(k, txt); n++; } catch (e) { miss.push(label(k)); } }
+    toast(miss.length ? `폴더에서 ${n}개를 되살렸어요 · 못 찾았거나 폴더 것도 깨진 것: ${miss.join(", ")}` : "연결된 폴더의 파일로 되살렸어요"); if (window.__bjLoadAll) await window.__bjLoadAll(); };   /* 12-08 재검증 N7 */
+  const drop = async () => { if (!confirm(`깨진 값만 지우고 계속할까요? (원문은 먼저 파일로 받아 둬요)${hasDir ? "\n연결된 폴더가 있으면 먼저 「연결된 폴더에서 되살리기」를 권해요 — 계속하면 다음 저장 때 폴더 파일도 바뀌어요." : ""}`)) return; raw(); clear(); if (window.__bjLoadAll) await window.__bjLoadAll(); };
   return html`<div class="lock"><div class="bx" style="max-width:440px;text-align:left"><h3 style="margin-bottom:6px">저장된 기록 일부를 읽지 못했어요</h3>
     <div class="muted" style="margin-bottom:10px">읽지 못한 것: <b>${keys.map(label).join(", ")}</b>. 다른 기록은 그대로예요. 아래에서 되살릴 방법을 골라 주세요. 깨진 값을 기본값으로 덮어쓰지 않아요.</div>
     <div class="row" style="flex-direction:column;align-items:stretch;gap:6px">
       <button class="btn" onClick=${raw}>깨진 원문 내려받기</button>
       <button class="btn p" onClick=${() => fr.current.click()}>백업 파일로 되살리기</button><input ref=${fr} type="file" accept=".json,.hb" class="hide" onChange=${fromFile} />
       ${GS.m().on && GS.http() ? html`<button class="btn" data-gs data-gdoff onClick=${fromDrive}>구글 드라이브에서 다시 받기</button>` : null}
+      ${hasDir ? html`<button class="btn" onClick=${fromFolder}>연결된 폴더에서 되살리기</button>` : null}
       <button class="btn d" onClick=${drop}>깨진 값만 지우고 계속</button></div></div></div>`;
 }
 /* 기록이 없을 때 한 번 — v1.0(내려받은 파일)에서 옮겨 오기 */

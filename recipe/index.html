@@ -926,6 +926,12 @@ header.pcbar .brand .cat,header.pcbar .cat{background:rgba(255,255,255,.14)!impo
 header.pcbar .lg,header.pcbar .badge{box-shadow:0 0 0 1.5px rgba(255,255,255,.25)!important}
 header.pcbar .lg i,header.pcbar .badge i{border-color:var(--sea-band)!important}
 .vt button.on small.num,.chip.on small.num,.tcat.on small.num{color:#fff!important;opacity:1}
+.rsel{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px;max-height:40vh;overflow:auto}
+.rsel-r{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:#fff;cursor:pointer}
+.rsel-r input{margin-top:3px;flex-shrink:0;width:18px;height:18px}.rsel-r span{min-width:0;display:flex;flex-direction:column;gap:2px}
+.rsel-r i{font-style:normal;font-size:12.5px;font-weight:700;color:#0C737D}.rsel-r i.gone{color:#C23A2B}.rsel-r small{font-size:12.5px;color:#5F6B7A}
+@media (max-width:899px){.sheet:has([data-rsgo]),.sheet:has([data-fbretry]){padding-bottom:150px}}
+.nodb{position:fixed;left:0;right:0;top:0;z-index:50;padding:10px 16px;background:#C23A2B;color:#fff;font-size:14px;font-weight:700;text-align:center}
 </style></head>
 <body>
 <div id="root"></div><div id="print"></div><div id="toast" role="status" aria-live="polite"></div><div id="busy"><div>사진을 줄이는 중…</div></div>
@@ -1260,10 +1266,12 @@ const HOW = {
 })();
 
 /* ───────── 레시피 노트 v1.0 · Blog J ───────── */
-const VER = "1.0";
+const VER = "1.0", BUILD = "2026-12-09(수)";   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
+const jc = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);   /* 열쇠 순서와 상관없이 비교 */
+const BC = (() => { try { return new BroadcastChannel("bj-recipe"); } catch (e) { return null; } })();   /* 12-09 O2: 창 두 개 */
 const IS_SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));   /* 12-09 Y1: ' 도 바꿈 */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
@@ -1337,9 +1345,9 @@ let wantGd = false;
 /* 11-09 동기화 점검: 고친 것 표시(bj-sync:…:dirty)는 곧바로 남김(앱을 닫아도 남음) → 토큰이 있으면 2.5초 뒤 올림, 없으면 띠 · 다음 누름 때.
    폴더는 코어 흐름(SYNC.folderFlush)으로 써서 권한이 'prompt'면 띠 「폴더 다시 연결」, 밀린 것은 다시 연결할 때 한꺼번에. 폴더에서 읽어 들이는 중(FIMP)에는 다시 쓰지 않음 */
 let FIMP = false;
-function touch() { D.set.savedAt = Date.now(); setMeta("set", D.set).catch(() => {}); if (FIMP) return; if (!(typeof GD !== "undefined" && GD.importing)) { wantGd = true; if (SYNC) SYNC.markDirty(); } clearTimeout(saving); saving = setTimeout(() => { if (D.dir) { if (SYNC) SYNC.folderFlush(); else folderWrite(); } wantGd = false; }, 1200); }
-async function saveRecipe(r) { r.updated = Date.now(); const i = D.recipes.findIndex(x => x.id === r.id); if (i >= 0) D.recipes[i] = r; else D.recipes.push(r); try { await putO("recipes", r); } catch (e) { toast("저장하지 못했어요: " + e.message); } touch(); }
-async function delRecipe(id) { const r = RR(id); if (!r) return; for (const p of r.photos || []) await delPhoto(p.id); D.recipes = D.recipes.filter(x => x.id !== id); await delO("recipes", id).catch(() => {}); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); touch(); }
+function touch() { D.set.savedAt = Date.now(); setMeta("set", D.set).catch(() => {}); if (BC) try { BC.postMessage({ k: "data" }); } catch (e) {} if (FIMP) return; wantGd = true; if (SYNC) SYNC.markDirty(); clearTimeout(saving); saving = setTimeout(() => { if (D.dir) { if (SYNC) SYNC.folderFlush(); else folderWrite(); } wantGd = false; }, 1200); }
+async function saveRecipe(r) { if (!db) { toast("이 브라우저는 저장을 막고 있어 저장하지 못했어요."); return; } r.updated = Date.now(); const i = D.recipes.findIndex(x => x.id === r.id); if (i >= 0) D.recipes[i] = r; else D.recipes.push(r); try { await putO("recipes", r); } catch (e) { toast("저장하지 못했어요: " + e.message); } touch(); }
+async function delRecipe(id) { const r = RR(id); if (!r) return; D.set.pdel = D.set.pdel || {}; for (const p of r.photos || []) { D.set.pdel[p.id] = Date.now(); await delPhoto(p.id); } D.recipes = D.recipes.filter(x => x.id !== id); await delO("recipes", id).catch(() => {}); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); touch(); }
 async function saveShop(s) { s.updated = Date.now(); const i = D.shops.findIndex(x => x.id === s.id); if (i >= 0) D.shops[i] = s; else D.shops.unshift(s); await putO("shops", s).catch(() => {}); touch(); }
 async function delShop(id) { D.shops = D.shops.filter(x => x.id !== id); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); await delO("shops", id).catch(() => {}); touch(); }
 async function saveMeta() { await setMeta("cats", D.cats).catch(() => {}); await setMeta("pantry", D.pantry).catch(() => {}); touch(); }
@@ -1370,8 +1378,9 @@ const FR = { 0.25: "¼", 0.5: "½", 0.75: "¾" };
 function fmtQ(v, u) { return fmtQ0(v, u).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 function fmtQ0(v, u) {
   if (v == null || u === "약간") return u === "약간" ? "약간" : "";
-  if (u === "g") { if (v >= 1000) return (Math.round(v / 100) / 10).toLocaleString("ko-KR") + "kg"; const r = v >= 100 ? Math.round(v / 10) * 10 : v >= 20 ? Math.round(v / 5) * 5 : Math.max(1, Math.round(v)); return r.toLocaleString("ko-KR") + "g"; }
-  if (u === "mL") { if (v >= 1000) return (Math.round(v / 100) / 10).toLocaleString("ko-KR") + "L"; return (v >= 100 ? Math.round(v / 10) * 10 : Math.max(1, Math.round(v))) + "mL"; }
+  if (u === "g" || u === "mL") { const big = u === "g" ? "kg" : "L";   /* 12-09 레드팀 O4: 적은 숫자(정수)는 그대로(예전: 125g → 130g) · 계산돼 소수가 생긴 것만 어림 */
+    if (exQ(v)) { const n = Math.round(v); return n >= 1000 ? (Math.round(n / 10) / 100).toLocaleString("ko-KR") + big : n.toLocaleString("ko-KR") + u; }
+    if (v >= 1000) return (Math.round(v / 10) / 100).toLocaleString("ko-KR") + big; const r = v >= 100 ? Math.round(v / 10) * 10 : v >= 20 ? Math.round(v / 5) * 5 : Math.max(1, Math.round(v)); return r.toLocaleString("ko-KR") + u; }
   if (u === "kg") return (Math.round(v * 100) / 100).toLocaleString("ko-KR") + u; if (u === "L") return (Math.round(v * 10) / 10).toLocaleString("ko-KR") + u;
   if (["인분", "%"].includes(u)) return (Math.round(v * 10) / 10).toLocaleString("ko-KR") + u;
   const r = roundQ(v, u), w = Math.floor(r + 1e-9), fr = r - w;
@@ -1381,7 +1390,8 @@ function fmtQ0(v, u) {
 const FRQ = u => ["컵", "큰술", "작은술", "단", "모", "포기"].includes(u) ? [0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1] : [0, 1 / 3, 0.5, 2 / 3, 1];
 const FRL = f => Math.abs(f - 0.25) < 0.01 ? "¼" : Math.abs(f - 1 / 3) < 0.01 ? "⅓" : Math.abs(f - 0.5) < 0.01 ? "½" : Math.abs(f - 2 / 3) < 0.01 ? "⅔" : Math.abs(f - 0.75) < 0.01 ? "¾" : "";
 function roundQ(v, u) { const c = FRQ(u), w = Math.floor(v), f = v - w; let best = c[0]; for (const x of c) if (Math.abs(x - f) < Math.abs(best - f)) best = x; let r = w + best; if (r <= 0) r = c[1]; return r; }
-function fmtA(v, u) { if (v == null || ["g", "kg", "mL", "L", "약간", "인분"].includes(u)) return fmtQ(v, u); return (Math.abs(roundQ(v, u) - v) > 0.01 ? "약 " : "") + fmtQ(v, u); }
+const exQ = v => Math.abs(v - Math.round(v)) < 0.05;   /* 정수(적은 그대로)인지 */
+function fmtA(v, u) { if (v == null || ["약간", "인분"].includes(u)) return fmtQ(v, u); if (["g", "mL"].includes(u)) return (exQ(v) ? "" : "약 ") + fmtQ(v, u); if (["kg", "L"].includes(u)) return (Math.abs(Math.round(v * 100) / 100 - v) > 0.001 ? "약 " : "") + fmtQ(v, u); return (Math.abs(roundQ(v, u) - v) > 0.01 ? "약 " : "") + fmtQ(v, u); }
 const fmtN = v => (Math.round(v * 100) / 100).toLocaleString("ko-KR");
 function amtState(r) { const a = S.amt[r.id]; return a || { a: r.off ? r.def : (r.base || 1), u: r.bu || "인분" }; }
 function factorOf(r, a, u) { if (!(r.base > 0)) return 1; let v = a; if (!r.off && u === "인분" && r.bu !== "인분" && r.serv > 0) v = a / r.serv * r.base; if (r.off && r.k.id === "baechu" && u === "포기") v = a * KG_PER_HEAD; return v / r.base; }
@@ -1613,7 +1623,7 @@ function blankRecipe() { return { id: "r" + uid(), name: "", cat: "", tags: [], 
 function esecSt(e) { const ps = (e.photos || []).filter(p => PURL[p.id]).length, ni = e.ing.filter(r => r.h == null && (r.n || "").trim()).length, ns = e.steps.filter(x => (x.t || "").trim()).length;
   return { basic: (e.name || "").trim() && parseFloat(String(e.base).replace(/[^\d.]/g, "")) > 0 ? ["ok", "입력함"] : ["need", (e.name || "").trim() ? "기준 숫자 필요" : "이름 · 기준 필요"],
     ing: ni ? ["ok", ni + "가지"] : ["warn", "비어 있음"], step: ns ? ["ok", ns + "단계"] : ["warn", "비어 있음"], photo: ps ? ["ok", ps + "장"] : ["op", "선택"],
-    tag: e.cat || e.tags.length ? ["ok", [e.cat, e.tags.length ? "태그 " + e.tags.length : ""].filter(Boolean).join(" · ")] : ["op", "선택"], memo: (e.src || "").trim() || (e.memo || "").trim() ? ["ok", "입력함"] : ["op", "선택"] }; }
+    tag: e.cat || e.tags.length ? ["ok", esc([e.cat, e.tags.length ? "태그 " + e.tags.length : ""].filter(Boolean).join(" · "))] : ["op", "선택"], memo: (e.src || "").trim() || (e.memo || "").trim() ? ["ok", "입력함"] : ["op", "선택"] }; }
 const ESEC = [["basic", "이름 · 기준", true], ["ing", "재료"], ["step", "만드는 순서"], ["photo", "사진"], ["tag", "분류 · 태그"], ["memo", "출처 · 메모"]];
 function esh(k, n, t, req, sub) { const st = esecSt(S.edit)[k]; return `<div class="esh"><span class="en">${String(n).padStart(2, "0")}</span><b>${t}</b>${req ? `<span class="req">필수</span>` : ""}${sub ? `<small>${sub}</small>` : ""}<span class="est ${st[0]}" data-est="${k}">${st[1]}</span></div>`; }
 function updEsec() { if (!S.edit) return; const st = esecSt(S.edit); document.querySelectorAll("[data-est]").forEach(el => { const v = st[el.dataset.est]; el.className = (el.classList.contains("enc") ? "enc " : "est ") + v[0]; el.textContent = el.classList.contains("enc") ? el.dataset.lbl : v[1]; }); }
@@ -1670,7 +1680,19 @@ function scrEdit() {
 function etoc(st) {
   return `<nav class="etoc" id="etoc"><button class="etb" data-etoct aria-label="차례 펼치기">${IC.list}<span>차례</span></button><div class="etp"><b class="eth">이 레시피의 차례</b>${ESEC.map(([k, t], i) => `<button class="eti" data-ejump="${k}" data-ek="${k}"><span class="en">${i + 1}</span><span class="et">${t}</span><span class="est ${st[k][0]}" data-est="${k}">${st[k][1]}</span></button>`).join("")}<button class="eti esv" data-esave>${IC.ok}<span class="et">저장</span></button></div></nav>`;
 }
-const UNIT_RE = "kg|g|mL|ml|L|l|컵|큰술|작은술|숟가락|스푼|T|t|개|모|통|톨|쪽|단|대|장|줌|포기|마리|줄|판|봉지|봉|팩|알|꼬집|인분|약간|조금|적당량";
+/* 12-09 레드팀 O3: 양 풀이 하나로 — 1/2 · 1 1/2 · 1과 1/2 · 1½ · 1,200(천 단위) · 1,5(소수 쉼표) · 2~3(범위 = 앞 숫자, 원문은 메모) · 반 */
+function parseQty(s) { let t = String(s == null ? "" : s).trim().replace(/\s+/g, " "); if (!t) return { q: null }; const FRC = { "½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3 }; let m;
+  t = t.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
+  if ((m = t.match(/^(\d+(?:[.,]\d+)?)\s*[~∼～\-–]\s*(\d+(?:[.,]\d+)?)$/))) return { q: +m[1].replace(",", "."), range: t };
+  t = t.replace(/^(\d+),(\d{1,2})$/, "$1.$2");
+  if ((m = t.match(/^(\d+)\s*(?:과|와|\s)\s*(\d+)\s*\/\s*(\d+)$/))) return +m[3] ? { q: +m[1] + m[2] / m[3] } : { bad: true };
+  if ((m = t.match(/^(\d+)?\s*([½¼¾⅓⅔])$/))) return { q: (+m[1] || 0) + FRC[m[2]] };
+  if ((m = t.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+)$/))) return +m[2] ? { q: m[1] / m[2] } : { bad: true };
+  if (/^\d+(?:\.\d+)?$/.test(t)) return { q: +t };
+  if (t === "반") return { q: 0.5 };
+  return { bad: true }; }
+const QTY_RE = "(?:[0-9]+(?:[.,][0-9]+)*(?:\\s*(?:과|와)\\s*[0-9]+\\s*/\\s*[0-9]+|\\s+[0-9]+/[0-9]+|/[0-9]+)?[½¼¾⅓⅔]?|[½¼¾⅓⅔])(?:\\s*[~∼～\\-]\\s*[0-9]+(?:[.,][0-9]+)?)?";
+const UNIT_RE = "Tbsp|tbsp|TBSP|tsp|Tsp|TSP|큰 술|작은 술|kg|g|mL|ml|L|l|컵|큰술|작은술|숟가락|스푼|T|t|개|모|통|톨|쪽|단|대|장|줌|포기|마리|줄|판|봉지|봉|팩|알|꼬집|인분|약간|조금|적당량";
 /* 복사한 글에서 양 · 단위가 다음 줄로 떨어진 것(「돼지고기 / 300 / g」)을 한 줄로 붙임 */
 function joinAmt(L) {
   const Q = "[0-9]+(?:[.,][0-9]+)?(?:/[0-9]+)?|[½¼¾⅓⅔]", U = "(?:" + UNIT_RE + ")";
@@ -1693,12 +1715,12 @@ function parseIng(txt) {
     const hm = l.match(/^[\[［【<〈(]?\s*([^\]］】>〉):：]{1,12}?)\s*[\]］】>〉)]?\s*[:：]?$/); if (hm && !/[0-9]/.test(l) && (/^[\[［【<〈]/.test(l) || /[:：]$/.test(l))) { out.push({ h: hm[1].trim() }); return; }
     if (!/[0-9½¼¾⅓⅔]/.test(l) && l.length <= 14 && HEAD_RE.test(l.replace(/^[■●◆◇★☆※#▷►>]+\s*/, ""))) { out.push({ h: l.replace(/^[■●◆◇★☆※#▷►>]+\s*/, "").trim() }); return; }
     l.split(/\s*[,，]\s*(?=[^0-9])/).forEach(part => {
-      const m = part.match(new RegExp("^(.+?)[\\s:：]*([0-9]+(?:\\.[0-9]+)?(?:/[0-9]+)?|[½¼¾⅓⅔])?\\s*(" + UNIT_RE + ")?\\s*(\\(.*\\))?$")); if (!m) return;
+      const m = part.match(new RegExp("^(.+?)[\\s:：]*(" + QTY_RE + ")?\\s*(" + UNIT_RE + ")?\\s*(\\(.*\\))?$")); if (!m) return;
       let [, n, q, u] = m; if (!q && u && !/^(약간|조금|적당량|꼬집)$/.test(u)) { n = part.replace(/\s*\(.*\)$/, ""); u = ""; } /* 「간장」 「된장찌개」의 끝 글자를 단위로 잘못 떼지 않음 */
       n = n.replace(/[:：]$/, "").trim(); if (!n) return;
-      if (q) q = { "½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 0.33, "⅔": 0.67 }[q] || (q.includes("/") ? +q.split("/")[0] / +q.split("/")[1] : +q);
-      u = (u || (q ? "g" : "약간")).replace(/^ml$/, "mL").replace(/^l$/, "L").replace(/^(숟가락|스푼|T)$/, "큰술").replace(/^t$/, "작은술").replace(/^(조금|적당량)$/, "약간");
-      out.push({ n, q: q == null || u === "약간" ? "" : String(Math.round(q * 100) / 100), u });
+      let rg = ""; if (q) { const pq = parseQty(q); rg = pq.range || ""; q = pq.bad ? null : pq.q; }
+      u = (u || (q ? "g" : "약간")).replace(/^ml$/, "mL").replace(/^l$/, "L").replace(/^(숟가락|스푼|T|tbsp|Tbsp|TBSP|큰 술)$/, "큰술").replace(/^(t|tsp|Tsp|TSP|작은 술)$/, "작은술").replace(/^(조금|적당량)$/, "약간");
+      out.push({ n, q: q == null || u === "약간" ? "" : String(Math.round(q * 100) / 100), u, ...(rg ? { m: "원래 " + rg + u } : {}) });
     });
   });
   return out;
@@ -1749,13 +1771,18 @@ async function saveEdit() {
   const e = S.edit; const tin = $("#tagin"); if (tin && tin.value.trim()) addTags(tin.value);
   if (!e.name.trim()) { toast("레시피 이름을 넣어 주세요."); const n = $('[data-ef="name"]'); n && n.focus(); return; }
   const base = parseFloat(String(e.base).replace(/[^\d.]/g, ""));
-  const ing = e.ing.filter(r => r.h != null ? r.h.trim() : (r.n || "").trim()).map(r => r.h != null ? { h: r.h.trim() } : { n: r.n.trim(), q: r.q === "" || r.q == null || isNaN(parseFloat(r.q)) ? null : parseFloat(String(r.q).replace(/,/g, "")), u: (r.u || "").trim().replace(/[<>"]/g, "") || (r.q === "" ? "약간" : "g"), ...(r.t ? { t: r.t } : {}), ...(r.m ? { m: r.m } : {}) });
+  const bad = e.ing.find(r => r.h == null && (r.n || "").trim() && parseQty(r.q).bad); if (bad) { toast(`「${bad.n}」의 양을 읽지 못했어요 — 1 · 0.5 · 1/2 · 1 1/2 · 2~3처럼 넣어 주세요.`); return; }   /* 12-09 O3: 예전 parseFloat — 1/2 → 1 · 1,5 → 15 */
+  let rgN = 0;
+  const ing = e.ing.filter(r => r.h != null ? r.h.trim() : (r.n || "").trim()).map(r => { if (r.h != null) return { h: r.h.trim() }; const pq = parseQty(r.q), u = (r.u || "").trim().replace(/[<>"]/g, "") || (pq.q == null ? "약간" : "g"); let m = r.m || ""; if (pq.range) { rgN++; if (!m.includes(pq.range)) m = (m ? m + " · " : "") + "원래 " + pq.range + u; }
+    return { n: r.n.trim(), q: pq.q == null ? null : Math.round(pq.q * 1000) / 1000, u, ...(r.t ? { t: r.t } : {}), ...(m ? { m } : {}) }; });
   const hasQ = ing.some(i => i.q != null);
   if (hasQ && !(base > 0)) { toast("몇 인분(또는 몇 kg) 기준인지 넣어 주세요. 그래야 양을 바꿀 때 재료가 계산돼요."); const bb = $("#basein"); if (bb) { bb.scrollIntoView({ block: "center" }); bb.focus(); } return; }
-  const bad = e.ing.find(r => r.h == null && (r.n || "").trim() && r.q !== "" && r.q != null && isNaN(parseFloat(String(r.q).replace(/,/g, "")))); if (bad) { toast(`「${bad.n}」의 양을 숫자로 넣어 주세요.`); return; }
   const r = { id: e.id, name: e.name.trim(), cat: e.cat, tags: e.tags, fav: e.fav, main: (e.bu || "").trim() === "인분" ? "" : (e.main || "").trim(), base: base > 0 ? base : null, bu: (e.bu || "").trim() || "인분", serv: (e.bu || "").trim() !== "인분" && parseFloat(e.serv) > 0 ? parseFloat(e.serv) : null, ing, steps: e.steps.filter(s => s.t.trim()).map(s => s.id ? { t: s.t.trim(), id: s.id } : { t: s.t.trim() }), photos: keepSt(e), main_ph: e.main_ph, src: (e.src || "").trim(), memo: (e.memo || "").trim(), log: e.log || [], created: e.created || Date.now(), from: e.from };
-  (e._removed || []).forEach(id => delPhoto(id));
-  await saveRecipe(r); const wasNew = e.isNew; S.edit = null; delete S.amt[r.id];
+  D.set.pdel = D.set.pdel || {}; (e._removed || []).forEach(id => { D.set.pdel[id] = Date.now(); delPhoto(id); });
+  let rr = r; const cur = !e.isNew && e._o && D.recipes.find(x => x.id === r.id);   /* 12-09 레드팀 R1: 고치는 동안 다른 기기에서 바뀐 것(동기화)을 덮지 않고 합침 */
+  if (cur && !sameT(cur, e._o, "r")) { r.updated = Date.now() + 1; rr = mergeObj(r, cur, e._o, "r"); rr.photos = rr.photos.filter(q => !(e._removed || []).includes(q.id)); setTimeout(() => toast("고치는 동안 다른 기기에서 바뀐 내용도 함께 남겼어요."), 900); }
+  if (rgN) setTimeout(() => toast(`범위(예: 2~3)는 앞 숫자로 계산하고 원래 표기는 메모에 남겼어요.`), 1800);
+  await saveRecipe(rr); const wasNew = e.isNew; S.edit = null; delete S.amt[r.id];
   if (wasNew) { hist.pop(); } S.rid = r.id; S.scr = "detail"; render(true); toast(wasNew ? "레시피를 저장했어요." : "고쳤어요.");
 }
 function addTags(v) { v.split(/[,，#\s]+/).map(t => t.trim()).filter(Boolean).forEach(t => { if (!S.edit.tags.includes(t)) S.edit.tags.push(t); }); }
@@ -1780,13 +1807,13 @@ function scrSet() {
     ${mobileBox()}
     <div class="lbl"><span>백업 파일</span></div>
     <button class="row" data-backup>${IC.save}<div class="t"><b>백업 만들기</b><small>레시피 ${D.recipes.length}개 · 사진 ${D.recipes.reduce((a, r) => a + (r.photos || []).length, 0)}장 · 장보기 ${D.shops.length}개를 파일 하나로${IS_MOBILE() ? " → 카톡 나에게 · 드라이브 · 파일 앱" : ""}<br>마지막 백업: ${lb ? ymdw(lb) : "없음"} · ${bkHint()}</small></div></button>
-    <button class="row" data-bkrs>${IC.copy}<div class="t"><b>백업에서 되살리기</b><small>${BKUP.info().dir ? `백업 폴더에서 최근 백업을 골라요.` : "백업 폴더를 고르면 가장 최근 백업을 찾아 줘요(파일을 직접 골라도 돼요)."} 같은 레시피는 더 최근 것으로.</small></div></button>
+    <button class="row" data-bkrs>${IC.copy}<div class="t"><b>백업에서 되살리기</b><small>${BKUP.info().dir ? `백업 폴더에서 최근 백업을 골라요.` : "백업 폴더를 고르면 가장 최근 백업을 찾아 줘요(파일을 직접 골라도 돼요)."} 지금과 다른 레시피를 보여 주고, 고른 것만 백업 때로 되돌려요.</small></div></button>
     <button class="row" data-bkset>${IC.folder}<div class="t"><b>백업 설정</b><small>백업 폴더 · 알림 주기(3 · 7 · 14 · 30일)${bkPathRow()}</small></div></button>
     <div class="lbl"><span>정리</span></div>
     <button class="row" data-sheet="cats">${IC.book}<div class="t"><b>분류 관리</b><small>${(D.cats || []).map(esc).join(" · ") || "없음"}</small></div></button>
     <button class="row" data-sheet="tags"><span class="hs">#</span><div class="t"><b>태그 관리</b><small>${allTags().length}개 · 이름 바꾸기 · 지우기</small></div></button>
     ${helpBox()}`)}
-    ${DEV === "pc" ? "" : `<div class="foot">레시피 노트 v${VER} · 내 기기${D.dir ? " · 저장 폴더" : ""}${gdOn() ? " · 내 구글 드라이브" : ""}에만 저장돼요 · 가입 · 서버 없음<br>만든 곳: <a href="https://luvbong.tistory.com" target="_blank" rel="noopener">Blog J — luvbong.tistory.com</a></div>`}
+    ${DEV === "pc" ? "" : `<div class="foot">레시피 노트 v${VER}(${BUILD} 판) · 내 기기${D.dir ? " · 저장 폴더" : ""}${gdOn() ? " · 내 구글 드라이브" : ""}에만 저장돼요 · 가입 · 서버 없음<br>만든 곳: <a href="https://luvbong.tistory.com" target="_blank" rel="noopener">Blog J — luvbong.tistory.com</a></div>`}
   </div>`;
 }
 const IS_MOBILE = () => IOS || ANDROID;
@@ -1796,7 +1823,13 @@ const IS_MOBILE = () => IOS || ANDROID;
 const stHead = () => S.welRest ? `<b class="sht">예전 자료를 가져왔어요 — 이 기기에서 저장할 곳만 골라 주세요</b>` : `<b class="sht">레시피를 어디에 저장할까요?</b>`;
 function sheetHtml() {
   const k = S.sheet; let h = "";
-  if (k === "new") h = `<b class="sht">레시피 넣기</b>
+  if (k === "fbad") h = `<b class="sht">저장 폴더의 레시피노트.json을 읽지 못했어요</b><p class="hint">파일이 끝까지 쓰이지 않았거나(쓰는 도중 꺼짐 · 클라우드 폴더가 덜 받음) 깨졌어요. <b>폴더 안 파일과 사진은 그대로 두었고, 이 폴더에는 쓰지 않고 멈췄어요.</b>${D.fbad && D.fbad.msg ? `<br><small>(${esc(D.fbad.msg)})</small>` : ""}</p>
+    <button class="opt" data-fbretry><span class="ic">${IC.folder}</span><span><b>다시 읽어 보기</b><small>클라우드 폴더가 아직 받는 중이었다면 잠시 뒤 다시 누르세요</small></span></button>
+    <button class="opt" data-fbbk><span class="ic">${IC.file}</span><span><b>백업 파일로 되살리기</b><small>「레시피노트_백업_….zip」이 있으면 먼저 이것을 권해요</small></span></button>
+    <button class="opt" data-fbfresh><span class="ic">${IC.save}</span><span><b>못 읽은 파일은 이름을 바꿔 두고, 이 기기 내용으로 새로 시작</b><small>「레시피노트_못읽음_날짜.json」으로 남기고 이 기기의 레시피 ${D.recipes.length}개를 새로 저장해요(사진 파일은 그대로)</small></span></button>
+    <button class="opt" data-pickown><span class="ic">${IC.folder}</span><span><b>다른 폴더 고르기</b><small>이 폴더는 그대로 두고 다른 폴더에 저장해요</small></span></button>`;
+  else if (k === "rsel") h = rselHtml();
+  else if (k === "new") h = `<b class="sht">레시피 넣기</b>
     <label class="opt"><span class="ic">${IC.doc}</span><span><b>레시피 사진으로 넣기</b><small>종이 레시피 · 캡처 사진을 올리고, 글은 나중에(안 적어도 돼요)</small></span><input type="file" accept="image/*" multiple hidden data-newph="recipe"></label>
     <label class="opt"><span class="ic">${IC.cam}</span><span><b>음식 사진으로 넣기</b><small>다 만든 음식 사진을 대표로 올리고 재료 · 순서 적기</small></span><input type="file" accept="image/*" multiple hidden data-newph="food"></label>
     <button class="opt" data-newtext><span class="ic">${IC.pen}</span><span><b>직접 쓰기</b><small>재료 · 순서를 적어요. 영상 설명란 글을 붙여 넣어도 돼요</small></span></button>
@@ -1957,44 +1990,89 @@ async function readZip(buf) {
     out[name] = data; q += 46 + nl + el + cl; }
   return out;
 }
-function exportObj() { return { kind: "bj-recipe-note", v: 1, app: "레시피 노트 " + VER, savedAt: D.set.savedAt || Date.now(), recipes: D.recipes, shops: D.shops, cats: D.cats || [], catsAt: D.set.catsAt || 0, pantryAt: D.set.pantryAt || 0, pantry: D.pantry, gone: D.set.gone || {}, set: { lv: D.set.lv, sort: D.set.sort, offOn: D.set.offOn } }; }
+function exportObj() { const live = new Set([...D.recipes, ...D.shops].map(x => x.id)), gone = {}; for (const [k, v] of Object.entries(D.set.gone || {})) if (!live.has(k)) gone[k] = v;
+  return { kind: "bj-recipe-note", v: 1, app: "레시피 노트 " + VER, savedAt: D.set.savedAt || Date.now(), recipes: D.recipes, shops: D.shops, cats: D.cats || [], catsAt: D.set.catsAt || 0, pantryAt: D.set.pantryAt || 0, pantry: D.pantry, gone, set: { lv: D.set.lv, sort: D.set.sort, offOn: D.set.offOn } }; }
 async function savePantry() { D.set.pantryAt = Date.now(); await setMeta("set", D.set).catch(() => {}); await saveMeta(); }
 async function saveCats() { D.set.catsAt = Date.now(); await setMeta("set", D.set).catch(() => {}); await saveMeta(); }
 async function getPh(id, getPhoto) { if (PURL[id]) return false; try { const b = await getPhoto(id); if (!b) return false; const th = await shrink(b, 420, 0.8); await putO("photos", { id, blob: b, th }); PURL[id] = { f: URL.createObjectURL(b), t: URL.createObjectURL(th) }; return true; } catch (e) { return false; } }
 const okId = v => typeof v === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(v), clean = v => typeof v === "string" ? v.replace(/[<>"]/g, "") : v;
 function sanitize(o) { /* 백업 · 드라이브 · 폴더에서 온 자료는 id 모양과 단위 글자를 확인하고 받음 */
-  o.recipes = (Array.isArray(o.recipes) ? o.recipes : []).filter(r => r && okId(r.id)).map(r => ({ ...r, photos: (r.photos || []).filter(p => p && okId(p.id)).map(p => { const q = { ...p }; delete q.st; const st = Array.isArray(p.st) ? p.st.filter(okSt).slice(0, 60) : []; if (st.length) q.st = st; return q; }), steps: (r.steps || []).filter(s => s && typeof s.t === "string").map(s => okSt(s.id) ? { t: s.t, id: s.id } : { t: s.t }), main_ph: okId(r.main_ph) ? r.main_ph : null, ing: (r.ing || []).map(i => i && i.h == null ? { ...i, u: clean(i.u || "") } : i), log: (r.log || []).filter(l => l && okId(l.id)), updated: +r.updated || 0, created: +r.created || 0 }));
+  o.recipes = (Array.isArray(o.recipes) ? o.recipes : []).filter(r => r && okId(r.id)).map(r => ({ ...r, photos: (r.photos || []).filter(p => p && okId(p.id)).map(p => { const q = { ...p }; delete q.st; const st = Array.isArray(p.st) ? p.st.filter(okSt).slice(0, 60) : []; if (st.length) q.st = st; return q; }), steps: (r.steps || []).filter(s => s && typeof s.t === "string").map(s => okSt(s.id) ? { t: s.t, id: s.id } : { t: s.t }), main_ph: okId(r.main_ph) ? r.main_ph : null, ing: (r.ing || []).map(i => i && i.h == null ? { ...i, u: clean(i.u || "") } : i), log: (r.log || []).filter(l => l && okId(l.id)).map(l => ({ ...l, d: /^\d{4}-\d{2}-\d{2}$/.test(l.d || "") ? l.d : "" })), cat: typeof r.cat === "string" ? clean(r.cat).slice(0, 30) : "", bu: typeof r.bu === "string" ? clean(r.bu).slice(0, 10) : "인분", updated: +r.updated || 0, created: +r.created || 0 }));   /* 12-09 Y1 */
   o.shops = (Array.isArray(o.shops) ? o.shops : []).filter(s => s && okId(s.id)).map(s => ({ ...s, items: (s.items || []).map(e => ({ ...e, u: clean(e.u || "") })), extra: (s.extra || []).map(e => ({ ...e, u: clean(e.u || "") })), updated: +s.updated || 0 }));
   const g = {}; Object.entries(o.gone || {}).forEach(([k, t]) => { if (okId(k)) g[k] = +t || 0; }); o.gone = g; return o; }
-async function importData(o, getPhoto) {
-  if (!o || o.kind !== "bj-recipe-note") throw new Error("레시피 노트 백업이 아니에요"); sanitize(o);
-  let nr = 0, np = 0; const fresh = !D.recipes.length;
-  const gone = o.gone || {}; D.set.gone = D.set.gone || {};
-  for (const [id, t] of Object.entries(gone)) { if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t;
-    const ex = D.recipes.find(x => x.id === id); if (ex && (ex.updated || 0) < t) { for (const p of ex.photos || []) await delPhoto(p.id); D.recipes = D.recipes.filter(x => x.id !== id); await delO("recipes", id).catch(() => {}); nr++; }
-    const sx = D.shops.find(x => x.id === id); if (sx && (sx.updated || 0) < t) { D.shops = D.shops.filter(x => x.id !== id); await delO("shops", id).catch(() => {}); } }
-  for (const r of o.recipes || []) { if ((D.set.gone[r.id] || 0) >= (r.updated || 0)) continue; const ex = D.recipes.find(x => x.id === r.id); if (ex && (ex.updated || 0) >= (r.updated || 0)) continue;
-    for (const p of r.photos || []) if (await getPh(p.id, getPhoto)) np++;
-    /* 사진을 받는 동안 이 기기에서 더 새로 고쳤으면 그대로 둠 */
-    const cur = D.recipes.find(x => x.id === r.id); if (cur && (cur.updated || 0) >= (r.updated || 0)) continue;
-    if (cur) for (const p of cur.photos || []) if (!(r.photos || []).some(x => x.id === p.id)) {
-      /* 11-01 동기화 점검: 아직 드라이브에 못 올린 새 사진(마지막 동기화 뒤에 넣은 것 = 다른 기기가 본 적 없음)은 지우지 말고 받은 쪽에 붙여 둠 */
-      if (typeof GD !== "undefined" && GD.importing && GD.files && !GD.files[p.id + ".jpg"] && parseInt(String(p.id).slice(1, 9), 36) > (D.set.gdLast || 0)) { r.photos = [...(r.photos || []), p]; r.updated = Date.now(); continue; }
-      await delPhoto(p.id); }
-    const i = D.recipes.findIndex(x => x.id === r.id); if (i >= 0) D.recipes[i] = r; else D.recipes.push(r); await putO("recipes", r); nr++; }
-  /* 전에 못 받은 사진(아직 안 올라왔거나 받다 끊긴 것)을 다시 받아 봄 */
-  for (const r of D.recipes) for (const p of r.photos || []) if (!PURL[p.id] && await getPh(p.id, getPhoto)) np++;
-  for (const s of o.shops || []) { if ((D.set.gone[s.id] || 0) >= (s.updated || 0)) continue; const i = D.shops.findIndex(x => x.id === s.id); if (i < 0) { D.shops.push(s); await putO("shops", s); } else if ((s.updated || 0) > (D.shops[i].updated || 0)) { D.shops[i] = s; await putO("shops", s); } }
+
+/* ═════ 12-09 레드팀 R1 · Y4: 레시피 · 장보기 안에서 항목별로 합치기(3방향 — 여행 노트 12-08과 같은 방식) ═════
+   L = 이 기기 · R = 받은 것 · B = 지난번 그곳(드라이브 · 폴더)에 써 둔 것(없으면 null)
+   · 한쪽만 바뀐 칸은 바뀐 쪽, 둘 다 바뀐 칸만 나중에 고친 쪽(예전: 레시피 통째로 나중 것 — 별표 하나가 PC의 재료 · 사진을 지움)
+   · 사진 · 만든 기록은 하나하나(id), 장보기 품목은 하나하나(key) · 체크는 품목마다
+   · 「없음」은 B에 있었고 다른 쪽이 그대로일 때만 지운 것. B가 없으면 지우지 않고 모두 남김(사진은 사용자가 뺀 기록 pdel이 있을 때만) */
+const MG = { r: { lists: { photos: "id", log: "id" }, maps: {} }, s: { lists: { items: "key", extra: "key", have: "n" }, maps: { done: 1 } } };
+const normX = (x, k) => { try { const o = JSON.parse(JSON.stringify(x)); return k === "r" ? sanitize({ recipes: [o] }).recipes[0] : sanitize({ shops: [o] }).shops[0]; } catch (e) { return x; } };
+const sameT = (a, b, k) => !!(a && b) && jc(normX(a, k)) === jc(normX(b, k));
+function mg3(l, r, b, lNew) {   /* 값은 jc 글자 또는 undefined → "L" | "R" */
+  if (l === r) return "L";
+  if (b === undefined) { if (l === undefined) return "R"; if (r === undefined) return "L"; return lNew ? "L" : "R"; }
+  if (l === b) return "R"; if (r === b) return "L";
+  if (l === undefined) return "R"; if (r === undefined) return "L";   /* 한쪽은 지우고 한쪽은 고침 → 고친 쪽 */
+  return lNew ? "L" : "R";
+}
+function mgList(Lo, Ro, Ln, Rn, Bn, lNew, idk, drop) {
+  const key = x => x && x[idk], ix = a => new Map((a || []).map(x => [key(x), x])), lo = ix(Lo), ro = ix(Ro), ln = ix(Ln), rn = ix(Rn), bn = Bn ? ix(Bn) : null, cj = v => v === undefined ? undefined : jc(v), out = [], seen = new Set();
+  for (const x of (lNew ? [...(Lo || []), ...(Ro || [])] : [...(Ro || []), ...(Lo || [])])) { const id = key(x); if (id == null || seen.has(id)) continue; seen.add(id);
+    if (drop && drop(id) && !lo.has(id)) continue;
+    const w = mg3(cj(ln.has(id) ? ln.get(id) : lo.get(id)), cj(rn.has(id) ? rn.get(id) : ro.get(id)), bn ? cj(bn.get(id)) : undefined, lNew);
+    const v = w === "L" ? lo.get(id) : ro.get(id); if (v !== undefined) out.push(v); }
+  return out;
+}
+function mergeObj(L, R, B, kind) {
+  const S2 = MG[kind], lNew = (L.updated || 0) >= (R.updated || 0), Ln = normX(L, kind), Rn = normX(R, kind), Bn = B ? normX(B, kind) : null, o = {}, cj = v => v === undefined ? undefined : jc(v), pd = D.set.pdel || {};
+  for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) { if (k === "updated" || k === "created" || k[0] === "_") continue;
+    if (S2.lists[k]) { o[k] = mgList(L[k], R[k], Ln[k], Rn[k], Bn && Bn[k], lNew, S2.lists[k], k === "photos" ? id => !!pd[id] : null); continue; }
+    if (S2.maps[k]) { const a = L[k] || {}, b = R[k] || {}, c = Bn && Bn[k] || null, m = {}; for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) { const w = mg3(cj(a[kk]), cj(b[kk]), c ? cj(c[kk]) : undefined, lNew), v = w === "L" ? a[kk] : b[kk]; if (v !== undefined) m[kk] = v; } o[k] = m; continue; }
+    const sv = (n, x) => cj(n && n[k] !== undefined ? n[k] : x[k]), w = mg3(sv(Ln, L), sv(Rn, R), Bn ? sv(Bn, B) : undefined, lNew), v = w === "L" ? L[k] : R[k]; if (v !== undefined) o[k] = v; }
+  o.id = L.id; if (L.created != null || R.created != null) o.created = L.created != null ? L.created : R.created;
+  if (kind === "r" && o.main_ph && !(o.photos || []).some(q => q.id === o.main_ph)) o.main_ph = null;
+  o.updated = Math.max(L.updated || 0, R.updated || 0); return o;
+}
+const baseOf = ex => { const b = { r: {}, s: {}, p: (ex.pantry || []).slice() }; for (const r of ex.recipes || []) b.r[r.id] = normX(r, "r"); for (const s of ex.shops || []) b.s[s.id] = normX(s, "s"); return b; };
+async function importData(o, getPhoto, opt = {}) {
+  if (!o || o.kind !== "bj-recipe-note" || !Array.isArray(o.recipes)) throw Object.assign(new Error("레시피 노트 파일이 아니에요"), { code: "BADJSON" }); sanitize(o);
+  const base = opt.base || null, now = Date.now(); let nr = 0, np = 0; const back = [], fresh = !D.recipes.length;
+  D.set.gone = D.set.gone || {}; D.set.pdel = D.set.pdel || {}; const gone = o.gone || {};
+  /* ① 다른 기기에서 지운 레시피 · 장보기 — 이 기기 것이 지난번 그대로일 때만 지움(그 뒤 고쳤으면 남기고 알림) */
+  for (const [id, t] of Object.entries(gone)) {
+    if (o.recipes.some(r => r.id === id) || o.shops.some(s => s.id === id)) continue;
+    const ex = D.recipes.find(x => x.id === id), sx = D.shops.find(x => x.id === id);
+    if (!ex && !sx) { if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; continue; }
+    if (ex) { const B = base && base.r[id]; if (B ? sameT(ex, B, "r") : (ex.updated || 0) < t) { for (const q of ex.photos || []) { D.set.pdel[q.id] = now; await delPhoto(q.id); } D.recipes = D.recipes.filter(x => x.id !== id); await delO("recipes", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; nr++; } else back.push(ex.name || "레시피"); }
+    if (sx) { const B = base && base.s[id]; if (B ? sameT(sx, B, "s") : (sx.updated || 0) < t) { D.shops = D.shops.filter(x => x.id !== id); await delO("shops", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; } } }
+  /* ② 받은 레시피 — 이 기기에 있으면 칸 · 사진 · 만든 기록별로 합침 */
+  for (const r of o.recipes) { const cur = D.recipes.find(x => x.id === r.id), B = base && base.r[r.id];
+    if (!cur) { const g = D.set.gone[r.id];
+      if (g) { if (B ? sameT(r, B, "r") : (r.updated || 0) <= g) continue; delete D.set.gone[r.id]; for (const q of r.photos || []) delete D.set.pdel[q.id]; if (typeof GD !== "undefined") (GD.untrash = GD.untrash || []).push(...(r.photos || []).map(q => q.id)); back.push(r.name || "레시피"); }
+      D.recipes.push(r); await putO("recipes", r); nr++; continue; }
+    const m = mergeObj(cur, r, B, "r"), drop = new Set([...(cur.photos || []), ...(r.photos || [])].map(q => q.id).filter(id => !m.photos.some(x => x.id === id)));
+    for (const id of drop) { D.set.pdel[id] = now; if ((cur.photos || []).some(q => q.id === id)) await delPhoto(id); }
+    if (!sameT(m, cur, "r")) { const i = D.recipes.findIndex(x => x.id === r.id); D.recipes[i] = m; await putO("recipes", m); nr++; } }
+  /* 사진: 없는 것만 받음(전에 못 받은 것도 다시) */
+  for (const r of D.recipes) for (const q of r.photos || []) if (!PURL[q.id] && await getPh(q.id, getPhoto)) np++;
+  /* ③ 장보기 — 품목 · 체크 하나하나(Y4) */
+  for (const s of o.shops) { const cur = D.shops.find(x => x.id === s.id), B = base && base.s[s.id];
+    if (!cur) { const g = D.set.gone[s.id]; if (g) { if (B ? sameT(s, B, "s") : (s.updated || 0) <= g) continue; delete D.set.gone[s.id]; } D.shops.push(s); await putO("shops", s); continue; }
+    const m = mergeObj(cur, s, B, "s"); if (!sameT(m, cur, "s")) { const i = D.shops.findIndex(x => x.id === s.id); D.shops[i] = m; await putO("shops", m); } }
   D.shops.sort((a, b) => (b.created || "").localeCompare(a.created || ""));
   /* 분류: 나중에 고친 쪽을 그대로 씀(합치면 지운 · 이름 바꾼 분류가 되살아남) */
   if (o.cats && ((fresh && o.cats.length && !D.set.catsAt) || (o.catsAt || 0) > (D.set.catsAt || 0))) { D.cats = o.cats.slice(); if (o.catsAt) D.set.catsAt = o.catsAt; }
-  else if (o.cats && (D.set.catsAt || 0) <= 1 && (o.catsAt || 0) >= 1 && JSON.stringify(o.cats) !== JSON.stringify(D.cats)) { /* 11-01: 두 기기 모두 기본 세트만 고른 상태 → 드라이브 것 + 이 기기 레시피가 쓰는 분류만 덧붙임(두 세트가 섞이지 않게) */
+  else if (o.cats && (D.set.catsAt || 0) <= 1 && (o.catsAt || 0) >= 1 && JSON.stringify(o.cats) !== JSON.stringify(D.cats)) {
     const used = new Set(D.recipes.map(r => r.cat).filter(Boolean)); D.cats = o.cats.slice(); used.forEach(c => { if (!D.cats.includes(c)) D.cats.push(c); }); D.set.catsAt = 1; }
   else if (o.cats && !o.catsAt && !D.set.catsAt) { D.cats = D.cats || []; o.cats.forEach(c => { if (!D.cats.includes(c)) D.cats.push(c); }); }
-  /* 있는 재료 목록도 나중에 고친 쪽을 씀(합치면 지운 재료가 되살아남) */
-  if (o.pantry && (o.pantryAt || 0) > (D.set.pantryAt || 0)) { D.pantry = o.pantry.slice(); D.set.pantryAt = o.pantryAt; }
-  else if (!o.pantryAt && !D.set.pantryAt) (o.pantry || []).forEach(p => { if (!D.pantry.includes(p)) D.pantry.push(p); });
-  await saveMeta(); return { nr, np };
+  /* 있는 재료: 기준이 있으면 하나하나 3방향(한쪽이 넣고 한쪽이 지운 것 모두 맞게), 없으면 예전처럼 */
+  if (Array.isArray(o.pantry)) { if (base && Array.isArray(base.p)) { const W = a => (a || []).map(n => ({ n })), out = mgList(W(D.pantry), W(o.pantry), W(D.pantry), W(o.pantry), W(base.p), (D.set.pantryAt || 0) >= (o.pantryAt || 0), "n").map(x => x.n); if (jc(out) !== jc(D.pantry)) D.pantry = out; D.set.pantryAt = Math.max(D.set.pantryAt || 0, o.pantryAt || 0); }
+    else if ((o.pantryAt || 0) > (D.set.pantryAt || 0)) { D.pantry = o.pantry.slice(); D.set.pantryAt = o.pantryAt; }
+    else if (!o.pantryAt && !D.set.pantryAt) o.pantry.forEach(q => { if (!D.pantry.includes(q)) D.pantry.push(q); }); }
+  await setMeta("cats", D.cats).catch(() => {}); await setMeta("pantry", D.pantry).catch(() => {}); await setMeta("set", D.set).catch(() => {});   /* 받기는 touch()를 부르지 않음 — 그래서 받는 중에 고친 것도 「올릴 것」으로 남음 */
+  if (back.length && !opt.quiet) setTimeout(() => toast(`다른 기기에서 지운 것을 이 기기에서 그 뒤에 고쳐서 남겨 두었어요: ${back.slice(0, 3).join(" · ")}${back.length > 3 ? ` 외 ${back.length - 3}개` : ""}`), 300);
+  return { nr, np, back };
 }
 async function bkBlob() {
   const enc = new TextEncoder(), files = [{ name: "recipe-note.json", data: enc.encode(JSON.stringify(exportObj())) }];
@@ -2003,50 +2081,88 @@ async function bkBlob() {
 }
 /* 10-31 제이: 백업 = common/bkup.js (주기 알림 · 백업 폴더 기억 · 그 폴더에서 되살리기) */
 async function makeBackup() { return BKUP.run(); }
-function bkSetup() { return BKUP.setup({ app: "recipe", name: "레시피 노트", prefix: "레시피노트_백업_", make: bkBlob, restore: f => restore(f), count: () => D.recipes.length, dataDir: () => (D.dir && D.dirPerm === "granted" ? D.dir : null), dataPath: () => D.dirPath, dataFull: () => D.dirFull, legacyLast: () => D.set.lastBackup || 0,
+function bkSetup() { return BKUP.setup({ app: "recipe", name: "레시피 노트", prefix: "레시피노트_백업_", make: bkBlob, note: () => ` · 레시피 ${D.recipes.length}개 · 사진 ${D.recipes.reduce((a, r) => a + (r.photos || []).length, 0)}장`, restore: f => restore(f), count: () => D.recipes.length, dataDir: () => (D.dir && D.dirPerm === "granted" ? D.dir : null), dataPath: () => D.dirPath, dataFull: () => D.dirFull, legacyLast: () => D.set.lastBackup || 0,
   toast, done: async t => { D.set.lastBackup = t; await setMeta("set", D.set).catch(() => {}); if (S.scr === "set") render(); } }); }
 function bkHint() { const I = BKUP.info(); return (I.canDir ? (I.dir ? "백업 폴더에 바로 저장 · 최근 10개 보관" : "처음 한 번 백업 폴더를 정하면 다음부터 누르기만 하면 돼요") : (IS_MOBILE() ? "공유 창 → 「파일에 저장」 · 내 드라이브 · 카톡 나에게 등에 두세요" : "다운로드 폴더에 받아져요")) + ` · ${I.every ? I.every + "일마다 알림" : "알림 꺼짐"}`; }
 function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+/* 12-09 레드팀 O1: 되살리기 = 백업과 다른 레시피 · 장보기를 보여 주고 고른 것만 「백업 내용으로」(예전: 지금 것이 더 새것이면 건너뜀 · 안내 없음) */
 async function restore(file) {
   try { const z = await readZip(await file.arrayBuffer()); const j = z["recipe-note.json"]; if (!j) throw new Error("레시피 노트 백업이 아니에요");
-    const o = JSON.parse(new TextDecoder().decode(j)); D.set.gone = D.set.gone || {};
-    /* 지운 레시피를 백업으로 되살리기 — 지운 기록을 풀고 지금 고친 것으로(다른 기기에도 다시 나타남) */
-    for (const r of o.recipes || []) if (!RR(r.id) && D.set.gone[r.id]) { delete D.set.gone[r.id]; r.updated = Date.now(); }
-    for (const id of (o.recipes || []).map(r => r.id)) if (o.gone) delete o.gone[id];
-    const { nr, np } = await importData(o, async id => z["photos/" + id + ".jpg"] ? new Blob([z["photos/" + id + ".jpg"]], { type: "image/jpeg" }) : null);
-    if (S.sheet === "store" || S.sheet === "storeguide") S.welRest = true;   /* 11-09: 처음 화면 「백업 파일로 되살리기」 뒤 — 새로 쓰는 사람처럼 보이지 않게 */
-    touch(); render(); toast(`레시피 ${nr}개 · 사진 ${np}장을 되살렸어요.`); if (S.sheet === "start") { S.sheet = null; render(); }
+    const o = JSON.parse(new TextDecoder().decode(j)); if (!o || o.kind !== "bj-recipe-note" || !Array.isArray(o.recipes)) throw new Error("레시피 노트 백업이 아니에요"); sanitize(o);
+    const getP = async id => z["photos/" + id + ".jpg"] ? new Blob([z["photos/" + id + ".jpg"]], { type: "image/jpeg" }) : null;
+    const rows = [...o.recipes.map(r => ({ k: "r", x: r, cur: D.recipes.find(y => y.id === r.id) })), ...o.shops.map(s => ({ k: "s", x: s, cur: D.shops.find(y => y.id === s.id) }))].map(w => ({ ...w, st: !w.cur ? "gone" : sameT(w.cur, w.x, w.k) ? "same" : "diff" })).filter(w => w.st !== "same");
+    if (S.sheet === "store" || S.sheet === "storeguide") S.welRest = true;
+    if (!rows.length) { if (o.pantry && !D.pantry.length) { D.pantry = o.pantry.slice(); await savePantry(); } return toast(`백업의 레시피 ${o.recipes.length}개가 지금과 같아요 — 바꿀 것이 없어요.`); }
+    S.rsel = { rows, getP, sel: new Set(rows.map(w => w.x.id)), nAll: o.recipes.length, o }; S.rselBack = S.sheet; S.sheet = "rsel"; render();
   } catch (e) { toast("되살리지 못했어요: " + e.message); }
 }
+function rselHtml() { const R = S.rsel; if (!R) return "";
+  const cnt = w => w.k === "r" ? `재료 ${(w.x.ing || []).filter(i => !i.h).length} · 순서 ${(w.x.steps || []).length} · 사진 ${(w.x.photos || []).length}장` : `품목 ${(w.x.items || []).length + (w.x.extra || []).length}`;
+  const cc = w => w.k === "r" ? `재료 ${(w.cur.ing || []).filter(i => !i.h).length} · 순서 ${(w.cur.steps || []).length} · 사진 ${(w.cur.photos || []).length}장` : `품목 ${(w.cur.items || []).length + (w.cur.extra || []).length}`;
+  return `<b class="sht">백업에서 되살리기</b><p class="hint">백업과 지금이 다른 ${R.rows.length}개예요. 고른 것은 백업 내용으로 바꿔요(백업 뒤에 넣은 사진은 그대로 둬요). 다른 기기에도 바뀐 내용이 전해져요.</p>
+    <div class="rsel">${R.rows.map(w => `<label class="rsel-r"><input type="checkbox" data-rsck="${w.x.id}" ${R.sel.has(w.x.id) ? "checked" : ""}><span><b>${w.k === "s" ? "장보기 · " : ""}${esc(w.x.name || "이름 없음")}</b> <i class="${w.st}">${w.st === "gone" ? "지운 것" : "바뀐 것"}</i><small>백업: ${cnt(w)}${w.cur ? ` · 지금: ${cc(w)}` : ""}</small></span></label>`).join("")}</div>
+    <div class="row2"><button class="btn sm" data-close>그만두기</button><button class="btn nv" style="flex:1" data-rsgo ${R.sel.size ? "" : "disabled"}>고른 ${R.sel.size}개를 백업 내용으로</button></div>`; }
+async function restoreApply() { const R = S.rsel; if (!R) return; const now = Date.now(); let n = 0, keepPh = 0; const got = [];
+  D.set.gone = D.set.gone || {}; D.set.pdel = D.set.pdel || {};
+  for (const w of R.rows) { if (!R.sel.has(w.x.id)) continue; const x = JSON.parse(JSON.stringify(w.x)); delete D.set.gone[x.id]; x.updated = now;
+    if (w.k === "r") { if (w.cur) { const extra = (w.cur.photos || []).filter(q => !x.photos.some(y => y.id === q.id)); keepPh += extra.length; x.photos = x.photos.concat(extra); } for (const q of x.photos) delete D.set.pdel[q.id];
+      const i = D.recipes.findIndex(y => y.id === x.id); if (i >= 0) D.recipes[i] = x; else D.recipes.push(x); await putO("recipes", x); got.push(x); }
+    else { const i = D.shops.findIndex(y => y.id === x.id); if (i >= 0) D.shops[i] = x; else D.shops.push(x); await putO("shops", x); }
+    n++; }
+  if (R.o.pantry && !D.pantry.length) { D.pantry = R.o.pantry.slice(); await setMeta("pantry", D.pantry).catch(() => {}); }
+  if (R.o.cats && (!D.cats || !D.cats.length)) { D.cats = R.o.cats.slice(); await setMeta("cats", D.cats).catch(() => {}); }
+  let np = 0, miss = 0; for (const r of got) for (const q of r.photos) { if (PURL[q.id]) continue; if (await getPh(q.id, R.getP)) np++; else miss++; }
+  if (typeof GD !== "undefined") (GD.untrash = GD.untrash || []).push(...got.flatMap(r => r.photos.map(q => q.id)));
+  S.rsel = null; S.sheet = S.rselBack === "start" ? null : S.rselBack || null; await setMeta("set", D.set).catch(() => {}); touch(); render();
+  toast(`${n}개를 백업 내용으로 되돌렸어요 · 사진 ${np}장을 백업에서 꺼냄${miss ? ` · ${miss}장은 백업에 없었어요` : ""}${keepPh ? ` · 백업 뒤에 넣은 사진 ${keepPh}장은 그대로 뒀어요` : ""}.`); }
 
 /* ───────── 저장 폴더 (PC · 안드로이드 크롬) ───────── */
-const FJ = "레시피노트.json", FP = "사진";
-async function readFolder() { try { const fh = await D.dir.getFileHandle(FJ); return JSON.parse(await (await fh.getFile()).text()); } catch (e) { return null; } }
+const FJ = "레시피노트.json", FP = "사진", FTR = "지운 사진";
+/* 12-09 레드팀 R2: 「파일 없음」과 「있는데 못 읽음」을 나눔 — 못 읽으면 그 폴더에는 쓰지도 지우지도 않음(예전: 빈 목록으로 덮고 사진을 모두 지움) */
+async function readFolder(dir) { dir = dir || D.dir; let fh;
+  try { fh = await dir.getFileHandle(FJ); } catch (e) { if (e && e.name === "NotFoundError") return { st: "none" }; if (e && e.name === "NotAllowedError") throw e; return { st: "bad", err: e }; }
+  try { const o = JSON.parse(await (await fh.getFile()).text()); if (!o || o.kind !== "bj-recipe-note" || !Array.isArray(o.recipes)) return { st: "bad", err: new Error("레시피 노트 파일이 아니에요") }; return { st: "ok", o }; }
+  catch (e) { if (e && e.name === "NotAllowedError") throw e; return { st: "bad", err: e }; } }
+const errKo = e => { const m = String((e && e.message) || e || ""); return /JSON|Unexpected|Unterminated|position/i.test(m) ? "파일 내용이 끝까지 쓰이지 않았거나 깨졌어요" : m; };
+function fbadSet(err) { D.fbad = { at: Date.now(), msg: errKo(err) }; S.sheet = "fbad"; try { render(); } catch (e) {} }
 async function folderPhoto(id) { try { const pd = await D.dir.getDirectoryHandle(FP); return await (await pd.getFileHandle(id + ".jpg")).getFile(); } catch (e) { return null; } }
+/* 지울 사진은 바로 지우지 않고 「사진\지운 사진」으로 옮김(이름 앞에 날짜) — 30일 지나면 비움 */
+async function fTrash(pd, n) { const tr = await pd.getDirectoryHandle(FTR, { create: true }), nn = today().replace(/-/g, "") + "_" + n, fh = await pd.getFileHandle(n);
+  if (fh.move) { try { await fh.move(tr, nn); return; } catch (e) {} }
+  const f = await fh.getFile(), o = await tr.getFileHandle(nn, { create: true }), w = await o.createWritable(); await w.write(f); await w.close(); await pd.removeEntry(n); }
+async function fTrashClean(pd) { try { const tr = await pd.getDirectoryHandle(FTR), d = new Date(Date.now() - 30 * 864e5), lim = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  for await (const [n, h] of tr.entries()) { const m = /^(\d{8})_/.exec(n); if (h.kind === "file" && m && m[1] < lim) await tr.removeEntry(n).catch(() => {}); } } catch (e) {} }
 let fwBusy = false, fwAgain = false;
-const FWK = "bj-sync:recipe:fwrote";   /* 11-09: 이 기기가 폴더에 마지막으로 쓴 시각 — 그 뒤에 폴더 파일이 바뀌었으면(다른 PC · 동기화 폴더) 먼저 합침 */
+const FWK = "bj-sync:recipe:fwrote";
+/* 12-09 O2: 쓰기 전에 폴더 파일을 읽어 합침(다른 창 · 다른 PC가 쓴 것) · 못 읽으면 멈춤 · 사진은 사용자가 뺀 기록(pdel)이 있는 것만 「지운 사진」으로 */
 async function folderWrite() {
-  if (!D.dir || D.dirPerm !== "granted") return false; if (fwBusy) { fwAgain = true; return true; } fwBusy = true; let ok = true;
-  try { const fh = await D.dir.getFileHandle(FJ, { create: true }); const w = await fh.createWritable(); await w.write(JSON.stringify(exportObj(), null, 1)); await w.close();
-    const pd = await D.dir.getDirectoryHandle(FP, { create: true }); const have = new Set(); for await (const [n] of pd.entries()) have.add(n);
-    const want = new Set(); for (const r of D.recipes) for (const p of r.photos || []) want.add(p.id + ".jpg");
+  if (!D.dir || D.dirPerm !== "granted") return false; if (D.fbad) return false; if (fwBusy) { fwAgain = true; return true; } fwBusy = true; let ok = true;
+  try { const rd = await readFolder();
+    if (rd.st === "bad") { fbadSet(rd.err); throw Object.assign(new Error("폴더 파일을 읽지 못했어요"), { code: "FBAD" }); }
+    if (rd.st === "ok") { FIMP = true; let r = { nr: 0 }; try { r = await importData(rd.o, folderPhoto, { base: (await getMeta("base:fd")) || null }); } finally { FIMP = false; } if (r.nr || r.np) { if (SYNC) SYNC.markDirty(); try { render(); } catch (e) {} } }
+    const ex = exportObj(), fh = await D.dir.getFileHandle(FJ, { create: true }); const w = await fh.createWritable(); await w.write(JSON.stringify(ex, null, 1)); await w.close();
+    await setMeta("base:fd", baseOf(ex)).catch(() => {});
+    const pd = await D.dir.getDirectoryHandle(FP, { create: true }); const have = new Set(); for await (const [n, h] of pd.entries()) if (h.kind === "file") have.add(n);
+    const want = new Set(); for (const r of D.recipes) for (const q of r.photos || []) want.add(q.id + ".jpg");
     for (const n of want) if (!have.has(n)) { const o = await st("photos", "readonly", s => s.get(n.replace(/\.jpg$/, ""))); if (o) { const f = await pd.getFileHandle(n, { create: true }); const w2 = await f.createWritable(); await w2.write(o.blob); await w2.close(); } }
-    for (const n of have) if (/^p.*\.jpg$/.test(n) && !want.has(n)) await pd.removeEntry(n).catch(() => {});
+    const pdl = D.set.pdel || {}; for (const n of have) if (/^p.*\.jpg$/.test(n) && !want.has(n) && pdl[n.replace(/\.jpg$/, "")]) await fTrash(pd, n).catch(() => {});
+    await fTrashClean(pd);
     try { localStorage.setItem(FWK, String(Date.now())); } catch (e) {}
-  } catch (e) { ok = false; if (e.name === "NotAllowedError") { D.dirPerm = "prompt"; render(); } else console.warn(e); }
+  } catch (e) { ok = false; if (e.name === "NotAllowedError") { D.dirPerm = "prompt"; render(); } else if (e.code !== "FBAD") console.warn(e); }
   fwBusy = false; if (fwAgain) { fwAgain = false; setTimeout(folderWrite, 300); }
   return ok;
 }
-/* 코어의 folder.writeAll — 폴더 파일이 이 기기가 쓴 뒤에 바뀌었으면 먼저 합치고(새것만) 지금 자료 전부를 씀. 드라이브에서 받은 것도 이 길로 폴더에 감 */
+/* 코어의 folder.writeAll — 쓰기 안에서 먼저 읽어 합침 */
 async function folderSyncAll() {
-  if (!D.dir) return;
-  try { const f = await (await D.dir.getFileHandle(FJ)).getFile(), mk = +(localStorage.getItem(FWK) || 0);
-    if (!mk || f.lastModified > mk + 1500) { const o = JSON.parse(await f.text()); await folderImport(o); } }
-  catch (e) { if (e && e.name === "NotAllowedError") throw e; }
+  if (!D.dir) return; if (D.fbad) throw Object.assign(new Error("폴더 파일을 읽지 못해 저장을 멈췄어요"), { name: "Error" });
   const ok = await folderWrite(); if (!ok) throw Object.assign(new Error("폴더에 쓰지 못했어요"), { name: D.dirPerm === "granted" ? "Error" : "NotAllowedError" });
 }
-async function folderImport(o) { FIMP = true; let r = { nr: 0, np: 0 }; try { r = await importData(o, folderPhoto); } finally { FIMP = false; } if ((r.nr || r.np) && SYNC) SYNC.markDirty(); return r; }
-async function syncFromFolder() { const o = await readFolder(); if (o) { const r = await folderImport(o); if (r.nr) toast(`저장 폴더에서 레시피 ${r.nr}개를 불러왔어요.`); } await folderWrite(); render(); }
+async function syncFromFolder() {   /* 12-09 R2: 못 읽으면 쓰지 않고 고르는 창 */
+  D.fbad = null; let nr = 0;
+  try { const rd = await readFolder(); if (rd.st === "bad") { fbadSet(rd.err); return; }
+    if (rd.st === "ok") { FIMP = true; try { const r = await importData(rd.o, folderPhoto, { base: (await getMeta("base:fd")) || null }); nr = r.nr; } finally { FIMP = false; } if (nr) { toast(`저장 폴더에서 레시피 ${nr}개를 불러왔어요.`); if (SYNC) SYNC.markDirty(); } } }
+  catch (e) { if (e && e.name === "NotAllowedError") { D.dirPerm = "prompt"; render(); return; } toast("저장 폴더: " + errKo(e)); render(); return; }
+  await folderWrite(); render(); }
 const hasJson = async h => { try { await h.getFileHandle(FJ); return true; } catch (e) { return false; } };
 const README = "이 폴더는 「레시피 노트」(Blog J 무료 도구)의 저장 폴더예요.\r\n\r\n· 레시피 · 사진 · 장보기가 이 폴더에 자동으로 저장돼요.\r\n· 브라우저 기록(사이트 데이터)을 지웠거나 브라우저를 다시 설치했다면,\r\n  레시피 노트를 열고 「전에 쓰던 폴더 다시 연결」 → 이 폴더를 고르면 그대로 이어져요.\r\n· 새 PC로 옮길 때는 이 폴더를 통째로 복사해 가서 같은 방법으로 고르면 돼요.\r\n· 레시피노트.json 파일과 사진 폴더는 지우거나 고치지 마세요.\r\n\r\nhttps://luvbong.tistory.com\r\n";
 /* 10-31 제이: 연결한 폴더가 어디인지 — 브라우저는 보안상 앞부분(C:\\Users\\…)을 알려 주지 않아서, 고른 폴더부터 보여 줌 */
@@ -2058,8 +2174,8 @@ function dirBlk() {
   const nm = ANDROID ? "휴대폰 폴더" : "PC 폴더", pk = ANDROID ? "data-pickown" : 'data-sheet="store"';
   if (!D.dir) { if (gdOn() && D.set.hideDir) return "";
     return `<div class="stb"><div class="stb-h">${IC.folder}<b>${nm}</b><span class="stb-st">${gdOn() ? "선택" : "추천"}</span></div><p class="stb-n">${gdOn() ? "구글 드라이브에 저장 중이라 없어도 돼요. 이 기기에도 한 벌 더 두고 싶을 때만 연결하세요." : "레시피 · 사진 · 장보기를 폴더에 파일로 저장해요. 브라우저 기록을 지워도 안전해요."}${ANDROID ? "<br>고르는 창: <b>⋮ 또는 「새 폴더」 → 「레시피노트」 → 「이 폴더 사용」 → 「허용」</b>" : ""}</p><div class="row2"><button class="btn sm nv" ${pk}>폴더 연결하기</button>${gdOn() ? `<button class="btn sm" data-hidedir>닫기</button>` : ""}</div></div>`; }
-  const g = D.dirPerm === "granted";
-  return `<div class="stb"><div class="stb-h">${IC.folder}<b>${nm}</b><span class="stb-st ${g ? "ok" : "bad"}">${g ? "연결됨" : "다시 연결 필요"}</span></div>${dirPathRow()}<p class="stb-n">레시피 · 사진 · 장보기를 이 폴더에 자동 저장해요.</p>
+  const g = D.dirPerm === "granted", fb = !!D.fbad;
+  return `<div class="stb"><div class="stb-h">${IC.folder}<b>${nm}</b><span class="stb-st ${g && !fb ? "ok" : "bad"}">${fb ? "읽기 실패 · 멈춤" : g ? "연결됨" : "다시 연결 필요"}</span></div>${dirPathRow()}<p class="stb-n">${fb ? `레시피노트.json을 읽지 못해 이 폴더에는 쓰지 않고 있어요. <button class="lk" data-fbshow>고르기</button>` : "레시피 · 사진 · 장보기를 이 폴더에 자동 저장해요."}</p>
     <div class="row2">${g ? "" : `<button class="btn sm nv" data-dirperm>다시 연결</button>`}<button class="btn sm" data-pickown>다른 폴더로 바꾸기</button><button class="btn sm" data-undir>연결 끊기</button></div></div>`;
 }
 function bkPathRow() { const I = BKUP.info(); return I.canDir && I.dir ? `<code class="bkp">${esc(I.path)}</code>` : ""; }
@@ -2073,11 +2189,13 @@ async function pickDir(rec, again) {
       if (sub && await hasJson(sub)) { target = sub; found = true; }
       else { let empty = true; for await (const [n] of h.entries()) { if (!/^(\.|desktop\.ini$|Thumbs\.db$)/i.test(n)) { empty = false; break; } }
         if ((rec || !empty) && h.name !== "레시피노트") target = await h.getDirectoryHandle("레시피노트", { create: true }); } }
-    D.dir = target; D.dirPerm = "granted"; await setMeta("dir", target).catch(() => {});
+    D.dir = target; D.dirPerm = "granted"; D.fbad = null; await setMeta("dir", target).catch(() => {});
     D.dirPath = target === h ? h.name : h.name + " › " + target.name; await setMeta("dirpath", D.dirPath).catch(() => {}); D.dirFull = ""; await delO("meta", "dirfull").catch(() => {});
     if (!found) { try { const f = await target.getFileHandle("레시피노트_안내.txt", { create: true }); const w = await f.createWritable(); await w.write("\ufeff" + README); await w.close(); } catch (e) {} }
     D.set.storeAsked = true; await setMeta("set", D.set);
+    await delO("meta", "base:fd").catch(() => {});
     await syncFromFolder();
+    if (D.fbad) { await delO("meta", "dir").catch(() => {}); setTimeout(() => { S.sheet = "fbad"; render(); }, 0); return true; }   /* 12-09 Y6: 못 읽은 폴더는 기억하지 않음(다음에 열 때 그 폴더에 쓰지 않게) */
     toast(found ? `「${target.name}」 폴더에 다시 연결했어요.` : `「${target.name}」 폴더에 자동 저장해요.`);
     return true;
   } catch (e) { toast("폴더에 저장하지 못했어요: " + e.message); return false; }
@@ -2181,7 +2299,7 @@ document.addEventListener("click", async e => {
   if (d.u) { const r = RR(S.rid), o = amtState(r); if (o.u !== d.u) S.amt[r.id] = { a: d.u === "포기" ? Math.max(1, Math.round(o.a / KG_PER_HEAD)) : Math.round(o.a * KG_PER_HEAD * 2) / 2, u: d.u }; return render(); }
   if (d.adj) { const a = S.adj[S.rid] = S.adj[S.rid] || { hot: 1, salty: 1, extra: false }; if (d.adj === "extra") a.extra = !a.extra; else a[d.adj] = +d.v; return render(); }
   if (d.fav != null) { const r = RR(S.rid); r.fav = !r.fav; await saveRecipe(r); return render(); }
-  if (d.editr != null) { const r = RR(S.rid); S.edit = JSON.parse(JSON.stringify(r)); S.edit.ing = S.edit.ing.map(i => i.h != null ? i : { ...i, q: i.q == null ? "" : String(i.q) }); if (!S.edit.steps.length) S.edit.steps.push({ t: "" }); if (!S.edit.ing.length) S.edit.ing.push({ n: "", q: "", u: "g" }); S.edit._added = []; S.edit._removed = []; return go("edit"); }
+  if (d.editr != null) { const r = RR(S.rid); S.edit = JSON.parse(JSON.stringify(r)); S.edit.ing = S.edit.ing.map(i => i.h != null ? i : { ...i, q: i.q == null ? "" : String(i.q) }); if (!S.edit.steps.length) S.edit.steps.push({ t: "" }); if (!S.edit.ing.length) S.edit.ing.push({ n: "", q: "", u: "g" }); S.edit._added = []; S.edit._removed = []; S.edit._o = JSON.parse(JSON.stringify(r)); return go("edit"); }
   if (d.copyoff != null) { S.edit = copyOff(RR(S.rid)); S.edit._added = []; return go("edit"); }
   if (d.print != null) return printRecipe(RR(S.rid));
   if (d.make != null) return startMake(S.rid);
@@ -2323,11 +2441,14 @@ let DIRSAVED = false;
   if (db) {
     D.recipes = (await getAll("recipes")) || []; D.shops = ((await getAll("shops")) || []).sort((a, b) => (b.created || "").localeCompare(a.created || ""));
     D.cats = (await getMeta("cats")) || null; D.pantry = (await getMeta("pantry")) || []; Object.assign(D.set, (await getMeta("set")) || {});
-    const ph = (await getAll("photos")) || []; ph.forEach(p => { PURL[p.id] = { f: URL.createObjectURL(p.blob), t: URL.createObjectURL(p.th || p.blob) }; });
+    const ph = (await getAll("photos")) || [];
+    { const used = new Set(D.recipes.flatMap(r => (r.photos || []).map(q => q.id))), old = Date.now() - 864e5; for (const q of ph) { const t = parseInt(String(q.id).slice(1, 9), 36); if (!used.has(q.id) && t > 1.6e12 && t < old) { await delO("photos", q.id).catch(() => {}); q._gone = 1; } } }   /* 12-09 Y2: 저장하지 않고 닫은 고치기 화면의 사진 */
+    ph.forEach(p => { if (p._gone) return; PURL[p.id] = { f: URL.createObjectURL(p.blob), t: URL.createObjectURL(p.th || p.blob) }; });
+    { const lim = Date.now() - 180 * 864e5; for (const k of ["gone", "pdel"]) { const m = D.set[k] || {}; for (const [id, t] of Object.entries(m)) if (!(+t > lim)) delete m[id]; D.set[k] = m; } }   /* 12-09: 지운 기록은 180일 지나면 정리 */
     try { DIRSAVED = !!(await st("meta", "readonly", o => o.getKey("dir"))); } catch (e) {}
     try { D.dirPath = (await getMeta("dirpath")) || ""; D.dirFull = (await getMeta("dirfull")) || ""; D.dir = (await getMeta("dir")) || null; if (D.dir && D.dir.queryPermission) D.dirPerm = await D.dir.queryPermission({ mode: "readwrite" }); } catch (e) { D.dir = null; }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  } else toast("이 브라우저는 저장을 막고 있어요 — 시크릿 창이면 일반 창으로 열어 주세요.");
+  } else { toast("이 브라우저는 저장을 막고 있어요 — 시크릿 창이면 일반 창으로 열어 주세요."); setTimeout(() => { const b = document.createElement("div"); b.className = "nodb"; b.setAttribute("role", "alert"); b.textContent = "이 브라우저는 저장을 막고 있어서 넣는 레시피가 남지 않아요 — 시크릿 창이면 일반 창으로 열어 주세요."; document.body.appendChild(b); }, 0); }   /* 12-09 Y5: 계속 보이는 띠 */
   D.set.offOn = true; /* 공식 레시피 보이기 설정은 없앰 — 늘 보임 */
   /* 11-09: 드라이브 연결 표시 · 저장 폴더(못 읽어도) · 기록 · 저장 위치 고름 중 하나라도 있으면 처음 화면을 띄우지 않음 */
   const canStore = CAN_DIR || (typeof gdHttp === "function" && gdHttp());
@@ -2604,6 +2725,24 @@ const gdHttp = () => /^https?:$/.test(location.protocol) && !/^(file|null)/.test
   }
   W.BJSync = { create, shouldWelcome };
 })(window);
+/* ═════ 12-09 레드팀 ═════ */
+if (BC) BC.onmessage = async ev => { if (!ev.data || ev.data.k !== "data" || !db) return;   /* O2: 다른 창에서 저장하면 이 창도 다시 읽음(예전: 옛 목록 · 지운 기록으로 폴더를 덮음) */
+  try { D.recipes = (await getAll("recipes")) || []; D.shops = ((await getAll("shops")) || []).sort((a, b) => (b.created || "").localeCompare(a.created || "")); D.cats = (await getMeta("cats")) || D.cats; D.pantry = (await getMeta("pantry")) || D.pantry;
+    const s = (await getMeta("set")) || {}; for (const k of ["gone", "pdel"]) { const a = D.set[k] || (D.set[k] = {}); for (const [id, t] of Object.entries(s[k] || {})) if ((a[id] || 0) < t) a[id] = t; }
+    for (const id of Object.keys(D.set.gone || {})) if (D.recipes.some(r => r.id === id) || D.shops.some(x => x.id === id)) delete D.set.gone[id];
+    for (const r of D.recipes) for (const q of r.photos || []) if (!PURL[q.id]) { const o = await st("photos", "readonly", x => x.get(q.id)); if (o) PURL[q.id] = { f: URL.createObjectURL(o.blob), t: URL.createObjectURL(o.th || o.blob) }; }
+    if (!S.sheet && !S.edit && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) render(); } catch (e) {} };
+document.addEventListener("click", async e => { const b = e.target.closest("[data-fbretry],[data-fbfresh],[data-fbbk],[data-fbshow],[data-rsgo],[data-rsck]"); if (!b) return; const d = b.dataset;
+  if (d.fbshow != null) { S.sheet = "fbad"; return render(); }
+  if (d.fbbk != null) { S.sheet = null; render(); return BKUP.restore(); }
+  if (d.fbretry != null) { S.sheet = null; if (D.dirPerm !== "granted") { try { D.dirPerm = await D.dir.requestPermission({ mode: "readwrite" }); } catch (er) {} } await syncFromFolder(); if (!D.fbad) { await setMeta("dir", D.dir).catch(() => {}); toast("이번에는 읽었어요 — 이어서 저장해요."); } return; }
+  if (d.fbfresh != null) { if (!D.dir) return; if (!confirm(`폴더의 레시피노트.json을 「레시피노트_못읽음_날짜.json」으로 바꿔 두고, 이 기기의 레시피 ${D.recipes.length}개로 새로 저장할까요?`)) return;
+    try { if (D.dirPerm !== "granted") D.dirPerm = await D.dir.requestPermission({ mode: "readwrite" }); const n = new Date(), nm = `레시피노트_못읽음_${today().replace(/-/g, "")}_${String(n.getHours()).padStart(2, "0")}${String(n.getMinutes()).padStart(2, "0")}.json`, fh = await D.dir.getFileHandle(FJ), f = await fh.getFile();
+      const o = await D.dir.getFileHandle(nm, { create: true }), w = await o.createWritable(); await w.write(f); await w.close(); await D.dir.removeEntry(FJ);
+      D.fbad = null; await setMeta("dir", D.dir).catch(() => {}); await delO("meta", "base:fd").catch(() => {}); S.sheet = null; await syncFromFolder(); toast(`못 읽은 파일은 「${nm}」로 남겼어요.`); } catch (er) { toast("바꾸지 못했어요: " + errKo(er)); } return; }
+  if (d.rsck) { const R = S.rsel; if (!R) return; if (b.checked) R.sel.add(d.rsck); else R.sel.delete(d.rsck); const g = $("[data-rsgo]"); if (g) { g.disabled = !R.sel.size; g.textContent = `고른 ${R.sel.size}개를 백업 내용으로`; } return; }
+  if (d.rsgo != null) return restoreApply();
+});
 /* ═══ 공통 동기화 붙이기 ═══ */
 const gdLive = () => !!(SYNC && SYNC.live());
 SYNC = BJSync.create({ app: "recipe", clientId: gdCid(), scope: GD_SCOPE,
@@ -2612,7 +2751,7 @@ SYNC = BJSync.create({ app: "recipe", clientId: gdCid(), scope: GD_SCOPE,
   remoteStamp: async () => { const fid = await gdFolder(); const r = await (await gdApi(`files?q=${gq(`'${fid}' in parents and name='레시피노트.json' and trashed=false`)}&fields=files(modifiedTime)`)).json(); return r.files && r.files[0] ? r.files[0].modifiedTime : null; },
   paint: s => { gdPaint(); syBand(s); },
   band: false, autoTap: () => D.set.gdAutoTap !== false, gestureDelay: 400,
-  gestureSkip: "input,label,select,textarea,a[href],[data-gdsync],[data-gdon],[data-gdstart],[data-gdauto],[data-dirperm],[data-pickown],[data-pickrec],[data-welbk],[data-phpaste],[data-sheet=storeguide],.bkx-ov,.bkx-rm",
+  gestureSkip: "input,label,select,textarea,a[href],[data-gdfix],[data-fbretry],[data-fbfresh],[data-gdsync],[data-gdon],[data-gdstart],[data-gdauto],[data-dirperm],[data-pickown],[data-pickrec],[data-welbk],[data-phpaste],[data-sheet=storeguide],.bkx-ov,.bkx-rm",
   folder: { handle: () => D.dir, onPerm: p => { const was = D.dirPerm; D.dirPerm = p; if (was !== p) gdPaint(); }, writeAll: () => folderSyncAll(), name: () => (D.dir && D.dir.name) || "레시피노트" } });
 /* 작은 띠 — 토큰이 쉬는 중이면 「구글 다시 연결」, 폴더 권한이 'prompt'면 「폴더 다시 연결」. 설정 · 처음 화면은 띄우지 않음 */
 function syBand(s) {
@@ -2666,26 +2805,33 @@ async function gdSync(opt = {}) {
   let got = { nr: 0, np: 0 };
   try {
     await gdToken(!!opt.interactive);
-    const files = await gdList(), keep = new Set();
+    let files = await gdList(); const gget = async id => files[id + ".jpg"] ? await gdGet(files[id + ".jpg"].id) : null;
     if (files["레시피노트.json"] && !opt.pushOnly) {
-      const o = JSON.parse(await (await gdGet(files["레시피노트.json"].id)).text());
-      (o.recipes || []).forEach(r => (r.photos || []).forEach(p => keep.add(p.id + ".jpg")));
-      GD.importing = true; try { got = await importData(o, async id => files[id + ".jpg"] ? await gdGet(files[id + ".jpg"].id) : null); } finally { GD.importing = false; }
+      const tx = await (await gdGet(files["레시피노트.json"].id)).text(); let o = null; try { o = JSON.parse(tx); } catch (e) {}
+      if (!o || o.kind !== "bj-recipe-note" || !Array.isArray(o.recipes)) { GD.bad = files["레시피노트.json"].id; throw Object.assign(new Error("드라이브의 레시피노트.json을 읽지 못했어요"), { code: "BADJSON" }); }   /* 12-09 Y3: 올리지 않고 멈춤 + 우리말 안내 · 고칠 단추 */
+      GD.bad = null;
+      GD.importing = true; try { got = await importData(o, gget, { base: (await getMeta("base:gd")) || null }); } finally { GD.importing = false; }
     }
+    /* 되살린 레시피의 사진이 드라이브 휴지통에 있으면 꺼냄 */
+    if ((GD.untrash || []).length) { const ids = [...new Set(GD.untrash)].filter(id => !files[id + ".jpg"]); GD.untrash = []; let n = 0;
+      for (const id of ids) { try { const fid = await gdFolder(); const r = await (await gdApi(`files?q=${gq(`name='${id}.jpg' and '${fid}' in parents and trashed=true`)}&fields=files(id)`)).json(); for (const f of r.files || []) { await gdApi(`files/${f.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: false }) }); n++; } } catch (e) {} }
+      if (n) { files = await gdList(); for (const r of D.recipes) for (const q of r.photos || []) if (!PURL[q.id] && await getPh(q.id, gget)) got.np = (got.np || 0) + 1; } }
     const want = new Set(); for (const r of D.recipes) for (const p of r.photos || []) want.add(p.id + ".jpg");
     /* 10-29: 목록(레시피노트.json)을 사진보다 먼저 씀 — 사진을 올리다 앱을 닫아도 다른 기기에 레시피가 가고, 빠진 사진은 다음 동기화 때 채움(여행 노트와 같은 방식) */
     D.set.savedAt = Date.now();
-    await gdUpload("레시피노트.json", new Blob([JSON.stringify(exportObj())], { type: "application/json" }), "application/json", files["레시피노트.json"] && files["레시피노트.json"].id);
+    const ex = exportObj(); await gdUpload("레시피노트.json", new Blob([JSON.stringify(ex)], { type: "application/json" }), "application/json", files["레시피노트.json"] && files["레시피노트.json"].id);
+    await setMeta("base:gd", baseOf(ex)).catch(() => {});   /* 12-09 R1: 다음 합치기의 기준 */
     let up = 0; for (const n of want) if (!files[n]) { const o = await st("photos", "readonly", s => s.get(n.replace(/\.jpg$/, ""))); if (o) { GD.msg = `사진 올리는 중 ${++up}…`; gdPaint(); await gdUpload(n, o.blob, "image/jpeg"); } }
-    for (const n of Object.keys(files)) if (/^p.*\.jpg$/.test(n) && !want.has(n) && !keep.has(n) && Date.now() - Date.parse(files[n].modifiedTime || 0) > 30 * 60000) await gdApi(`files/${files[n].id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }).catch(() => {});
+    const pdl = D.set.pdel || {};   /* 12-09 R1: 휴지통으로는 사용자가 뺀 기록(pdel)이 있는 사진만 */
+    for (const n of Object.keys(files)) if (/^p.*\.jpg$/.test(n) && !want.has(n) && pdl[n.replace(/\.jpg$/, "")]) await gdApi(`files/${files[n].id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }).catch(() => {});
     if (!D.set.gdEmail) { try { const a = await (await gdApi("about?fields=user(emailAddress)")).json(); if (a && a.user && a.user.emailAddress) { D.set.gdEmail = a.user.emailAddress; } } catch (er) {} }
     D.set.gdLast = Date.now(); D.set.gdOn = true; GD.syncedThisRun = true; GD.silentFail = false; await setMeta("set", D.set);
     GD.msg = got.nr || got.np ? `동기화했어요 — 받은 레시피 ${got.nr}개 · 사진 ${got.np}장` : "동기화했어요";
     if (opt.toast !== false) toast(GD.msg);
     if (got.nr || got.np) render();
     if (D.cats != null && S.sheet === "start") { S.sheet = null; render(); } else if (D.cats == null && !S.sheet) { S.sheet = "start"; render(); }
-  } catch (e) { const auth = e && (e.status === 401 || e.code === "NEED_GESTURE"); GD.msg = ""; GD.err = auth ? "" : e.message;
-    if (opt.toast !== false) toast(auth ? "구글 연결이 쉬는 중이에요 — 「구글 다시 연결」을 눌러 주세요." : "구글 드라이브: " + e.message);
+  } catch (e) { const auth = e && (e.status === 401 || e.code === "NEED_GESTURE"), bad = e && e.code === "BADJSON"; GD.msg = ""; GD.err = auth ? "" : bad ? "드라이브의 레시피노트.json을 읽지 못해 올리지 않고 멈췄어요. 아래 「이 기기 내용으로 새로 올리기」를 누르면 옛 파일은 이름을 바꿔 남겨 두고 새로 올려요(백업 파일이 있으면 먼저 「백업에서 되살리기」)." : errKo(e);
+    if (opt.toast !== false || bad) toast(auth ? "구글 연결이 쉬는 중이에요 — 「구글 다시 연결」을 눌러 주세요." : "구글 드라이브: " + (bad ? "레시피노트.json을 읽지 못했어요 — 설정에서 확인해 주세요" : errKo(e)));
     if (!auth && D.cats == null && !S.sheet) { S.sheet = "start"; render(); }   /* 10-29: 드라이브 연결 기기는 동기화 뒤에만 분류를 물음(연결이 쉬는 중이면 묻지 않음) */
     if (opt.fromCore) { GD.busy = false; gdPaint(); throw e; } }
   GD.busy = false; gdPaint(); if (GD.again) { GD.again = false; setTimeout(() => SYNC.run("again"), 500); }
@@ -2700,7 +2846,7 @@ function gdBox() { /* 10-31 제이: 저장 위치 — 칸별로 나눠 짧게 */
   return `<div class="stb" id="gdbox"><div class="stb-h">${IC.link}<b>구글 드라이브</b><span class="stb-st ${on ? "ok" : "wn"}">${on ? "연결됨" : "연결 안 됨"}</span></div>
     ${on ? `<dl class="stb-kv">${D.set.gdEmail ? `<dt>계정</dt><dd>${esc(D.set.gdEmail)}</dd>` : ""}<dt>폴더</dt><dd>내 드라이브 › ${GDF}</dd><dt>마지막</dt><dd>${gdAgo(D.set.gdLast)}${live ? " · 고칠 때마다 자동으로 올려요" : ""}</dd></dl>`
       : `<p class="stb-n">휴대폰 · PC에서 같은 구글 계정으로 연결하면 같은 레시피를 함께 써요. 이 앱은 내 드라이브의 「${GDF}」 폴더만 볼 수 있어요.<br>구글 창에 「Google에서 확인하지 않은 앱」이 뜨면 「고급」 → 「레시피노트(으)로 이동」.</p>`}
-    ${GD.msg ? `<p class="stb-n"><b class="url">${esc(GD.msg)}</b></p>` : ""}${GD.err ? `<p class="stb-n" style="color:var(--red)">${esc(GD.err)}</p>` : ""}
+    ${GD.msg ? `<p class="stb-n"><b class="url">${esc(GD.msg)}</b></p>` : ""}${GD.err ? `<p class="stb-n" style="color:var(--red)">${esc(GD.err)}</p>` : ""}${GD.bad ? `<div class="row2"><button class="btn sm nv" data-gdfix>이 기기 내용으로 새로 올리기</button></div>` : ""}
     ${!gdCid() ? `<div class="addl"><input class="inp" id="gdcid" placeholder="OAuth 클라이언트 ID (….apps.googleusercontent.com)" value=""><button class="btn sm" data-gdcid>넣기</button></div>` : ""}
     ${on ? `<label class="gdauto"><input type="checkbox" data-gdauto ${D.set.gdAutoTap === false ? "" : "checked"}> 열 때 자동 동기화</label>` : ""}
     <div class="row2">${on ? `<button class="btn sm nv" data-gdsync ${GD.busy ? "disabled" : ""}>지금 동기화</button><button class="btn sm" data-gdoff>연결 끊기</button>` : `<button class="btn sm nv" data-gdon ${!gdCid() || GD.busy ? "disabled" : ""}>구글 드라이브 연결</button>`}</div></div>`;
@@ -2714,7 +2860,9 @@ const gdBar = () => "";
 
 /* 누르기 */
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-gdon],[data-gdstart],[data-gdsync],[data-gdoff],[data-gdcid]"); if (!t) return; const d = t.dataset;
+  const t = e.target.closest("[data-gdon],[data-gdstart],[data-gdsync],[data-gdoff],[data-gdcid],[data-gdfix]"); if (!t) return; const d = t.dataset;
+  if (d.gdfix != null) { if (!GD.bad || !confirm("드라이브의 레시피노트.json을 「레시피노트_못읽음_날짜.json」으로 이름을 바꿔 두고, 이 기기의 레시피로 새로 올릴까요?\n(드라이브의 사진은 그대로예요)")) return;
+    try { await gdToken(true); const n = new Date(), nm = `레시피노트_못읽음_${today().replace(/-/g, "")}_${String(n.getHours()).padStart(2, "0")}${String(n.getMinutes()).padStart(2, "0")}.json`; await gdApi(`files/${GD.bad}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nm }) }); GD.bad = null; GD.err = ""; GD.files = null; await delO("meta", "base:gd").catch(() => {}); toast(`옛 파일은 「${nm}」로 남겼어요. 새로 올려요.`); GD.toastNext = true; return SYNC.run("button"); } catch (er) { toast("바꾸지 못했어요: " + errKo(er)); return; } }
   if (d.gdstart != null) { try { await gdToken(true); } catch (er) { GD.err = er.message; return toast(er.message); } D.set.gdOn = true; D.set.storeAsked = true; await setMeta("set", D.set); S.sheet = null; render(); GD.toastNext = true; return SYNC.run("connect"); }
   if (d.gdcid != null) { const v = ($("#gdcid").value || "").trim(); if (!/\.apps\.googleusercontent\.com$/.test(v)) return toast("…apps.googleusercontent.com 으로 끝나는 클라이언트 ID를 넣어 주세요."); D.set.gdCid = v; await setMeta("set", D.set); return render(); }
   if (d.gdon != null) { try { await gdToken(true); } catch (er) { GD.err = er.message; gdPaint(); return toast(er.message); } D.set.gdOn = true; await setMeta("set", D.set); GD.toastNext = true; return SYNC.run("connect"); }
@@ -2770,7 +2918,7 @@ const APAGE = { card: 24, table: 50, names: 300 };
 /* 날짜 표기 규칙(10-28 제이): 2026-01-01(목) */
 const ymdw = d => { d = new Date(d); return isNaN(d) ? "" : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "(" + "일월화수목금토"[d.getDay()] + ")"; };
 const fmtD = ms => ms ? ymdw(ms) : "";
-const fmtLd = s => /^\d{4}-\d{2}-\d{2}/.test(s || "") ? ymdw(new Date(s.slice(0, 10) + "T00:00:00")) : (s || "");
+const fmtLd = s => /^\d{4}-\d{2}-\d{2}/.test(s || "") ? ymdw(new Date(s.slice(0, 10) + "T00:00:00")) : esc(s || "");   /* 12-09 Y1 */
 const mkCnt = r => (r.log || []).length;
 const aView = () => S.al.view || (isPC() ? "card" : "table");
 const favB = r => `<span class="fvb ${r.fav ? "on" : ""}" data-favr="${r.id}" role="button" tabindex="0" aria-label="${r.fav ? "즐겨찾기 빼기" : "즐겨찾기"}" title="${r.fav ? "즐겨찾기 빼기" : "즐겨찾기"}">${IC.star}</span>`;
@@ -3173,7 +3321,7 @@ new MutationObserver(() => { if (document.getElementById("etoc")) etocMark(); })
     }
     st.last = Date.now(); st.later = 0; await saveSt(); hideRemind();
     try { O.done && O.done(st.last); } catch (e) {}
-    toast(`백업했어요 (${mb(blob.size)}) — ${where}`);
+    toast(`백업했어요 (${mb(blob.size)}) — ${where}${O.note ? O.note() : ""}`);
     return true;
   }
 

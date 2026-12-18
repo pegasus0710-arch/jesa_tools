@@ -63,6 +63,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tag.done{background:#EAF3EC;color:#2b6b45}
 .tag.wait{background:var(--in);color:var(--sub)}
 .tag.run{background:#EAF0F8;color:var(--sky)}
+.tag.past{background:var(--in);color:var(--sub)}
 /* 홈: 일정표 카드 */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .pc{background:#fff;border-radius:16px;box-shadow:var(--up);padding:16px 16px 14px;text-align:left;display:flex;flex-direction:column;gap:10px;width:100%;min-width:0}
@@ -524,7 +525,7 @@ const SYNC = BJSync.create({
 */
 </script>
 <script>/* 일정표 노트 v1.0 — Blog J (설치형 · 자료는 이 기기 + 내 구글 드라이브에만) */
-const APP_VER = "1.0", BUILD = "2026-11-12(목) 23:16";
+const APP_VER = "1.0", BUILD = "2026-12-19(토) 00:30";
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WD = "일월화수목금토";
@@ -537,7 +538,8 @@ const MOB = () => matchMedia("(max-width:600px)").matches || /Android|iPhone|iPa
 let S = {};   /* 엔진이 읽는 「지금 보는 일정표」 — 열 때 그 일정표 객체로 바꿈 */
 
 /* 간트 엔진 — 간트 차트 만들기 v1.0에서 옮김(그리기 · 붙여넣기 · 내보내기) + 처음 계획선 · 늦은 작업 · 누르는 줄 */
-const isLate = t => !t.done && (t.pct || 0) < 100 && dn(t.e || t.s) < dn(todayS());
+const isLate = t => !t.ms && !t.done && (t.pct || 0) < 100 && dn(t.e || t.s) < dn(todayS());   /* 12-18 검토 10: 주요 날짜(◆)는 늦음이 아니라 「지남」 */
+const isPast = t => !!t.ms && !t.done && (t.pct || 0) < 100 && dn(t.s) < dn(todayS());
 const delayOf = t => t.be && t.e && !t.ms ? dn(t.e) - dn(t.be) : (t.ms && t.bs ? dn(t.s) - dn(t.bs) : 0);
 /* ── 날짜: 1970-01-01부터 며칠째(dn)로 셈 — 시간대 영향 없음 ── */
 const dn = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : NaN; };
@@ -564,37 +566,38 @@ function pDate(v, ref) {
   function mk(y, mo, d) { if (mo < 1 || mo > 12 || d < 1 || d > 31) return ""; const s = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`; return ds(dn(s)) === s ? s : ""; }
 }
 const pNum = v => { const m = /^\s*(\d+(?:\.\d+)?)\s*(%|일|d|days?)?\s*$/i.exec(String(v || "")); return m ? +m[1] : NaN; };
-function addDur(s, d) {               /* 시작일 포함 d일 */
+function addDur(s, d, biz) {          /* 시작일 포함 d일 · biz = 평일만 세기(12-18 검토 8: 지금 본 일정표 S에 기대지 않음) */
   let n = dn(s); if (d <= 1) return s;
-  if (!S.biz) return ds(n + Math.round(d) - 1);
+  if (!(biz === undefined ? S.biz : biz)) return ds(n + Math.round(d) - 1);
   let k = isOff(n) ? 0 : 1; while (k < d) { n++; if (!isOff(n)) k++; } return ds(n);
 }
-function parsePaste(text) {
+function parsePaste(text, biz) {
   const rows = String(text || "").replace(/\r/g, "").split("\n").map(r => r.split("\t")).filter(r => r.some(c => c.trim()));
-  if (!rows.length) return { tasks: [], bad: 0, noTab: false };
+  if (!rows.length) return { tasks: [], bad: 0, noTab: false, txtPct: 0 };
   const noTab = rows.every(r => r.length < 2);
   let map = null, start = 0;
   const h = rows[0].map(c => c.trim());
-  if (h.some(c => c && !pDate(c) && isNaN(pNum(c))) && h.some(c => Object.values(KEYS).some(k => k.test(c)))) {
+  if (!h.some(c => c && pDate(c)) && h.some(c => c && !pDate(c) && isNaN(pNum(c))) && h.some(c => Object.values(KEYS).some(k => k.test(c)))) {   /* 12-18 검토 9: 날짜 칸이 있으면 머리줄 아님 */
     map = {}; h.forEach((c, i) => { for (const k of ["s", "e", "dur", "who", "pct", "g", "n"]) if (!(k in map) && KEYS[k].test(c)) { map[k] = i; break; } });
     if (!("n" in map)) { const i = h.findIndex((c, j) => c && !Object.values(map).includes(j)); if (i >= 0) map.n = i; }
     start = 1;
   }
-  const out = []; let bad = 0, ref = "";
+  const out = []; let bad = 0, ref = "", txtPct = 0;
   for (const r of rows.slice(start)) {
     const c = i => i == null || i < 0 ? "" : String(r[i] == null ? "" : r[i]).trim();
     let t = { g: "", n: "", s: "", e: "", who: "", pct: 0 };
     if (map) {
       t.n = c(map.n); t.g = c(map.g); t.who = c(map.who);
       t.s = pDate(c(map.s), ref); t.e = pDate(c(map.e), t.s || ref);
-      const p = pNum(c(map.pct)); if (!isNaN(p)) t.pct = p <= 1 && /\./.test(c(map.pct)) ? Math.round(p * 100) : Math.round(p);
-      if (!t.e && t.s) { const d = pNum(c(map.dur)); if (!isNaN(d)) { if (d === 0) t.ms = true; else t.e = addDur(t.s, d); } }
+      const pv = c(map.pct), p = pNum(pv); if (!isNaN(p)) t.pct = p <= 1 && /\./.test(pv) ? Math.round(p * 100) : Math.round(p);
+      else if (/^(완료|끝|다\s*함|done|complete[d]?)$/i.test(pv)) t.pct = 100; else if (pv) txtPct++;   /* 12-18 검토 9 */
+      if (!t.e && t.s) { const d = pNum(c(map.dur)); if (!isNaN(d)) { if (d === 0) t.ms = true; else t.e = addDur(t.s, d, biz); } }
     } else {   /* 머리줄이 없으면 내용으로 맞힘: 첫 글자 칸 = 작업, 날짜 두 개 = 시작 · 끝 */
       const txt = [], dts = [], nums = [];
       r.forEach((v, i) => { v = String(v).trim(); if (!v) return; const d = pDate(v, ref); if (d) dts.push(d); else if (/%$/.test(v) && !isNaN(pNum(v))) t.pct = Math.round(pNum(v)); else if (!isNaN(pNum(v))) nums.push(pNum(v)); else txt.push(v); });
       if (txt.length >= 3) { t.g = txt[0]; t.n = txt[1]; t.who = txt[2]; } else if (txt.length === 2) { t.n = txt[0]; t.who = txt[1]; } else t.n = txt[0] || "";
       t.s = dts[0] || ""; t.e = dts[1] || "";
-      if (!t.e && t.s && nums.length) { const d = nums[0]; if (d === 0) t.ms = true; else if (d <= 1000) t.e = addDur(t.s, d); }
+      if (!t.e && t.s && nums.length) { const d = nums[0]; if (d === 0) t.ms = true; else if (d <= 1000) t.e = addDur(t.s, d, biz); }
     }
     if (!t.s && !t.n) continue;
     if (!t.s) { bad++; continue; }
@@ -604,7 +607,7 @@ function parsePaste(text) {
     t.pct = Math.max(0, Math.min(100, t.pct || 0));
     ref = t.s; out.push(t);
   }
-  return { tasks: out, bad, noTab };
+  return { tasks: out, bad, noTab, txtPct };
 }
 
 /* ── 색 ── */
@@ -742,7 +745,7 @@ function chartSvg(o) {
       else { const right = x2 + lw < W - 12; g += `<text x="${right ? x2 + 4 : x1 - 4}" y="${cy + fs * .3}" font-size="${fs * .8}" font-weight="700" fill="#3d4a55"${right ? "" : ' text-anchor="end"'}>${lab}</text>`; if (right) ex = x2 + lw + 2; } }
     if (S.base && dly > 0) { const lab = "+" + dly + "일"; if (ex + tw(lab, fs * .78) < W - 12) g += `<text x="${ex}" y="${cy + fs * .3}" font-size="${fs * .78}" font-weight="800" fill="#C23A2B">${lab}</text>`; }
   });
-  if (o.hit) rows.forEach((r, i) => { if (r.t && r.t.id) g += `<rect data-tid="${r.t.id}" x="0" y="${top + i * rowH}" width="${W}" height="${rowH}" fill="transparent" style="cursor:pointer"/>`; else if (r.grp) g += `<rect data-grp="${esc(r.grp)}" x="0" y="${top + i * rowH}" width="${W}" height="${rowH}" fill="transparent"/>`; });
+  if (o.hit) rows.forEach((r, i) => { if (r.t && r.t.id) g += `<rect data-tid="${esc(r.t.id)}" x="0" y="${top + i * rowH}" width="${W}" height="${rowH}" fill="transparent" style="cursor:pointer"/>`; else if (r.grp) g += `<rect data-grp="${esc(r.grp)}" x="0" y="${top + i * rowH}" width="${W}" height="${rowH}" fill="transparent"/>`; });
   /* 왼쪽 칸 나눔선 */
   [nameW, nameW + whoW, nameW + whoW + dateW, L].forEach((x, i, arr) => { if (i && x === arr[i - 1]) return; g += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${rowsBot}" stroke="#d6d0c4"/>`; });
   /* 오늘 */
@@ -833,7 +836,10 @@ function outXlsx() {
   const xf = (f, font, al) => `<xf numFmtId="0" fontId="${font}" fillId="${f}" borderId="1" xfId="0" applyFill="1" applyBorder="1"${al ? ` applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` : "/>"}`;
   const xfs = [xf(0, 0), xf(2, 1, 1), xf(3, 0), xf(4, 0), xf(5, 1, 1), xf(0, 1)];
   keys.forEach((k, i) => { xfs.push(xf(6 + i * 2, 0), xf(7 + i * 2, 0)); });
-  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font></fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFE0DAD0"/></left><right style="thin"><color rgb="FFE0DAD0"/></right><top style="thin"><color rgb="FFE0DAD0"/></top><bottom style="thin"><color rgb="FFE0DAD0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const XD = xfs.length, XP = XD + 1;   /* 12-18 검토 11: 날짜 · 진행률 숫자 칸 */
+  xfs.push(`<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>`, `<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>`);
+  const xdn = v => dn(v) + 25569;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="[$-ko-KR]yyyy\-mm\-dd(aaa)"/><numFmt numFmtId="165" formatCode="0%"/></numFmts><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font></fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFE0DAD0"/></left><right style="thin"><color rgb="FFE0DAD0"/></right><top style="thin"><color rgb="FFE0DAD0"/></top><bottom style="thin"><color rgb="FFE0DAD0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   const colL = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   const cell = (r, c, v, st, num) => v === "" || v == null ? `<c r="${colL(c)}${r}" s="${st || 0}"/>` : num ? `<c r="${colL(c)}${r}" s="${st || 0}"><v>${v}</v></c>` : `<c r="${colL(c)}${r}" s="${st || 0}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
   const H = ["구분", "작업", "담당", "시작일", "종료일", "일수", "진행률"], NC = H.length, tn = dn(todayS());
@@ -845,7 +851,7 @@ function outXlsx() {
   rowsX.push(r2 + "</row>");
   all.forEach((t, i) => {
     const r = i + 3, ki = keys.indexOf(keyOf(t)), sa = dn(t.s), sb = dn(t.e), p = t.pct || 0, done = sa + Math.round((sb - sa + 1) * p / 100);
-    let row = `<row r="${r}">` + cell(r, 0, t.g || "") + cell(r, 1, t.n || "", t.ms ? 5 : 0) + cell(r, 2, t.who || "") + cell(r, 3, ymdw(t.s)) + cell(r, 4, t.ms ? "" : ymdw(t.e)) + cell(r, 5, t.ms ? 0 : +durTxt(t).replace("일", ""), 0, true) + cell(r, 6, p / 100 ? p + "%" : "0%");
+    let row = `<row r="${r}">` + cell(r, 0, t.g || "") + cell(r, 1, t.n || "", t.ms ? 5 : 0) + cell(r, 2, t.who || "") + cell(r, 3, xdn(t.s), XD, true) + cell(r, 4, t.ms ? "" : xdn(t.e), XD, true) + cell(r, 5, t.ms ? 0 : +durTxt(t).replace("일", ""), 0, true) + cell(r, 6, p / 100, XP, true);
     cols.forEach(([x, y], j) => { const on = sa <= y && sb >= x; let st = 0;
       if (on) st = 6 + ki * 2 + (S.pct && (wk ? x >= done : x >= done) ? 1 : 0);
       else if (!wk && S.hol && HOL[ds(x)]) st = 3; else if (!wk && S.wk && (wdi(x) === 0 || wdi(x) === 6)) st = 2;
@@ -882,17 +888,31 @@ const svg = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</sv
 /* ── 저장 ── */
 const LSK = "bj-gtn-";
 const ls = { get(k, d) { try { const v = localStorage.getItem(LSK + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch (e) { toast("이 기기에 저장하지 못했어요 — 저장 공간을 확인해 주세요"); } } };
-const D = ls.get("data", { projects: [], gone: {} });
-D.projects = D.projects || []; D.gone = D.gone || {};
+const D = { projects: [], gone: {} };   /* 시작 때 cleanData로 걸러서 채움(아래 「합치기」) */
 const SET = ls.get("set", {});
 const U = { scr: "home", pid: null, tab: ls.get("tab", "chart"), showDone: false };
 function touch() { try { SYNC && SYNC.markDirty(); } catch (e) {} }
 let svT = null;
-function saveD(p) { if (p) p.at = Date.now(); clearTimeout(svT); svT = setTimeout(() => { ls.set("data", D); touch(); }, 250); }
+/* 12-18 검토 1 · 4: 저장 시각을 나눠 둠 — 작업마다 at · 순서 ordAt · 보기 viewAt · 이름 · 설명 · 평일 세기 · 끝남 metaAt.
+   saveD(p, how): how = 작업 객체(그 작업만) · "v"(보기) · "m"(이름 등) · "o"(순서) · 없음(기록만). 저장 직전에 다른 창이 쓴 값과 합침. */
+function saveD(p, how) {
+  const now = Date.now();
+  if (p) { p.at = now; if (how === "v") p.viewAt = now; else if (how === "m") p.metaAt = now; else if (how === "o") p.ordAt = now; else if (how && typeof how === "object") [].concat(how).forEach(t => { if (t) t.at = now; }); }
+  clearTimeout(svT); svT = setTimeout(flushD, 250);
+}
+let lsRaw = null;   /* 이 창이 마지막으로 읽거나 쓴 localStorage 글자 */
+function flushD() {
+  clearTimeout(svT); svT = null;
+  try { const cur = localStorage.getItem(LSK + "data"); if (cur && cur !== lsRaw) mergeData(cleanData(JSON.parse(cur)), "silent"); } catch (e) {}
+  const raw = JSON.stringify(D); try { localStorage.setItem(LSK + "data", raw); lsRaw = raw; } catch (e) { toast("이 기기에 저장하지 못했어요 — 저장 공간을 확인해 주세요"); }
+  touch();
+}
+addEventListener("pagehide", () => { if (svT) flushD(); });
 function saveSet() { ls.set("set", SET); }
 const VIEW0 = { scale: "auto", rng: "auto", from: "", to: "", biz: false, wk: true, hol: true, today: true, pct: true, grp: true, cWho: true, cDate: true, cDur: false, colorBy: "grp", pal: "sea", fs: "m", shape: "round", pngW: 1600, base: true };
 function newProj(title, tasks) {
-  const p = Object.assign({ id: "p" + uid(), title: title || "새 일정표", sub: "", tasks: [], log: [], created: Date.now(), at: Date.now(), done: false }, JSON.parse(JSON.stringify(VIEW0)));
+  const now = Date.now();
+  const p = Object.assign({ id: "p" + uid(), title: title || "새 일정표", sub: "", tasks: [], log: [], created: now, at: now, viewAt: now, metaAt: now, ordAt: now, tgone: {}, done: false }, JSON.parse(JSON.stringify(VIEW0)));
   (tasks || []).forEach(t => p.tasks.push(fixTask(t)));
   return p;
 }
@@ -900,7 +920,7 @@ function fixTask(t) {
   const x = Object.assign({ id: "t" + uid(), g: "", n: "", s: "", e: "", who: "", pct: 0, ms: false, memo: "" }, t);
   if (x.ms) x.e = x.s;
   if (!x.bs) { x.bs = x.s; x.be = x.e; }
-  x.done = (x.pct || 0) >= 100; return x;
+  x.done = (x.pct || 0) >= 100; if (!x.at) x.at = Date.now(); return x;
 }
 const PJ = id => D.projects.find(p => p.id === id);
 const CUR = () => PJ(U.pid);
@@ -909,8 +929,8 @@ const CUR = () => PJ(U.pid);
 const tdn = () => dn(todayS());
 const wkStart = () => { const t = tdn(); return t - ((wdi(t) + 6) % 7); };
 const durOf = t => t.ms ? 0 : dn(t.e) - dn(t.s) + 1;
-function stOf(t) { if (t.done || (t.pct || 0) >= 100) return "done"; if (isLate(t)) return "late"; if (dn(t.s) <= tdn()) return "run"; return "wait"; }
-const ST_N = { done: "끝", late: "늦음", run: "진행 중", wait: "시작 전" };
+function stOf(t) { if (t.done || (t.pct || 0) >= 100) return "done"; if (isLate(t)) return "late"; if (isPast(t)) return "past"; if (dn(t.s) <= tdn()) return "run"; return "wait"; }
+const ST_N = { done: "끝", late: "늦음", past: "지남", run: "진행 중", wait: "시작 전" };
 function stats(p) {
   const L = p.tasks.filter(t => !isNaN(dn(t.s))), today = tdn(), w0 = wkStart(), w1 = w0 + 6;
   let sd = 0, sa = 0, se = 0;
@@ -980,7 +1000,7 @@ function miniBars(p) {
 function projCard(p) {
   const st = stats(p);
   const per = st.L.length ? `${ymdw(ds(st.a))} ~ ${ymdw(ds(st.b))}` : "작업이 아직 없어요";
-  return `<button class="pc" data-a="open" data-pid="${p.id}"><div><h4>${esc(p.title)}</h4><div class="per num">${per}</div></div>${miniBars(p)}
+  return `<button class="pc" data-a="open" data-pid="${esc(p.id)}"><div><h4>${esc(p.title)}</h4><div class="per num">${per}</div></div>${miniBars(p)}
   <div class="bar" title="진행 ${st.act}% · 계획대로면 ${st.exp}%"><i style="width:${st.act}%"></i>${st.L.length ? `<u style="left:${st.exp}%"></u>` : ""}</div>
   <div class="st"><span>진행 <b class="num">${st.act}%</b> · 계획대로면 ${st.exp}%</span><span>작업 ${st.L.length}개 · 끝 ${st.doneN}</span></div>
   <div class="ms">${st.late.length ? `<span class="tag late">늦은 작업 ${st.late.length}</span>` : ""}${st.week.length ? `<span class="tag run">이번 주 ${st.week.length}</span>` : ""}${st.nextMs ? `<span class="tag soon">${esc(st.nextMs.n)} · ${dday(dn(st.nextMs.s))}</span>` : ""}${p.done ? `<span class="tag done">끝난 일정표</span>` : ""}</div></button>`;
@@ -1001,7 +1021,7 @@ function drawHome() {
     st.late.forEach(t => items.push({ p, t, k: 0, d: dn(t.e) }));
     st.L.filter(t => stOf(t) !== "done" && !isLate(t) && dn(t.e) >= tdn() && dn(t.e) <= wkStart() + 6).forEach(t => items.push({ p, t, k: 1, d: dn(t.e) })); });
   items.sort((x, y) => x.k - y.k || x.d - y.d);
-  if (items.length) h += `<section class="card today"><h3><span class="pip"></span>오늘 확인할 것 <small class="lead hm">늦은 작업 · 이번 주에 끝나야 할 작업</small></h3><div class="tlist">${items.slice(0, 9).map(x => `<button class="ti2" data-a="openTask" data-pid="${x.p.id}" data-tid="${x.t.id}"><span class="tag ${x.k ? "soon" : "late"}">${x.k ? dday(x.d) : dday(x.d)}</span><span class="tx"><b>${esc(x.t.n)}</b><small>${esc(x.p.title)} · ${x.t.ms ? "주요 날짜" : "끝"} ${ymdw(x.t.e)}${x.t.who ? " · " + esc(x.t.who) : ""}</small></span><span class="num" style="font-weight:800;font-size:13px">${x.t.pct || 0}%</span></button>`).join("")}</div>${items.length > 9 ? `<p class="hint">그 밖에 ${items.length - 9}개 — 일정표를 열어 확인하세요</p>` : ""}</section>`;
+  if (items.length) h += `<section class="card today"><h3><span class="pip"></span>오늘 확인할 것 <small class="lead hm">늦은 작업 · 이번 주에 끝나야 할 작업</small></h3><div class="tlist">${items.slice(0, 9).map(x => `<button class="ti2" data-a="openTask" data-pid="${esc(x.p.id)}" data-tid="${esc(x.t.id)}"><span class="tag ${x.k ? "soon" : "late"}">${x.k ? dday(x.d) : dday(x.d)}</span><span class="tx"><b>${esc(x.t.n)}</b><small>${esc(x.p.title)} · ${x.t.ms ? "주요 날짜" : "끝"} ${ymdw(x.t.e)}${x.t.who ? " · " + esc(x.t.who) : ""}</small></span><span class="num" style="font-weight:800;font-size:13px">${x.t.pct || 0}%</span></button>`).join("")}</div>${items.length > 9 ? `<p class="hint">그 밖에 ${items.length - 9}개 — 일정표를 열어 확인하세요</p>` : ""}</section>`;
   h += `<div class="vh"><div><h2>내 일정표 · ${act.length}개</h2><p>누르면 차트 · 작업 · 이번 주 할 일이 열려요</p></div><div class="row"><button class="btn" data-a="new" data-how="paste">${svg(IC.paste)}엑셀에서 붙여넣기</button><button class="btn go" data-a="new">${svg(IC.plus)}새 일정표</button></div></div>`;
   h += `<div class="pgrid">${act.map(projCard).join("")}<button class="pc newc" data-a="new">${svg(IC.plus)} 새 일정표 만들기</button></div>`;
   if (fin.length) { h += `<button class="sec2" data-a="toggleDone">${svg(U.showDone ? IC.up : IC.down)}끝난 일정표 ${fin.length}개</button>`; if (U.showDone) h += `<div class="pgrid">${fin.map(projCard).join("")}</div>`; }
@@ -1047,10 +1067,10 @@ function paintChart() {
 }
 function taskRowH(t) {
   const s = stOf(t), dl = delayOf(t);
-  return `<button class="tr" data-a="openTask" data-tid="${t.id}"><span class="nm">${t.ms ? "◆ " : ""}${esc(t.n || "(이름 없음)")}${t.memo ? `<em>메모</em>` : ""}</span><span class="who">${esc(t.who || "—")}</span>
-  <span class="dt2 num">${t.ms ? ymdw(t.s) : `${shortD(dn(t.s))} ~ ${shortD(dn(t.e))} · ${durOf(t)}일`}${dl > 0 ? ` <b>+${dl}일</b>` : ""}</span>
-  <span class="pb"><span class="tag ${s}">${ST_N[s]}</span><span class="bar"><i style="width:${t.pct || 0}%"></i></span><small class="num">${t.pct || 0}%</small></span>
-  <span class="mvs"><span data-a="mv" data-d="-1" data-tid="${t.id}" title="위로">${svg(IC.up)}</span><span data-a="mv" data-d="1" data-tid="${t.id}" title="아래로">${svg(IC.down)}</span></span></button>`;
+  return `<button class="tr" data-a="openTask" data-tid="${esc(t.id)}"><span class="nm">${t.ms ? "◆ " : ""}${esc(t.n || "(이름 없음)")}${t.memo ? `<em>메모</em>` : ""}</span><span class="who">${esc(t.who || "—")}</span>
+  <span class="dt2 num">${t.ms ? ymdw(t.s) : `${shortD(dn(t.s))} ~ ${shortD(dn(t.e))} · ${durTxt(t)}`}${dl > 0 ? ` <b>+${dl}일</b>` : ""}</span>
+  <span class="pb"><span class="tag ${s}">${ST_N[s]}</span><span class="bar"><i style="width:${+t.pct || 0}%"></i></span><small class="num">${t.pct || 0}%</small></span>
+  <span class="mvs"><span data-a="mv" data-d="-1" data-tid="${esc(t.id)}" title="위로">${svg(IC.up)}</span><span data-a="mv" data-d="1" data-tid="${esc(t.id)}" title="아래로">${svg(IC.down)}</span></span></button>`;
 }
 function tabList(p, box) {
   let h = `<div class="tbar"><button class="btn go sm" data-a="addTask">${svg(IC.plus)}작업 추가</button><button class="btn sm" data-a="paste">${svg(IC.paste)}엑셀에서 붙여넣기</button><span style="flex:1"></span><button class="btn sm" data-a="rebase">${svg(IC.base)}처음 계획 다시 잡기</button></div>`;
@@ -1062,8 +1082,8 @@ function tabList(p, box) {
 function weekCard(t, late) {
   const P = [0, 25, 50, 75, 100];
   return `<div class="wc${late ? " late" : ""}"><div class="t1"><div style="min-width:0"><b>${t.ms ? "◆ " : ""}${esc(t.n)}</b><small>${t.ms ? "주요 날짜 " + ymdw(t.s) : `${ymdw(t.s)} ~ ${ymdw(t.e)}`}${t.who ? " · " + esc(t.who) : ""}</small></div><span class="tag ${late ? "late" : dn(t.s) > tdn() ? "wait" : "soon"}">${t.ms ? dday(dn(t.s)) : late ? dday(dn(t.e)) : dn(t.s) > tdn() ? "시작 " + dday(dn(t.s)) : "끝 " + dday(dn(t.e))}</span></div>
-  <div class="pb"><span class="bar"><i style="width:${t.pct || 0}%"></i></span><small class="num">${t.pct || 0}%</small></div>
-  <div class="qp">${P.map(v => `<button class="${(t.pct || 0) === v ? "on" : ""}" data-a="qpct" data-tid="${t.id}" data-v="${v}">${v === 100 ? "끝" : v + "%"}</button>`).join("")}<button data-a="openTask" data-tid="${t.id}">날짜 · 메모</button></div></div>`;
+  <div class="pb"><span class="bar"><i style="width:${+t.pct || 0}%"></i></span><small class="num">${t.pct || 0}%</small></div>
+  <div class="qp">${P.map(v => `<button class="${(t.pct || 0) === v ? "on" : ""}" data-a="qpct" data-tid="${esc(t.id)}" data-v="${v}">${v === 100 ? "끝" : v + "%"}</button>`).join("")}<button data-a="openTask" data-tid="${esc(t.id)}">날짜 · 메모</button></div></div>`;
 }
 function tabWeek(p, box) {
   const st = stats(p), w0 = wkStart(), w1 = w0 + 6, nx = st.L.filter(t => stOf(t) === "wait" && dn(t.s) > w1 && dn(t.s) <= w1 + 7);
@@ -1098,7 +1118,7 @@ function tabOut(p, box) {
 function paintOut() { const b = $("#opv"); if (!b) return; const all = validTasks(); if (!all.length) { b.innerHTML = `<div class="empty" style="box-shadow:none">그릴 작업이 없어요</div>`; return; } const r = chartSvg({ W: 1100, rows: rowsOf(all), all, pad: 18 }); b.innerHTML = r.svg.replace(/width="\d+(\.\d+)?" height="\d+(\.\d+)?"/, 'width="100%"'); }
 
 /* ── 작업 고치기 창 ── */
-let E = null;
+let E = null, E0 = null;
 const dtBox = (k, v, ph) => `<label class="dt${v ? "" : " no"}"><span>${v ? ymdw(v) : ph}</span><input type="date" data-e="${k}" value="${esc(v || "")}"></label>`;
 function openTask(id, pid) {
   if (pid && pid !== U.pid) { U.pid = pid; U.scr = "proj"; render(); }
@@ -1106,6 +1126,7 @@ function openTask(id, pid) {
   const t = id ? p.tasks.find(x => x.id === id) : null;
   if (id && !t) return;
   const t0 = tdn(), last = p.tasks[p.tasks.length - 1];
+  E0 = t ? JSON.parse(JSON.stringify(t)) : null;   /* 12-18 검토 6: 창을 연 때 값 — 바뀐 칸만 씀 */
   E = t ? JSON.parse(JSON.stringify(t)) : { id: null, g: last ? last.g : "", n: "", s: ds(t0), e: ds(t0 + 4), who: "", pct: 0, ms: false, memo: "" };
   drawTaskSheet();
 }
@@ -1136,41 +1157,51 @@ function saveTask() {
   if (isNaN(dn(E.s))) return toast("날짜를 골라 주세요");
   if (E.ms) E.e = E.s; if (dn(E.e) < dn(E.s)) E.e = E.s;
   E.n = E.n.trim(); E.pct = Math.max(0, Math.min(100, +E.pct || 0)); E.done = E.pct >= 100;
-  if (!E.id) { const t = fixTask(Object.assign({}, E, { id: null })); t.id = "t" + uid(); p.tasks.push(t); logAdd(p, "a", `「${t.n}」 작업 추가 (${t.ms ? ymdw(t.s) : shortD(dn(t.s)) + " ~ " + shortD(dn(t.e))})`); toast("작업을 넣었어요"); }
-  else { const i = p.tasks.findIndex(t => t.id === E.id); const o = p.tasks[i]; if (E.ms && !o.ms) { E.bs = E.bs || E.s; E.be = E.bs; } diffLog(p, o, E); p.tasks[i] = Object.assign({}, E); toast("저장했어요"); }
+  if (!E.id) { const t = fixTask(Object.assign({}, E, { id: null })); t.id = "t" + uid(); t.at = 0; p.tasks.push(t); logAdd(p, "a", `「${t.n}」 작업 추가 (${t.ms ? ymdw(t.s) : shortD(dn(t.s)) + " ~ " + shortD(dn(t.e))})`); toast("작업을 넣었어요"); saveD(p, t); return closeSheet(); }
+  else { const i = p.tasks.findIndex(t => t.id === E.id);
+    if (i < 0) {   /* 다른 기기 · 창에서 지운 작업 */
+      if (!E._lost) { E._lost = 1; const b = document.querySelector("[data-a=saveTask]"); if (b) b.textContent = "새 작업으로 넣기"; const nb = $("#e_note"); if (nb) nb.innerHTML = `<span class="r">다른 기기에서 지운 작업이에요. 「새 작업으로 넣기」를 누르면 지금 내용으로 다시 넣어요.</span>`; return toast("다른 기기에서 지운 작업이에요 — 새 작업으로 넣을까요?"); }
+      const t = fixTask(Object.assign({}, E, { id: "t" + uid(), _lost: undefined })); delete t._lost; t.at = 0; p.tasks.push(t); logAdd(p, "a", `「${t.n}」 작업을 다시 넣음 (다른 기기에서 지운 뒤)`); toast("새 작업으로 넣었어요"); saveD(p, t); return closeSheet(); }
+    const o = p.tasks[i], before = Object.assign({}, o), nw = Object.assign({}, o);
+    ["g", "n", "s", "e", "who", "pct", "ms", "memo", "bs", "be"].forEach(k => { if (!E0 || JSON.stringify(E[k]) !== JSON.stringify(E0[k])) nw[k] = E[k]; });   /* 내가 바꾼 칸만 */
+    if (nw.ms) nw.e = nw.s; if (dn(nw.e) < dn(nw.s)) nw.e = nw.s;
+    if (nw.ms && !before.ms) { nw.bs = nw.bs || nw.s; nw.be = nw.bs; }
+    nw.done = (nw.pct || 0) >= 100;
+    diffLog(p, before, nw); p.tasks[i] = nw; toast("저장했어요"); saveD(p, nw); return closeSheet(); }
   saveD(p); closeSheet();
 }
-function closeSheet() { $("#sheet").hidden = true; $("#sheet").innerHTML = ""; E = null; render(); }
+function closeSheet() { $("#sheet").hidden = true; $("#sheet").innerHTML = ""; E = null; E0 = null; render(); }
 
 /* ── 붙여넣기 창 ── */
 function openPaste(mode) {   /* mode: "new" = 새 일정표, 그 밖 = 지금 일정표 */
   const sh = $("#sheet"); sh.hidden = false;
   const p = mode === "new" ? null : CUR();
   sh.innerHTML = `<div class="shbox wide" role="dialog" aria-modal="true" aria-label="엑셀에서 붙여넣기"><div class="edh"><b>엑셀 · 표에서 붙여넣기</b><button class="btn sm" data-a="close">닫기</button></div>
-  ${mode === "new" ? `<div class="f"><label for="pn">일정표 이름</label><input class="inp" id="pn" maxlength="60" placeholder="예: 2027년 1분기 신제품 출시"></div>` : ""}
+  ${mode === "new" ? `<div class="f"><label for="pn">일정표 이름</label><input class="inp" id="pn" maxlength="60" placeholder="예: 2027년 1분기 신제품 출시"></div><div class="f"><label class="ck"><input type="checkbox" id="pbiz">「기간(일)」 칸을 평일만 세기 (주말 · 공휴일 빼고)</label></div>` : ""}
   <p class="lead" style="margin-bottom:8px">엑셀에서 <b>작업 · 시작일 · 종료일</b> 칸을 (있으면 구분 · 담당 · 진행률도) 머리줄째 복사해 붙여 넣으세요. 종료일 대신 「기간(일)」 칸이 있어도 돼요.</p>
   <div class="f"><textarea class="inp" id="pt" style="min-height:190px;font-size:14px" placeholder="구분	작업	담당	시작일	종료일	진행률&#10;기획	요구사항 정리	김지영	2027-01-04	2027-01-08	100%&#10;기획	화면 설계	박민수	2027-01-11	2027-01-22	40%"></textarea></div>
   <div class="note" id="pinfo">붙여 넣으면 몇 개를 읽었는지 여기 보여요.</div>
   <div class="shf"><span></span><div class="row">${p && p.tasks.length ? `<button class="btn" data-a="pasteGo" data-m="replace">모두 바꾸기</button><button class="btn go" data-a="pasteGo" data-m="add">이 일정표에 더하기</button>` : `<button class="btn go" data-a="pasteGo" data-m="${mode === "new" ? "new" : "add"}">${mode === "new" ? "일정표 만들기" : "넣기"}</button>`}</div></div></div>`;
   setTimeout(() => { const t = $("#pt"); if (t && !MOB()) t.focus(); }, 50);
 }
+const pasteBiz = () => { const c = $("#pbiz"); if (c) return c.checked; const p = CUR(); return !!(p && p.biz); };
 function pasteInfo() {
-  const r = parsePaste(($("#pt") || {}).value || ""); const b = $("#pinfo"); if (!b) return r;
-  b.innerHTML = r.noTab ? `<span class="r">칸 나눔(탭)이 없어요 — 엑셀에서 여러 칸을 함께 복사해 주세요.</span>` : r.tasks.length ? `작업 <b>${r.tasks.length}개</b>를 읽었어요${r.bad ? ` · 날짜를 못 읽은 줄 ${r.bad}개는 뺐어요` : ""} — ${ymdw(r.tasks[0].s)}부터` : "아직 읽은 작업이 없어요.";
+  const r = parsePaste(($("#pt") || {}).value || "", pasteBiz()); const b = $("#pinfo"); if (!b) return r;
+  b.innerHTML = r.noTab ? `<span class="r">칸 나눔(탭)이 없어요 — 엑셀에서 여러 칸을 함께 복사해 주세요.</span>` : r.tasks.length ? `작업 <b>${r.tasks.length}개</b>를 읽었어요${r.bad ? ` · 날짜를 못 읽은 줄 ${r.bad}개는 뺐어요` : ""} — ${ymdw(r.tasks[0].s)}부터${r.txtPct ? ` · 진행 칸 글자 ${r.txtPct}줄은 0%로 넣어요(「완료」 · 「끝」은 100%)` : ""}` : "아직 읽은 작업이 없어요.";
   return r;
 }
 function pasteGo(m) {
   const r = pasteInfo(); if (!r.tasks.length) return toast("읽은 작업이 없어요 — 칸을 함께 복사했는지 확인해 주세요");
-  if (m === "new") { const p = newProj((($("#pn") || {}).value || "").trim() || "새 일정표", r.tasks); logAdd(p, "a", `엑셀에서 작업 ${r.tasks.length}개를 붙여 넣어 만들었어요`); D.projects.push(p); saveD(p); U.pid = p.id; U.scr = "proj"; U.tab = "chart"; toast(`일정표를 만들었어요 — 작업 ${r.tasks.length}개`); return closeSheet(); }
-  const p = CUR(); if (m === "replace") { p.tasks = []; }
-  r.tasks.forEach(t => p.tasks.push(fixTask(t))); logAdd(p, "a", `엑셀에서 작업 ${r.tasks.length}개를 ${m === "replace" ? "붙여 넣어 모두 바꿈" : "더함"}`); saveD(p); toast(`작업 ${r.tasks.length}개를 넣었어요`); closeSheet();
+  if (m === "new") { const p = newProj((($("#pn") || {}).value || "").trim() || "새 일정표", r.tasks); p.biz = pasteBiz(); logAdd(p, "a", `엑셀에서 작업 ${r.tasks.length}개를 붙여 넣어 만들었어요`); D.projects.push(p); saveD(p); U.pid = p.id; U.scr = "proj"; U.tab = "chart"; toast(`일정표를 만들었어요 — 작업 ${r.tasks.length}개`); return closeSheet(); }
+  const p = CUR(); if (m === "replace") { p.tgone = p.tgone || {}; const now = Date.now(); p.tasks.forEach(t => { p.tgone[t.id] = now; }); p.tasks = []; }
+  const nt = r.tasks.map(fixTask); nt.forEach(t => p.tasks.push(t)); logAdd(p, "a", `엑셀에서 작업 ${r.tasks.length}개를 ${m === "replace" ? "붙여 넣어 모두 바꿈" : "더함"}`); p.ordAt = Date.now(); saveD(p, nt); toast(`작업 ${r.tasks.length}개를 넣었어요`); closeSheet();
 }
 function openProjSheet(isNew) {
   const p = isNew ? null : CUR(); const sh = $("#sheet"); sh.hidden = false;
   sh.innerHTML = `<div class="shbox" role="dialog" aria-modal="true"><div class="edh"><b>${isNew ? "새 일정표" : "이름 · 설명"}</b><button class="btn sm" data-a="close">닫기</button></div>
   <div class="f"><label for="pj_t">일정표 이름</label><input class="inp" id="pj_t" maxlength="60" value="${esc(p ? p.title : "")}" placeholder="예: 신제품 출시 · 이사 준비 · 졸업 논문"></div>
   <div class="f"><label for="pj_s">설명 (선택)</label><input class="inp" id="pj_s" maxlength="80" value="${esc(p ? p.sub : "")}" placeholder="예: 2027년 1분기 · 마케팅팀"></div>
-  ${isNew ? "" : `<div class="f"><label class="ck"><input type="checkbox" id="pj_b" ${p.biz ? "checked" : ""}>엑셀 「기간(일)」을 평일만 세기 (주말 · 공휴일 빼고)</label></div>`}
+  ${isNew ? "" : `<div class="f"><label class="ck"><input type="checkbox" id="pj_b" ${p.biz ? "checked" : ""}>「기간(일)」을 평일만 세기 (주말 · 공휴일 빼고)</label><p class="hint" style="margin:4px 0 0">켜면 작업 목록 · 차트 일수 칸 · 엑셀 · 표 복사 · 붙여넣은 「기간(일)」이 모두 평일로 세져요.</p></div>`}
   <div class="shf"><span></span><div class="row"><button class="btn" data-a="close">취소</button><button class="btn go" data-a="${isNew ? "mkProj" : "saveProj"}">${isNew ? "만들기" : "저장"}</button></div></div></div>`;
   setTimeout(() => { const t = $("#pj_t"); if (t && !MOB()) t.focus(); }, 50);
 }
@@ -1190,7 +1221,7 @@ document.addEventListener("click", async e => {
   const hit = e.target.closest("rect[data-tid]"); if (hit) return openTask(hit.dataset.tid);
   const el = e.target.closest("[data-a]"); if (!el) { if (e.target.id === "sheet") closeSheet(); return; }
   const a = el.dataset.a, p = CUR();
-  if (el.closest(".tr") && a === "mv") { e.stopPropagation(); const i = p.tasks.findIndex(t => t.id === el.dataset.tid), j = i + +el.dataset.d; if (j < 0 || j >= p.tasks.length) return; [p.tasks[i], p.tasks[j]] = [p.tasks[j], p.tasks[i]]; saveD(p); return drawTab(); }
+  if (el.closest(".tr") && a === "mv") { e.stopPropagation(); const i = p.tasks.findIndex(t => t.id === el.dataset.tid), j = i + +el.dataset.d; if (j < 0 || j >= p.tasks.length) return; [p.tasks[i], p.tasks[j]] = [p.tasks[j], p.tasks[i]]; saveD(p, "o"); return drawTab(); }
   switch (a) {
     case "home": return go("home");
     case "set": return go("set");
@@ -1200,7 +1231,7 @@ document.addEventListener("click", async e => {
     case "sample": { const s = SAMPLE_P(); D.projects.push(s); saveD(s); return go("proj", { pid: s.id, tab: "chart" }); }
     case "toggleDone": U.showDone = !U.showDone; return drawHome();
     case "mkProj": { const t = ($("#pj_t").value || "").trim(); if (!t) return toast("이름을 넣어 주세요"); const np = newProj(t); np.sub = ($("#pj_s").value || "").trim(); logAdd(np, "a", "일정표를 만들었어요"); D.projects.push(np); saveD(np); $("#sheet").hidden = true; E = null; go("proj", { pid: np.id, tab: "list" }); return openTask(null); }
-    case "saveProj": { const t = ($("#pj_t").value || "").trim(); if (!t) return toast("이름을 넣어 주세요"); if (t !== p.title) logAdd(p, "a", `일정표 이름 「${p.title}」 → 「${t}」`); p.title = t; p.sub = ($("#pj_s").value || "").trim(); p.biz = !!($("#pj_b") || {}).checked; saveD(p); return closeSheet(); }
+    case "saveProj": { const t = ($("#pj_t").value || "").trim(); if (!t) return toast("이름을 넣어 주세요"); if (t !== p.title) logAdd(p, "a", `일정표 이름 「${p.title}」 → 「${t}」`); p.title = t; p.sub = ($("#pj_s").value || "").trim(); p.biz = !!($("#pj_b") || {}).checked; saveD(p, "m"); return closeSheet(); }
     case "editProj": return openProjSheet(false);
     case "addTask": if (U.scr !== "proj") return; return openTask(null);
     case "openTask": return openTask(el.dataset.tid, el.dataset.pid);
@@ -1209,23 +1240,26 @@ document.addEventListener("click", async e => {
     case "close": return closeSheet();
     case "saveTask": return saveTask();
     case "epct": E.pct = +el.dataset.v; $("[data-e=pct]").value = E.pct; $("#e_pv").textContent = E.pct + "%"; el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); return;
-    case "delTask": { if (!el.dataset.sure) { el.dataset.sure = "1"; el.innerHTML = "한 번 더 누르면 지워요"; return; } const t = p.tasks.find(x => x.id === E.id); p.tasks = p.tasks.filter(x => x.id !== E.id); logAdd(p, "a", `「${t ? t.n : ""}」 작업을 지움`); saveD(p); toast("작업을 지웠어요"); return closeSheet(); }
-    case "qpct": { const t = p.tasks.find(x => x.id === el.dataset.tid); if (!t) return; const o = Object.assign({}, t); t.pct = +el.dataset.v; t.done = t.pct >= 100; diffLog(p, o, t); saveD(p); toast(t.done ? `「${t.n}」 끝 — 수고하셨어요` : `「${t.n}」 ${t.pct}%`); return drawProj(); }
-    case "rebase": { if (!el.dataset.sure) { el.dataset.sure = "1"; el.innerHTML = "한 번 더 누르면 지금 일정이 「처음 계획」이 돼요"; setTimeout(() => { if (el.isConnected) { delete el.dataset.sure; el.innerHTML = svg(IC.base) + "처음 계획 다시 잡기"; } }, 4000); return; } p.tasks.forEach(t => { t.bs = t.s; t.be = t.e; }); logAdd(p, "a", "처음 계획을 지금 일정으로 다시 잡았어요"); saveD(p); toast("지금 일정을 처음 계획으로 잡았어요 — 늦어짐이 0일부터 다시 세져요"); return drawProj(); }
+    case "delTask": { if (!el.dataset.sure) { el.dataset.sure = "1"; el.innerHTML = "한 번 더 누르면 지워요"; return; } const t = p.tasks.find(x => x.id === E.id); p.tasks = p.tasks.filter(x => x.id !== E.id); p.tgone = p.tgone || {}; p.tgone[E.id] = Date.now(); logAdd(p, "a", `「${t ? t.n : ""}」 작업을 지움`); saveD(p); toast("작업을 지웠어요"); return closeSheet(); }
+    case "qpct": { const t = p.tasks.find(x => x.id === el.dataset.tid); if (!t) return; const o = Object.assign({}, t); t.pct = +el.dataset.v; t.done = t.pct >= 100; diffLog(p, o, t); saveD(p, t); toast(t.done ? `「${t.n}」 끝 — 수고하셨어요` : `「${t.n}」 ${t.pct}%`); return drawProj(); }
+    case "rebase": { if (!el.dataset.sure) { el.dataset.sure = "1"; el.innerHTML = "한 번 더 누르면 지금 일정이 「처음 계획」이 돼요"; setTimeout(() => { if (el.isConnected) { delete el.dataset.sure; el.innerHTML = svg(IC.base) + "처음 계획 다시 잡기"; } }, 4000); return; } p.tasks.forEach(t => { t.bs = t.s; t.be = t.e; }); logAdd(p, "a", "처음 계획을 지금 일정으로 다시 잡았어요"); saveD(p, p.tasks); toast("지금 일정을 처음 계획으로 잡았어요 — 늦어짐이 0일부터 다시 세져요"); return drawProj(); }
     case "memo": { const i = $("#memoIn"), v = (i.value || "").trim(); if (!v) return i.focus(); logAdd(p, "m", v); saveD(p); return drawTab(); }
-    case "tog": S[el.dataset.k] = !S[el.dataset.k]; saveD(p); return U.tab === "out" ? tabOut(p, $("#tb")) : drawTab();
-    case "setv": S[el.dataset.k] = el.dataset.v; saveD(p); return drawTab();
+    case "tog": S[el.dataset.k] = !S[el.dataset.k]; saveD(p, "v"); return U.tab === "out" ? tabOut(p, $("#tb")) : drawTab();
+    case "setv": S[el.dataset.k] = el.dataset.v; saveD(p, "v"); return drawTab();
     case "xCopy": return outCopy();
     case "xPng": return outPng();
     case "xPrint": return outPrint();
     case "xXlsx": return outXlsx();
     case "xTsv": return outTsv();
-    case "dup": { const c = JSON.parse(JSON.stringify(p)); c.id = "p" + uid(); c.title = p.title + " (복사)"; c.created = Date.now(); c.done = false; c.log = []; c.tasks.forEach(t => t.id = "t" + uid()); logAdd(c, "a", `「${p.title}」을(를) 복사해 만들었어요`); D.projects.push(c); saveD(c); toast("복사했어요"); return go("proj", { pid: c.id }); }
-    case "finish": p.done = !p.done; logAdd(p, "a", p.done ? "끝난 일정표로 옮겼어요" : "다시 진행 중으로 옮겼어요"); saveD(p); toast(p.done ? "끝난 일정표로 옮겼어요 — 목록 아래에 있어요" : "진행 중으로 옮겼어요"); return go("home");
+    case "dup": { const c = JSON.parse(JSON.stringify(p)); c.id = "p" + uid(); c.title = p.title + " (복사)"; c.created = c.viewAt = c.metaAt = c.ordAt = Date.now(); c.tgone = {}; c.done = false; c.log = []; c.tasks.forEach(t => { t.id = "t" + uid(); t.at = Date.now(); }); logAdd(c, "a", `「${p.title}」을(를) 복사해 만들었어요`); D.projects.push(c); saveD(c); toast("복사했어요"); return go("proj", { pid: c.id }); }
+    case "finish": p.done = !p.done; logAdd(p, "a", p.done ? "끝난 일정표로 옮겼어요" : "다시 진행 중으로 옮겼어요"); saveD(p, "m"); toast(p.done ? "끝난 일정표로 옮겼어요 — 목록 아래에 있어요" : "진행 중으로 옮겼어요"); return go("home");
     case "delProj": { if (!el.dataset.sure) { el.dataset.sure = "1"; el.textContent = "한 번 더 누르면 지워요 (되돌릴 수 없어요)"; return; } D.gone[p.id] = Date.now(); D.projects = D.projects.filter(x => x.id !== p.id); saveD(); toast("일정표를 지웠어요"); return go("home"); }
     case "gd": return gdAction(el);
     case "gdoff": if (!el.dataset.sure) { el.dataset.sure = "1"; el.textContent = "한 번 더 누르면 끊어요"; return; } SET.gdOn = false; saveSet(); SYNC.invalidate(); toast("구글 드라이브 연결을 끊었어요 — 이 기기 자료는 그대로예요"); return render();
     case "bk": return el.dataset.v === "make" ? backupMake() : backupPick();
+    case "rsMerge": { if (!BK) return closeSheet(); try { const before = JSON.stringify(D.projects); mergeIn(BK); toast(before === JSON.stringify(D.projects) ? "더할 것이 없었어요 — 지금 자료가 백업보다 같거나 새로워요" : "빠진 것을 채웠어요"); } catch (er) { toast("되살리지 못했어요 — " + er.message); } BK = null; $("#sheet").hidden = true; $("#sheet").innerHTML = ""; return go("home"); }
+    case "rsBack": { if (!BK) return closeSheet(); if (!el.dataset.sure) { el.dataset.sure = "1"; el.textContent = "한 번 더 누르면 백업 때로 되돌려요"; return; } try { const n = restoreIn(BK); toast(`백업 때로 되돌렸어요 — 일정표 ${n}개`); } catch (er) { toast("되돌리지 못했어요 — " + er.message); } BK = null; $("#sheet").hidden = true; $("#sheet").innerHTML = ""; return go("home"); }
+    case "gdFix": return gdFix(el);
     case "inst": return instGo();
   }
 });
@@ -1237,8 +1271,8 @@ document.addEventListener("input", e => {
     E[k] = k === "pct" ? +t.value : t.value;
     if (k === "pct") { $("#e_pv").textContent = E.pct + "%"; document.querySelectorAll("[data-a=epct]").forEach(b => b.classList.toggle("on", +b.dataset.v === E.pct)); }
     return; }
-  if (t.dataset.pk) { const p = CUR(); p[t.dataset.pk] = t.value; saveD(p); clearTimeout(t._t); t._t = setTimeout(paintOut, 200); return; }
-  if (t.id === "pt") pasteInfo();
+  if (t.dataset.pk) { const p = CUR(); p[t.dataset.pk] = t.value; saveD(p, "m"); clearTimeout(t._t); t._t = setTimeout(paintOut, 200); return; }
+  if (t.id === "pt" || t.id === "pbiz") pasteInfo();
 });
 document.addEventListener("change", e => {
   const t = e.target; if (t.type !== "date" || !t.dataset.e || !E) return;
@@ -1264,7 +1298,8 @@ function drawSet() {
   const nT = D.projects.reduce((k, p) => k + p.tasks.length, 0);
   let h = `<div class="vh"><div><h2>설정</h2><p>일정표 노트 v${APP_VER} · 일정표 ${D.projects.length}개 · 작업 ${nT}개</p></div></div><div class="setg">`;
   h += `<div class="sc"><div class="sh2">${svg(IC.drive)}구글 드라이브 동기화<span class="stc ${st[0]}">${st[1]}</span></div><p>일정표 · 작업 · 바뀐 기록을 내 구글 드라이브 「일정표노트」 폴더에 저장해요. 휴대폰 · PC를 같은 구글 계정으로 연결하면 서로 맞춰져요.${on && SET.gdEmail ? `<br><span class="num">계정 ${esc(SET.gdEmail)}${SET.gdLast ? " · 마지막 " + ymdw(ymdT(SET.gdLast)) + " " + hm(SET.gdLast) : ""}</span>` : ""}${s.err ? `<br><span style="color:var(--red)">${esc(s.err)}</span>` : ""}</p><div class="row">${on ? `<button class="btn go" data-a="gd" data-v="sync">${svg(IC.drive)}지금 동기화</button><button class="btn" data-a="gdoff">연결 끊기</button>` : `<button class="btn go" data-a="gd" data-v="connect">${svg(IC.drive)}구글 드라이브 연결</button>`}</div></div>`;
-  h += `<div class="sc"><div class="sh2">${svg(IC.dl)}백업</div><p>모든 일정표를 파일 하나로 받아 두고, 다른 기기 · 브라우저에서 되살릴 수 있어요. 되살리면 같은 일정표는 나중에 고친 쪽이 남아요.${SET.bkAt ? `<br><span class="num">마지막 백업 ${ymdw(ymdT(SET.bkAt))} ${hm(SET.bkAt)}</span>` : ""}</p><div class="row"><button class="btn" data-a="bk" data-v="make">${svg(IC.dl)}백업 만들기</button><button class="btn" data-a="bk" data-v="restore">${svg(IC.upl)}백업에서 되살리기</button></div></div>`;
+  if (GD.bad) h += `<div class="sc"><div class="sh2">${svg(IC.drive)}드라이브 파일을 읽을 수 없어요</div><p>구글 드라이브 「일정표노트」 폴더의 「일정표노트.json」이 깨졌거나 다른 앱 자료예요. 그 파일은 덮어쓰지 않고 그대로 두었어요. 아래 단추를 누르면 그 파일 이름을 바꿔 남기고, 이 기기에 있는 일정표로 새로 올려요.</p><div class="row"><button class="btn go" data-a="gdFix">${svg(IC.upl)}이 기기 자료로 다시 올리기</button></div></div>`;
+  h += `<div class="sc"><div class="sh2">${svg(IC.dl)}백업</div><p>모든 일정표를 파일 하나로 받아 두고, 다른 기기 · 브라우저에서 되살릴 수 있어요. 되살릴 때 「빠진 것만 채우기」와 「백업 때로 되돌리기」 중에 골라요.${SET.bkAt ? `<br><span class="num">마지막 백업 ${ymdw(ymdT(SET.bkAt))} ${hm(SET.bkAt)}</span>` : ""}</p><div class="row"><button class="btn" data-a="bk" data-v="make">${svg(IC.dl)}백업 만들기</button><button class="btn" data-a="bk" data-v="restore">${svg(IC.upl)}백업에서 되살리기</button></div></div>`;
   if (!MOB()) h += `<div class="sc"><div class="sh2">${svg(IC.phone)}휴대폰에서도 쓰기</div><div class="qrw"><div class="qr">${QR_SVG}</div><p>휴대폰 카메라로 찍으면 설치 화면이 열려요. 휴대폰에서도 <b>같은 구글 계정</b>으로 드라이브를 연결하면 이 일정표가 그대로 보여요. 이번 주 할 일 진행률은 휴대폰에서 바로 눌러 고치세요.</p></div></div>`;
   h += `<div class="sc"><div class="sh2">${svg(IC.phone)}앱으로 설치</div><p>${INST.standalone ? "지금 설치한 앱으로 쓰고 있어요." : "PC 바탕 화면 · 휴대폰 홈 화면에 아이콘으로 두고 바로 열 수 있어요. 설치해도 열 때마다 최신이에요."}</p><div class="row">${INST.standalone ? "" : `<button class="btn go" data-a="inst">${svg(IC.phone)}설치하기</button>`}</div></div>`;
   h += `<div class="sc"><div class="sh2">${svg(IC.chart)}다른 앱 써보기</div><div class="apps" id="apps"><span class="lead">불러오는 중…</span></div></div>`;
@@ -1283,25 +1318,109 @@ function loadApps() {
 
 /* ── 백업 · 합치기 ── */
 function exportObj() { return { app: "bj-gantt", v: 1, at: Date.now(), projects: D.projects, gone: D.gone }; }
-function mergeIn(o) {
-  if (!o || o.app !== "bj-gantt") throw new Error("일정표 노트 자료가 아니에요");
+/* ═══ 12-18 검토 2: 들어오는 자료 거르기 — 백업 · 드라이브 · 다른 창 · 시작 때 모두 여기를 지남 ═══ */
+const ID_RE = /^[A-Za-z0-9_-]{1,40}$/, YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+const VIEW_OK = { scale: ["auto", "day", "week", "month"], rng: ["auto", "set"], colorBy: ["grp", "who", "one"], pal: ["sea", "calm", "vivid", "mono"], fs: ["s", "m", "l"], shape: ["round", "sq"], pngW: [1200, 1600, 2400] };
+const VIEW_KEYS = Object.keys(VIEW0).filter(k => k !== "biz");   /* 평일 세기는 셈이 바뀌므로 이름 · 설명과 같은 묶음(metaAt) */
+const cStr = (v, n) => String(v == null ? "" : v).slice(0, n);
+const cNum = v => { v = +v; return isFinite(v) && v > 0 ? Math.round(v) : 0; };
+const cYmd = v => typeof v === "string" && YMD_RE.test(v) && !isNaN(dn(v)) ? v : "";
+function cleanTask(t, seen) {
+  if (!t || typeof t !== "object") return null;
+  let id = typeof t.id === "string" && ID_RE.test(t.id) && !seen.has(t.id) ? t.id : "t" + uid(); seen.add(id);
+  const x = { id, g: cStr(t.g, 60), n: cStr(t.n, 200), s: cYmd(t.s), e: cYmd(t.e), who: cStr(t.who, 60), pct: Math.max(0, Math.min(100, Math.round(+t.pct || 0))), ms: !!t.ms, memo: cStr(t.memo, 2000), bs: cYmd(t.bs), be: cYmd(t.be), at: cNum(t.at) };
+  if (x.ms) x.e = x.s; x.done = x.pct >= 100; return x;
+}
+function cleanProj(p, seenP) {
+  if (!p || typeof p !== "object") return null;
+  const id = typeof p.id === "string" && ID_RE.test(p.id) && !seenP.has(p.id) ? p.id : "p" + uid(); seenP.add(id);
+  const at = cNum(p.at) || cNum(p.created), seen = new Set();
+  const x = { id, title: cStr(p.title, 60) || "이름 없는 일정표", sub: cStr(p.sub, 80), created: cNum(p.created) || at, at, done: !!p.done,
+    viewAt: cNum(p.viewAt) || at, metaAt: cNum(p.metaAt) || at, ordAt: cNum(p.ordAt) || at, tgone: {}, biz: !!p.biz,
+    tasks: (Array.isArray(p.tasks) ? p.tasks : []).map(t => cleanTask(t, seen)).filter(Boolean),
+    log: (Array.isArray(p.log) ? p.log : []).filter(l => l && typeof l === "object").slice(0, 400).map(l => ({ at: cNum(l.at), k: ["a", "d", "p", "m"].includes(l.k) ? l.k : "a", txt: cStr(l.txt, 300) })) };
+  x.tasks.forEach(t => { if (!t.at) t.at = at; });   /* 옛 자료: 일정표 시각으로 시작 */
+  Object.entries(p.tgone && typeof p.tgone === "object" ? p.tgone : {}).forEach(([k, v]) => { if (ID_RE.test(k) && cNum(v)) x.tgone[k] = cNum(v); });
+  VIEW_KEYS.forEach(k => { const v = p[k], d = VIEW0[k];
+    x[k] = VIEW_OK[k] ? (VIEW_OK[k].includes(v) ? v : d) : typeof d === "boolean" ? (typeof v === "boolean" ? v : d) : (k === "from" || k === "to") ? cYmd(v) : d; });
+  return x;
+}
+function cleanData(o) {
+  if (!o || typeof o !== "object" || !Array.isArray(o.projects)) throw new Error("일정표 노트 자료가 아니에요");
+  const seenP = new Set(), gone = {};
+  Object.entries(o.gone && typeof o.gone === "object" ? o.gone : {}).forEach(([k, v]) => { if (ID_RE.test(k) && cNum(v)) gone[k] = cNum(v); });
+  return { projects: o.projects.map(p => cleanProj(p, seenP)).filter(Boolean), gone };
+}
+/* ═══ 12-18 검토 1: 일정표 안에서 작업별로 합치기 — 같은 작업은 늦게 고친 쪽, 지운 작업은 지운 시각이 더 늦을 때만 지움 ═══ */
+const pAtOf = p => Math.max(p.at || 0, p.viewAt || 0, p.metaAt || 0, p.ordAt || 0, ...p.tasks.map(t => t.at || 0), ...Object.values(p.tgone || {}));
+function mergeProj(a, b) {   /* a = 이 기기, b = 들어온 것 → 새 객체 */
+  const r = JSON.parse(JSON.stringify(a));
+  const vb = (b.viewAt || 0) > (a.viewAt || 0), mb = (b.metaAt || 0) > (a.metaAt || 0);
+  if (vb) { VIEW_KEYS.forEach(k => { r[k] = b[k]; }); r.viewAt = b.viewAt; }
+  if (mb) { ["title", "sub", "biz", "done"].forEach(k => { r[k] = b[k]; }); r.metaAt = b.metaAt; }
+  const tg = Object.assign({}, a.tgone || {}); Object.entries(b.tgone || {}).forEach(([k, v]) => { if (!tg[k] || v > tg[k]) tg[k] = v; }); r.tgone = tg;
+  const ma = new Map(a.tasks.map(t => [t.id, t])), mbm = new Map(b.tasks.map(t => [t.id, t]));
+  const pick = id => { const x = ma.get(id), y = mbm.get(id); const t = !x ? y : !y ? x : ((y.at || 0) > (x.at || 0) ? y : x); return t && !(tg[id] && tg[id] >= (t.at || 0)) ? JSON.parse(JSON.stringify(t)) : null; };
+  const first = (b.ordAt || 0) > (a.ordAt || 0) ? b.tasks : a.tasks, second = first === b.tasks ? a.tasks : b.tasks;
+  const ids = [], seen = new Set(); first.concat(second).forEach(t => { if (!seen.has(t.id)) { seen.add(t.id); ids.push(t.id); } });
+  r.tasks = ids.map(pick).filter(Boolean); r.ordAt = Math.max(a.ordAt || 0, b.ordAt || 0);
+  const lg = new Map(); (a.log || []).concat(b.log || []).forEach(l => { const k = l.at + "|" + l.txt; if (!lg.has(k)) lg.set(k, l); });
+  r.log = [...lg.values()].sort((x, y) => y.at - x.at).slice(0, 400);   /* 기록은 고르지 않고 합침 */
+  r.created = Math.min(a.created || Infinity, b.created || Infinity) || a.created; r.at = Math.max(a.at || 0, b.at || 0);
+  return r;
+}
+function mergeData(o, silent) {   /* o = cleanData를 지난 자료 · 돌려주는 값 = 바뀐 일정표 수 */
   let n = 0; const gone = Object.assign({}, D.gone);
   Object.entries(o.gone || {}).forEach(([id, ts]) => { if (!gone[id] || ts > gone[id]) gone[id] = ts; });
   const m = new Map(D.projects.map(p => [p.id, p]));
-  (o.projects || []).forEach(p => { const a = m.get(p.id); if (!a || (p.at || 0) > (a.at || 0)) { m.set(p.id, Object.assign(JSON.parse(JSON.stringify(VIEW0)), p)); n++; } });
-  D.projects = [...m.values()].filter(p => !(gone[p.id] && gone[p.id] >= (p.at || 0)));
-  D.gone = gone; ls.set("data", D); return n;
+  o.projects.forEach(p => { const a = m.get(p.id); const nx = a ? mergeProj(a, p) : p; if (!a || JSON.stringify(nx) !== JSON.stringify(a)) n++; m.set(p.id, nx); });
+  const keep = [...m.values()].filter(p => !(gone[p.id] && gone[p.id] >= pAtOf(p)));
+  D.projects.splice(0, D.projects.length, ...keep); D.gone = gone;
+  return n;
+}
+function mergeIn(o) { const c = cleanData(o && o.app === "bj-gantt" ? o : null); const n = mergeData(c); flushD(); return n; }
+/* 12-18 검토 3: 「백업 때로 되돌리기」 — 백업의 일정표를 지금 시각으로 다시 찍어 다음 동기화에서 다시 지워지지 않게 */
+function restoreIn(o) {
+  const c = cleanData(o && o.app === "bj-gantt" ? o : null), now = Date.now(); let n = 0;
+  c.projects.forEach(p => {
+    const cur = PJ(p.id);
+    p.at = p.viewAt = p.metaAt = p.ordAt = now; p.tasks.forEach(t => { t.at = now; });
+    p.tgone = {}; if (cur) cur.tasks.forEach(t => { if (!p.tasks.some(x => x.id === t.id)) p.tgone[t.id] = now; });
+    p.log = [{ at: now, k: "a", txt: "백업 파일에서 백업 때로 되돌렸어요" }].concat(p.log).slice(0, 400);
+    delete D.gone[p.id];
+    const i = D.projects.findIndex(x => x.id === p.id); if (i >= 0) D.projects[i] = p; else D.projects.push(p); n++;
+  });
+  lsRaw = null; const raw = JSON.stringify(D); try { localStorage.setItem(LSK + "data", raw); lsRaw = raw; } catch (e) {} touch();
+  return n;
 }
 function backupMake() {
   const b = new Blob([JSON.stringify(exportObj(), null, 1)], { type: "application/json" }), name = `일정표노트_백업_${todayS()}.json`, f = new File([b], name, { type: "application/json" });
   (async () => { if (MOB() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (er) { if (er.name === "AbortError") return; } } else dl(b, name);
     SET.bkAt = Date.now(); saveSet(); toast("백업 파일을 만들었어요"); render(); })();
 }
-function backupPick() { const ip = document.createElement("input"); ip.type = "file"; ip.accept = ".json,application/json"; ip.onchange = async () => { const f = ip.files[0]; if (!f) return; try { const n = mergeIn(JSON.parse(await f.text())); touch(); toast(`백업에서 되살렸어요 — 일정표 ${n}개 반영`); go("home"); } catch (er) { toast("되살리지 못했어요 — " + er.message); } }; ip.click(); }
+function backupPick() { const ip = document.createElement("input"); ip.type = "file"; ip.accept = ".json,application/json"; ip.onchange = async () => { const f = ip.files[0]; if (!f) return; let o; try { o = JSON.parse(await f.text()); cleanData(o && o.app === "bj-gantt" ? o : null); } catch (er) { return toast("되살리지 못했어요 — 일정표 노트 백업 파일이 아니거나 파일이 깨졌어요"); } BK = o; openRestore(); }; ip.click(); }
+let BK = null;
+function openRestore() {   /* 12-18 검토 3: 두 가지 중 고르기 */
+  const c = cleanData(BK), sh = $("#sheet"); sh.hidden = false;
+  const nT = c.projects.reduce((k, p) => k + p.tasks.length, 0), at = +BK.at || 0;
+  sh.innerHTML = `<div class="shbox" role="dialog" aria-modal="true" aria-label="백업에서 되살리기"><div class="edh"><b>백업에서 되살리기</b><button class="btn sm" data-a="close">닫기</button></div>
+  <p class="lead">백업 파일 — 일정표 ${c.projects.length}개 · 작업 ${nT}개${at ? ` · ${ymdw(ymdT(at))} ${hm(at)}에 만듦` : ""}</p>
+  <div class="f"><button class="btn go" style="width:100%" data-a="rsMerge">빠진 것만 채우기</button><p class="hint" style="margin:6px 0 0">지금 자료는 그대로 두고, 백업에만 있는 일정표 · 작업을 더해요. 지금 지워져 있는 것은 돌아오지 않아요.</p></div>
+  <div class="f"><button class="btn" style="width:100%" data-a="rsBack">백업 때로 되돌리기</button><p class="hint" style="margin:6px 0 0">백업에 든 일정표를 백업 때 모습으로 되돌려요. 지운 일정표도 돌아오고, 그 뒤에 고친 내용은 사라져요. 백업에 없는 다른 일정표는 그대로예요.</p></div></div>`;
+}
 
 /* ── 구글 드라이브(Blog J 공통 동기화 코어) ── */
 const GD_CLIENT_ID = "1095236828916-e34rv7f2fn8am0d1shbtg50l5h6dohbb.apps.googleusercontent.com", GD_SCOPE = "https://www.googleapis.com/auth/drive.file", GDF = "일정표노트", GDJ = "일정표노트.json";
-const GD = { fid: null, busy: false, toastNext: false };
+const GD = { fid: null, busy: false, toastNext: false, bad: null };
+/* 12-18 검토 5: 깨진 파일은 이름을 바꿔 남기고, 이 기기 자료로 새로 올림 */
+async function gdFix(el) {
+  if (!GD.bad) return toast("고칠 파일이 없어요");
+  if (!el.dataset.sure) { el.dataset.sure = "1"; el.textContent = "한 번 더 누르면 이 기기 자료로 올려요"; return; }
+  try { const d = new Date(), p2 = v => String(v).padStart(2, "0"), tag = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
+    await gdApi(`files/${GD.bad}?fields=id`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `일정표노트_읽을수없음_${tag}.json` }) });
+    GD.bad = null; GD.toastNext = true; await SYNC.run("manual"); toast("이 기기 자료로 다시 올렸어요 — 읽을 수 없던 파일은 「일정표노트」 폴더에 이름을 바꿔 남겼어요"); render();
+  } catch (er) { toast("다시 올리지 못했어요 — " + (er.message || er)); }
+}
 const gdHttp = () => location.protocol === "https:" || location.hostname === "localhost";
 async function gdApi(url, opt = {}) {
   const t = await SYNC.token(false);
@@ -1323,14 +1442,16 @@ async function gdSync(opt = {}) {
   if (GD.busy) return; GD.busy = true; paintSync();
   try {
     const f = await gdFile(); let n = 0;
-    if (f) { const o = await (await gdApi(`files/${f.id}?alt=media`)).json(); n = mergeIn(o); }
+    if (f) { const txt = await (await gdApi(`files/${f.id}?alt=media`)).text(); let o;   /* 12-18 검토 5 */
+      try { o = JSON.parse(txt); cleanData(o && o.app === "bj-gantt" ? o : null); } catch (er) { GD.bad = f.id; throw Object.assign(new Error("드라이브의 「일정표노트.json」 파일을 읽을 수 없어요 — 설정에서 「이 기기 자료로 다시 올리기」를 눌러 주세요"), { bad: 1 }); }
+      GD.bad = null; n = mergeIn(o); }
     const fd = new FormData(); fd.append("metadata", new Blob([JSON.stringify(f ? {} : { name: GDJ, parents: [await gdFolder()] })], { type: "application/json" })); fd.append("file", new Blob([JSON.stringify(exportObj())], { type: "application/json" }));
     await gdApi(`https://www.googleapis.com/upload/drive/v3/files${f ? "/" + f.id : ""}?uploadType=multipart&fields=id,modifiedTime`, { method: f ? "PATCH" : "POST", body: fd });
     if (!SET.gdEmail) { try { const a = await (await gdApi("about?fields=user(emailAddress)")).json(); if (a && a.user) SET.gdEmail = a.user.emailAddress; } catch (er) {} }
     SET.gdOn = true; SET.gdLast = Date.now(); saveSet();
     if (opt.toast || GD.toastNext) toast(n ? `동기화했어요 — 일정표 ${n}개 받음` : "동기화했어요"); GD.toastNext = false;
     if (n && $("#sheet").hidden) render();
-  } catch (e) { GD.busy = false; paintSync(); if (GD.toastNext) { GD.toastNext = false; if (!(e.status === 401 || e.code === "NEED_GESTURE")) toast("구글 드라이브: " + e.message); } throw e; }
+  } catch (e) { GD.busy = false; paintSync(); if (e.bad && U.scr === "set") drawSet(); if (GD.toastNext || e.bad) { GD.toastNext = false; if (!(e.status === 401 || e.code === "NEED_GESTURE")) toast(e.bad ? e.message : "구글 드라이브: " + e.message); } throw e; }
   GD.busy = false; paintSync();
 }
 /* 휴대폰 설치 앱은 창(팝업) 대신 같은 화면에서 구글로 갔다가 돌아옴
@@ -1394,6 +1515,16 @@ function openInstall() {
 if ("serviceWorker" in navigator && gdHttp()) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
 /* ── 시작 ── */
+/* 12-18 검토 2: 이미 기기에 들어간 자료도 시작 때 한 번 거름 */
+(function () { let raw = null; try { raw = localStorage.getItem(LSK + "data"); } catch (e) {}
+  let o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) {}
+  try { const c = cleanData(o && Array.isArray(o.projects) ? o : { projects: [] }); D.projects.splice(0, D.projects.length, ...c.projects); D.gone = c.gone; } catch (e) {}
+  const nraw = JSON.stringify(D); if (nraw !== raw) { try { localStorage.setItem(LSK + "data", nraw); } catch (e) {} } lsRaw = nraw; })();
+/* 12-18 검토 4: 다른 창에서 저장하면 합쳐서 다시 그림 — 고치기 창이 열려 있으면 입력은 두고 닫힐 때 그림 */
+addEventListener("storage", e => {
+  if (e.key !== LSK + "data" || !e.newValue || e.newValue === lsRaw) return;
+  try { const n = mergeData(cleanData(JSON.parse(e.newValue))); lsRaw = e.newValue; if (JSON.stringify(D) !== e.newValue) { clearTimeout(svT); svT = setTimeout(flushD, 250); } if (n && $("#sheet").hidden) render(); } catch (er) {}
+});
 SYNC = BJSync.create({ app: "gantt", clientId: GD_CLIENT_ID, scope: GD_SCOPE, isOn: () => !!SET.gdOn && gdHttp(), email: () => SET.gdEmail || knownEmail(),
   sync: why => gdSync({ toast: why === "connect" || why === "manual" }),
   remoteStamp: async () => { const f = await gdFile(); return f ? f.modifiedTime : null; },

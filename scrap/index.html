@@ -1063,7 +1063,7 @@ header.pcbar .lg i,header.pcbar .badge i{border-color:var(--sea-band)!important}
 })();
 
 /* ───────── 스크랩 노트 v1.0 · Blog J ───────── */
-const VER = "1.0", BUILD = "2026-12-15(화) 22:48";   /* 12-15 레드팀(05) 수정판 — 화면 아래 · 설정에 판 시각(넣는 시각으로 맞출 것) */
+const VER = "1.0", BUILD = "2026-12-19(토) 14:00";   /* 12-15 레드팀(05) 수정판 — 화면 아래 · 설정에 판 시각(넣는 시각으로 맞출 것) */
 const IS_SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1161,12 +1161,17 @@ async function reloadItems() { const L = (await getAll("items")) || [], s = (awa
   for (const r of L) for (const p of r.photos || []) if (!PURL[p.id]) { const o = await st("photos", "readonly", x => x.get(p.id)).catch(() => null); if (o) PURL[p.id] = { f: URL.createObjectURL(o.blob), t: URL.createObjectURL(o.th || o.blob) }; }
   WREV = (await getMeta("wrev")) || ""; }
 async function freshItems() { if (!db) return false; const w = (await getMeta("wrev").catch(() => "")) || ""; if (w === WREV) return false; await reloadItems(); return true; }
+const pdelAt = (id, t) => Math.max(t || Date.now(), (((D.set || {}).pkeep || {})[id] || 0) + 1);   /* 12-19 레드팀: 뺀 시각은 되살린 시각(pkeep)보다 늘 뒤 — 시계가 앞선 기기가 되살린 사진도 다시 뺄 수 있게 */
 const isDel = id => { const a = (D.set.pdel || {})[id] || 0; return a > 0 && a > ((D.set.pkeep || {})[id] || 0); };   /* 사용자가 뺀 사진(되살린 뒤에는 아님) */
 const SF = ["url", "title", "text", "memo", "cs", "fav", "st", "start", "ico", "edited"];
-function mergeS(L, R, B) {   /* L · R = 양쪽, B = 기준(없으면 나중 것 우선 + 지우지 않음) */
+/* 12-19 레드팀 S1: 옛 판(mg 없음) 파일은 받지 않고 통째로 올리므로, 다른 값이 「고친 것」인지 「못 받은 옛 값」인지 기준(B)으로 가를 수 없음
+   → 글 칸 = 고친 날(edited)이 큰 쪽(같으면 이 기기) · 분류 · 별표 · 상태 = 이 기기 값(분류는 받은 뒤 목록에 없으면 importData에서 고침) */
+const SF_TEXT = new Set(["url", "title", "text", "memo", "ico"]);
+function mergeS(L, R, B, opt) {   /* L · R = 양쪽, B = 기준(없으면 나중 것 우선 + 지우지 않음), opt.legacy = 옛 판 파일(R)과 합침 */
   const lNew = (+L.updated || 0) >= (+R.updated || 0), V = (x, k) => k === "cs" ? [x.cat || "", x.sub || ""] : x[k], J = v => JSON.stringify(v === undefined ? null : v);
-  const Ln = normS(L), Rn = normS(R), Bn = B ? normS(B) : null, o = { id: L.id };
-  for (const k of SF) { const a = J(V(Ln, k)), b = J(V(Rn, k)); const w = a === b ? "L" : Bn && a === J(V(Bn, k)) ? "R" : Bn && b === J(V(Bn, k)) ? "L" : lNew ? "L" : "R"; const src = w === "L" ? L : R;
+  const Ln = normS(L), Rn = normS(R), Bn = B ? normS(B) : null, o = { id: L.id }, leg = !!(opt && opt.legacy), rEd = (+R.edited || 0) > (+L.edited || 0);
+  for (const k of SF) { const a = J(V(Ln, k)), b = J(V(Rn, k)); const w = a === b ? "L" : leg ? (SF_TEXT.has(k) && rEd ? "R" : "L") : Bn && a === J(V(Bn, k)) ? "R" : Bn && b === J(V(Bn, k)) ? "L" : lNew ? "L" : "R"; const src = w === "L" ? L : R;
+    if (k === "edited" && leg) { const e = Math.max(+L.edited || 0, +R.edited || 0); if (e) o.edited = e; continue; }
     if (k === "cs") { o.cat = src.cat || ""; o.sub = src.sub || ""; } else if (src[k] !== undefined) o[k] = src[k]; }
   const lt = Ln.tags || [], rt = Rn.tags || [], bt = new Set(Bn ? Bn.tags || [] : []);
   o.tags = [...new Set([...(lNew ? lt : rt), ...(lNew ? rt : lt)])].filter(t => !(Bn && bt.has(t) && (!lt.includes(t) || !rt.includes(t)))).slice(0, 30);   /* 한쪽이 뺀 태그는 빠짐, 넣은 것은 모두 */
@@ -1176,14 +1181,14 @@ function mergeS(L, R, B) {   /* L · R = 양쪽, B = 기준(없으면 나중 것
 const SAVEQ = {};
 async function saveItem(r) { const p = (SAVEQ[r.id] || Promise.resolve()).catch(() => {}).then(() => saveItem0(r)); SAVEQ[r.id] = p; try { return await p; } finally { if (SAVEQ[r.id] === p) delete SAVEQ[r.id]; } }
 async function saveItem0(r) { const base = BASEOF.get(r) || BASEOF.get(RR(r.id)) || null, now = Date.now();
-  if (base) { const has = new Set((r.photos || []).map(q => q.id)); D.set.pdel = D.set.pdel || {}; for (const q of base.photos || []) if (!has.has(q.id)) D.set.pdel[q.id] = now; }   /* 뺀 사진은 어느 길로 뺐든 여기서 기록 */
+  if (base) { const has = new Set((r.photos || []).map(q => q.id)); D.set.pdel = D.set.pdel || {}; for (const q of base.photos || []) if (!has.has(q.id)) D.set.pdel[q.id] = pdelAt(q.id, now); }   /* 뺀 사진은 어느 길로 뺐든 여기서 기록 */
   let cur = null; if (db) cur = await st("items", "readonly", x => x.get(r.id)).catch(() => null);
   r.updated = now;
   if (cur && base && !sameS(cur, base)) { const m = mergeS(r, cur, base); for (const k of Object.keys(r)) delete r[k]; Object.assign(r, m); r.updated = now; }   /* 그 사이 다른 창 · 동기화가 바꿈 → 합침 */
   const i = D.items.findIndex(x => x.id === r.id); if (i >= 0) D.items[i] = r; else D.items.push(r);
   const pb = BASEOF.get(r); markBase(r);   /* 쓰기 전에 기준부터(겹친 저장이 옛 기준으로 합치지 않게) */
   try { await putO("items", r); await wrevBump(true); } catch (e) { try { if (pb) BASEOF.set(r, pb); else BASEOF.delete(r); } catch (e2) {} toast("저장하지 못했어요: " + e.message); } touch(); }
-async function delItem(id) { const r = RR(id); if (!r) return; D.set.pdel = D.set.pdel || {}; for (const p of r.photos || []) { D.set.pdel[p.id] = Date.now(); await delPhoto(p.id); } D.items = D.items.filter(x => x.id !== id); await delO("items", id).catch(() => {}); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); await wrevBump(true); touch(); }
+async function delItem(id) { const r = RR(id); if (!r) return; D.set.pdel = D.set.pdel || {}; for (const p of r.photos || []) { D.set.pdel[p.id] = pdelAt(p.id); await delPhoto(p.id); } D.items = D.items.filter(x => x.id !== id); await delO("items", id).catch(() => {}); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); await wrevBump(true); touch(); }
 async function saveMeta() { await setMeta("cats", D.cats).catch(() => {}); touch(); }
 async function saveCats() { D.set.catsAt = Date.now(); await setMeta("set", D.set).catch(() => {}); await saveMeta(); }
 async function addPhoto(blob, th) { const id = "p" + uid(); try { await putO("photos", { id, blob, th }); } catch (e) { throw new Error("사진을 저장하지 못했어요(저장 공간 부족일 수 있어요): " + (e.message || e)); } PURL[id] = { f: URL.createObjectURL(blob), t: URL.createObjectURL(th) }; return id; }
@@ -1793,13 +1798,13 @@ async function importData(o, getPhoto, opt = {}) {
   let base = opt.base || null, nr = 0, np = 0; const now = Date.now(), fresh = !D.items.length, back = [], back2 = [];
   D.set.gone = D.set.gone || {}; D.set.pdel = D.set.pdel || {}; D.set.pkeep = D.set.pkeep || {}; const gone = o.gone || {};
   /* 옛 판(칸별 합치기 전)이 쓴 파일 — 빠진 것을 지운 것으로 보지 않음 · 「새로 올리기」한 파일을 처음 볼 때도 한 번 */
-  const legacy = o.mg !== 1; if (legacy) { base = null; D.set.oldSeen = now; }
+  const legacy = o.mg !== 1; if (legacy) { base = null; D.set.oldSeen = now; } const lcat = {};
   if ((+o.reset || 0) > (D.set.seenReset || 0)) { base = null; D.set.seenReset = +o.reset; }
   for (const k of ["pdel", "pkeep"]) { const a = D.set[k]; for (const [id, t] of Object.entries(o[k] && typeof o[k] === "object" ? o[k] : {})) if (okId(id) && +t > (a[id] || 0)) a[id] = +t; }
   /* ① 다른 기기에서 지운 스크랩 — 이 기기 것이 지난번 그대로일 때만 지움(그 뒤 고쳤으면 남기고 알림) */
   for (const [id, t] of Object.entries(gone)) { if (o.items.some(r => r.id === id)) continue; const ex = RR(id);
     if (!ex) { if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; continue; }
-    const B = base && base[id]; if (B ? sameS(ex, B) : (ex.updated || 0) < t) { for (const p of ex.photos || []) { D.set.pdel[p.id] = now; await delPhoto(p.id); } D.items = D.items.filter(x => x.id !== id); await delO("items", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; nr++; }
+    const B = base && base[id]; if (B ? sameS(ex, B) : (ex.updated || 0) < t) { for (const p of ex.photos || []) { D.set.pdel[p.id] = pdelAt(p.id, now); await delPhoto(p.id); } D.items = D.items.filter(x => x.id !== id); await delO("items", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; nr++; }
     else back.push(titleOf(ex)); }
   /* ② 받은 스크랩 — 이 기기에 있으면 칸별로 합침 */
   for (const r of o.items) { const cur = RR(r.id); let B = base && base[r.id];
@@ -1807,17 +1812,22 @@ async function importData(o, getPhoto, opt = {}) {
     if (!cur) { const g = D.set.gone[r.id];
       if (g) { if (B ? sameS(r, B) : (r.updated || 0) <= g) continue; delete D.set.gone[r.id]; for (const q of r.photos || []) { D.set.pkeep[q.id] = Math.max(now, (D.set.pdel[q.id] || 0) + 1); delete D.set.pdel[q.id]; } back2.push(titleOf(r)); }
       r.photos = (r.photos || []).filter(q => !isDel(q.id)); D.items.push(r); await putO("items", r); markBase(r); nr++; continue; }
-    const m = mergeS(cur, r, B);
+    const m = mergeS(cur, r, B, { legacy });
+    if (legacy) { lcat[r.id] = [r.cat || "", r.sub || ""]; if (!sameS(m, r)) m.updated = now; }   /* 12-19 S1 ④: 이 기기 값을 남겨 받은 것과 달라졌으면 시각을 올림 → 옛 판 기기가 다음 동기화에 합친 결과를 통째로 받음 */
     for (const q of cur.photos || []) if (!m.photos.some(x => x.id === q.id)) await delPhoto(q.id);   /* 빠지는 사진은 뺀 기록이 있는 것뿐 */
     if (!sameS(m, cur)) { const i = D.items.findIndex(x => x.id === r.id); D.items[i] = m; await putO("items", m); markBase(m); nr++; } }
   for (const r of D.items) for (const p of r.photos || []) if (!PURL[p.id] && await getPh(p.id, getPhoto)) np++;
   /* 분류: 나중에 고친 쪽을 그대로(합치면 지운 · 이름 바꾼 분류가 되살아남) */
   if (o.cats && ((fresh && o.cats.length && !D.set.catsAt) || (o.catsAt || 0) > (D.set.catsAt || 0))) { D.cats = o.cats.map(c => ({ n: c.n, s: c.s.slice() })); if (o.catsAt) D.set.catsAt = o.catsAt; }
+  /* 12-19 S1 ①: 옛 판 파일과 합친 스크랩의 분류가 지금 분류 목록에 없으면(옛 판 기기가 분류 이름을 바꾸거나 지움) 받은 쪽 값 → 그것도 없으면 「분류 없음」 */
+  for (const [id, rc] of Object.entries(lcat)) { const x = RR(id); if (!x || !x.cat) continue; const ok = (c, s) => { const C = (D.cats || []).find(z => z.n === c); return !!C && (!s || (C.s || []).includes(s)); };
+    if (ok(x.cat, x.sub)) continue; if (rc[0] && ok(rc[0], rc[1])) { x.cat = rc[0]; x.sub = rc[1]; } else if (ok(x.cat, "")) x.sub = ""; else if (rc[0] && ok(rc[0], "")) { x.cat = rc[0]; x.sub = ""; } else { x.cat = ""; x.sub = ""; }
+    x.updated = now; await putO("items", x); markBase(x); nr++; }
   await setMeta("cats", D.cats).catch(() => {}); await setMeta("set", D.set).catch(() => {});   /* 받기는 touch()를 부르지 않음 */
   if (nr) await wrevBump(true);
   if (back.length && !opt.quiet) setTimeout(() => toast(`다른 기기에서 지운 스크랩을 이 기기에서 그 뒤에 고쳐서 남겨 두었어요: ${back.slice(0, 3).join(" · ")}${back.length > 3 ? ` 외 ${back.length - 3}개` : ""}`), 300);
   if (back2.length && !opt.quiet) setTimeout(() => toast(`이 기기에서 지운 스크랩을 다른 기기에서 그 뒤에 고쳐서 다시 넣었어요: ${back2.slice(0, 3).join(" · ")}${back2.length > 3 ? ` 외 ${back2.length - 3}개` : ""}`), 300);
-  if (legacy && nr && !opt.quiet && !importData.warned) { importData.warned = true; setTimeout(() => toast("옛 판 스크랩 노트가 쓴 파일이라 뺀 사진 · 태그는 옮기지 않고 모두 남겼어요 — 다른 기기에서도 앱을 인터넷이 되는 상태로 한 번 열어 새 판으로 바꿔 주세요."), 900); }
+  if (legacy && nr && !opt.quiet && !importData.warned) { importData.warned = true; setTimeout(() => toast("옛 판 스크랩 노트가 쓴 파일이라 뺀 사진 · 태그는 옮기지 않고 모두 남겼어요. 옛 판 기기에서 바꾼 별표 · 상태 · 분류는 반영되지 않을 수 있어요 — 다른 기기에서도 앱을 인터넷이 되는 상태로 한 번 열어 새 판으로 바꿔 주세요."), 900); }
   return { nr, np, back, back2, legacy };
 }
 async function bkBlob() {

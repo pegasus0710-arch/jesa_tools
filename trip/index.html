@@ -2664,7 +2664,7 @@ const IC = {
 };
 
 /* ── 저장소 (IndexedDB) ── */
-const BUILD = "2026-12-15(화) 22:48";   /* 12-15 레드팀 2차 재검증(M1~M5) + 레시피 노트 M1(겹친 동기화) 수정판 — 실제로 넣는 시각으로 맞출 것 */
+const BUILD = "2026-12-19(토) 14:00";   /* 12-15 레드팀 2차 재검증(M1~M5) + 레시피 노트 M1(겹친 동기화) 수정판 — 실제로 넣는 시각으로 맞출 것 */
 /* 11-06: 일정 링크(이름 · 주소) */
 const sLinks = L => (Array.isArray(L) ? L : []).filter(x => x && /^https?:\/\//i.test(String(x.u || "").trim())).slice(0, 8).map(x => ({ n: String(x.n || "").trim().slice(0, 40), u: String(x.u).trim().slice(0, 1000) }));   /* 11-05: 올린 판 확인용(꼬리말에 보임) */
 const PL = () => D.items.filter(t => !t.ronly);   /* 11-05: 플랜만(사진으로 만든 기록은 빼고) */
@@ -2695,6 +2695,7 @@ function touch() { D.set.savedAt = Date.now(); setMeta("set", D.set).catch(() =>
    (예전: 동기화로 받은 창이 다른 창에 알리지 않아, 옛 화면을 들고 있던 창이 저장하면 받은 일정 · 사진이 「이 기기가 지운 것」이 됨) */
 const BASEOF = new WeakMap(); let WREV = "";
 function markBase(r) { try { if (r) BASEOF.set(r, normT(r)); } catch (e) {} }
+async function putMB(x) { const pb = BASEOF.get(x); markBase(x); try { await putO("items", x); } catch (e) { try { if (pb) BASEOF.set(x, pb); else BASEOF.delete(x); } catch (e2) {} throw e; } }   /* 12-19 레드팀 Q3: 받기 · 되살리기도 saveItem처럼 쓰기 전에 기준부터 */
 async function wrevBump(bc) { WREV = uid(); await setMeta("wrev", WREV).catch(() => {}); if (bc && BC) try { BC.postMessage({ k: "items" }); } catch (e) {} }
 async function reloadItems() { const L = (await getAll("items")) || [], s = (await getMeta("set")) || {}; D.items = L; L.forEach(markBase);
   for (const k of ["gone", "pdel", "pkeep"]) { const a = D.set[k] || (D.set[k] = {}); for (const [id, t] of Object.entries(s[k] || {})) if ((a[id] || 0) < t) a[id] = t; }
@@ -2704,17 +2705,18 @@ async function reloadItems() { const L = (await getAll("items")) || [], s = (awa
   if ((s.oldSeen || 0) > (D.set.oldSeen || 0)) D.set.oldSeen = s.oldSeen;
   WREV = (await getMeta("wrev")) || ""; }
 async function freshItems() { if (!db) return false; const w = (await getMeta("wrev").catch(() => "")) || ""; if (w === WREV) return false; await reloadItems(); return true; }
+const pdelAt = (id, t) => Math.max(t || Date.now(), (((D.set || {}).pkeep || {})[id] || 0) + 1);   /* 12-19 레드팀: 뺀 시각은 되살린 시각(pkeep)보다 늘 뒤 — 시계가 앞선 기기가 되살린 사진도 다시 뺄 수 있게 */
 const isDel = id => { const a = (D.set.pdel || {})[id] || 0; return a > 0 && a > ((D.set.pkeep || {})[id] || 0); };   /* 사용자가 뺀 사진(되살린 뒤에는 아님) */
 async function saveItem(r) {
   const base = BASEOF.get(r) || BASEOF.get(RR(r.id)) || null, now = Date.now();
   /* 12-13 N3: 여행에서 뺀 사진은 어느 길로 뺐든 그 자리에서 삭제 기록 */
-  if (base) { const has = new Set((r.photos || []).map(q => q.id)); D.set.pdel = D.set.pdel || {}; for (const q of base.photos || []) if (!has.has(q.id)) D.set.pdel[q.id] = now; }
+  if (base) { const has = new Set((r.photos || []).map(q => q.id)); D.set.pdel = D.set.pdel || {}; for (const q of base.photos || []) if (!has.has(q.id)) D.set.pdel[q.id] = pdelAt(q.id, now); }
   let cur = null; if (db) cur = await st("items", "readonly", s => s.get(r.id)).catch(() => null);
   r.updated = now;   /* 방금 고친 것이 이김 */
   if (cur && base && !sameT(cur, base)) { const m = mergeTrip(r, cur, base); for (const k of Object.keys(r)) delete r[k]; Object.assign(r, m); r.updated = now; }   /* 그 사이 다른 창 · 동기화가 바꿈 → 합침 */ const i = D.items.findIndex(x => x.id === r.id); if (i >= 0) D.items[i] = r; else D.items.push(r);
   const pb = BASEOF.get(r); markBase(r);   /* 12-15 M4: 쓰기 전에 기준부터 — 이 저장이 끝나기 전에 시작된 다음 저장이 옛 기준으로 합치지 않게 */
   try { await putO("items", r); await wrevBump(false); } catch (e) { try { if (pb) BASEOF.set(r, pb); else BASEOF.delete(r); } catch (e2) {} toast("저장하지 못했어요: " + errKo(e)); } touch(); }
-async function delItem(id) { const r = RR(id); if (!r) return; D.set.pdel = D.set.pdel || {}; for (const p of r.photos || []) { D.set.pdel[p.id] = Date.now(); await delPhoto(p.id); } D.items = D.items.filter(x => x.id !== id); await delO("items", id).catch(() => {}); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); await wrevBump(false); touch(); }
+async function delItem(id) { const r = RR(id); if (!r) return; D.set.pdel = D.set.pdel || {}; for (const p of r.photos || []) { D.set.pdel[p.id] = pdelAt(p.id); await delPhoto(p.id); } D.items = D.items.filter(x => x.id !== id); await delO("items", id).catch(() => {}); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); await wrevBump(false); touch(); }
 async function saveMeta() { await setMeta("cats", D.cats).catch(() => {}); touch(); }
 async function saveCats() { D.set.catsAt = Date.now(); await setMeta("set", D.set).catch(() => {}); await saveMeta(); }
 async function addPhoto(blob, th) { const id = "p" + uid(); try { await putO("photos", { id, blob, th }); } catch (e) { throw new Error("사진을 저장하지 못했어요(저장 공간 부족일 수 있어요): " + (e.message || e)); } PURL[id] = { f: URL.createObjectURL(blob), t: URL.createObjectURL(th) }; return id; }
@@ -3567,7 +3569,7 @@ async function importData(o, getPhoto, opt = {}) {
   for (const [id, t] of Object.entries(gone)) { if (o.items.some(r => r.id === id)) continue; const ex = RR(id);
     if (!ex) { if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; continue; }
     const B = base && base[id], del = B ? sameT(ex, B) : (ex.updated || 0) < t;
-    if (del) { for (const q of ex.photos || []) { D.set.pdel[q.id] = now; await delPhoto(q.id); } D.items = D.items.filter(x => x.id !== id); await delO("items", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; nr++; }
+    if (del) { for (const q of ex.photos || []) { D.set.pdel[q.id] = pdelAt(q.id, now); await delPhoto(q.id); } D.items = D.items.filter(x => x.id !== id); await delO("items", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; nr++; }
     else back.push(ex.name || "이름 없는 여행"); }
   /* ② 받은 여행 — 이 기기에 있으면 항목별로 합침 */
   for (const r of o.items) { const cur = RR(r.id); let B = base && base[r.id];
@@ -3576,11 +3578,11 @@ async function importData(o, getPhoto, opt = {}) {
     if (!cur) { const g = D.set.gone[r.id];
       if (g) { if (B ? sameT(r, B) : (r.updated || 0) <= g) continue;   /* 이 기기에서 지운 여행 — 다른 기기가 그 뒤에 고쳤으면 되살림 */
         delete D.set.gone[r.id]; for (const q of r.photos || []) { D.set.pkeep[q.id] = Math.max(now, (D.set.pdel[q.id] || 0) + 1); delete D.set.pdel[q.id]; } if (typeof GD !== "undefined") (GD.untrash = GD.untrash || []).push(...(r.photos || []).map(q => q.id)); back2.push(r.name || "이름 없는 여행"); }
-      D.items.push(r); await putO("items", r); markBase(r); nr++; continue; }
+      D.items.push(r); await putMB(r); nr++; continue; }
     const m = mergeTrip(cur, r, B);
     const drop = new Set([...(cur.photos || []), ...(r.photos || [])].map(q => q.id).filter(id => !m.photos.some(x => x.id === id)));
     for (const id of drop) { if ((cur.photos || []).some(q => q.id === id)) await delPhoto(id); }   /* 12-13: 빠지는 사진은 이미 삭제 기록이 있는 것뿐 — 새로 만들지 않음 */
-    if (!sameT(m, cur)) { const i = D.items.findIndex(x => x.id === r.id); D.items[i] = m; await putO("items", m); markBase(m); nr++; } }
+    if (!sameT(m, cur)) { const i = D.items.findIndex(x => x.id === r.id); D.items[i] = m; await putMB(m); nr++; } }
   const calm = () => typeof render === "function" && !(typeof S !== "undefined" && S.sheet) && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));   /* 입력 · 창이 열려 있으면 화면을 다시 그리지 않음 */
   if (nr) { await setMeta("set", D.set).catch(() => {}); await wrevBump(true); try { if (calm()) render(); } catch (e) {} }   /* 12-13 N1: 받은 것도 다른 창에 알림 */
   /* 사진: 없는 것만 3장씩 동시에 받음(아직 다른 기기에서 올라오지 않은 사진은 다음 동기화 때) */
@@ -3652,7 +3654,7 @@ async function restoreApply() { const R = S.rsel; if (!R) return; const now = Da
   for (const x of R.rows) { if (!R.sel.has(x.r.id)) continue; const r = JSON.parse(JSON.stringify(x.r)), cur = RR(r.id);
     if (cur) { const extra = (cur.photos || []).filter(q => !r.photos.some(y => y.id === q.id)); keepPh += extra.length; r.photos = r.photos.concat(extra); }
     for (const q of r.photos) { D.set.pkeep[q.id] = Math.max(now, (D.set.pdel[q.id] || 0) + 1); delete D.set.pdel[q.id]; }   /* 12-15 M3: 시계가 앞선 기기의 뺀 기록보다 늦게 */ delete D.set.gone[r.id]; r.updated = now;   /* pkeep: 다른 기기의 옛 「뺀 기록」으로 다시 빠지지 않게 */
-    const i = D.items.findIndex(t => t.id === r.id); if (i >= 0) D.items[i] = r; else D.items.push(r); await putO("items", r); markBase(r); got.push(r); }
+    const i = D.items.findIndex(t => t.id === r.id); if (i >= 0) D.items[i] = r; else D.items.push(r); await putMB(r); got.push(r); }
   if (got.length) await wrevBump(false);
   S.sheet = null; render(); toast("되살리는 중…");
   let np = 0, miss = 0; for (const r of got) for (const q of r.photos) { if (PURL[q.id]) continue; if (await getPh(q.id, R.getP)) np++; else miss++; }
@@ -3878,8 +3880,8 @@ async function gdSync(opt = {}) {
     if ((GD.untrash || []).length) { const ids = [...new Set(GD.untrash)].filter(id => !files[id + ".jpg"]); GD.untrash = []; let n = 0;
       /* 12-15 M1: 여행 폴더까지 휴지통에 간 뒤 되살아난 여행 — 꺼낸 사진이 휴지통 속 옛 폴더(또는 내 드라이브 맨 위)에 남아 목록에 안 나옴 → 지금 쓰는 여행 폴더로 옮김 */
       const tripOf = {}; for (const r of D.items) for (const q of r.photos || []) tripOf[q.id] = r;
-      for (const id of ids) for (const nm of [id + ".jpg", "t_" + id + ".jpg"]) { try { for (const f of await gdQ(`name='${nm}' and trashed=true`)) { await gdApi(`files/${f.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: false }) }); n++;
-        const tr = tripOf[id]; if (tr) { const tf = await gdTripFolder(tr); const par = (f.parents || []).filter(x => x !== tf); if (!(f.parents || []).includes(tf)) await gdApi(`files/${f.id}?addParents=${tf}${par.length ? "&removeParents=" + par.join(",") : ""}&fields=id,parents`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {}); } } } catch (e) {} }
+      for (const id of ids) for (const nm of [id + ".jpg", "t_" + id + ".jpg"]) { if (files[nm]) continue;   /* 12-19 레드팀 Q2: 살아 있는 사진(큰 · 작은 따로)은 휴지통에서 또 꺼내지 않음 */ try { for (const f of await gdQ(`name='${nm}' and trashed=true`)) { await gdApi(`files/${f.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: false }) }); n++;
+        const tr = tripOf[id]; if (tr) { const tf = await gdTripFolder(tr); const par = (f.parents || []).filter(x => x !== tf); if (!(f.parents || []).includes(tf)) await gdApi(`files/${f.id}?addParents=${tf}${par.length ? "&removeParents=" + par.join(",") : ""}&fields=id,parents`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {}); } break; } } catch (e) {} }   /* 같은 이름이 휴지통에 여러 개면 하나만 꺼냄 */
       if (n) { files = await gdList(); for (const r of D.items) for (const q of r.photos || []) if (!PURL[q.id] && GD.gget && await getPh(q.id, GD.gget)) got.np = (got.np || 0) + 1; }
       const miss = ids.filter(id => tripOf[id] && !PURL[id]).length; if (miss && opt.toast !== false) setTimeout(() => toast(`되살린 여행의 사진 ${miss}장을 드라이브에서 찾지 못했어요 — 구글 드라이브 휴지통을 확인해 주세요(30일 뒤 비워져요).`), 1500); }
     const want = new Set(); for (const r of D.items) for (const p of r.photos || []) { want.add(p.id + ".jpg"); want.add("t_" + p.id + ".jpg"); }

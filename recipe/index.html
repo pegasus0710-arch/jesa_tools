@@ -267,6 +267,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .ing span small{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
 .ing b.x{color:var(--ink3);font-weight:600}
 .ing.x{color:var(--ink3);font-size:14px;line-height:1.6}
+.rchkt{color:#C23A2B;font-weight:700}.rchkband{margin:10px 0 0}
 .note{margin-top:16px;font-size:13px;line-height:1.7;color:var(--ink2);background:var(--tint);box-shadow:var(--in);border-radius:14px;padding:12px 14px}
 .memo{white-space:pre-wrap;font-size:14.5px;line-height:1.65;margin:4px 0 0}
 .log{align-items:baseline}.log .lt{flex:1;min-width:0}
@@ -1266,7 +1267,7 @@ const HOW = {
 })();
 
 /* ───────── 레시피 노트 v1.0 · Blog J ───────── */
-const VER = "1.0", BUILD = "2026-12-15(화) 22:48";   /* 12-15 레드팀 2차 재검증(M1~M6) */ //   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
+const VER = "1.0", BUILD = "2026-12-19(토) 14:00";   /* 12-15 레드팀 2차 재검증(M1~M6) */ //   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
 const jc = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);   /* 열쇠 순서와 상관없이 비교 */
 const BC = (() => { try { return new BroadcastChannel("bj-recipe"); } catch (e) { return null; } })();   /* 12-09 O2: 창 두 개 */
 const IS_SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
@@ -1359,9 +1360,18 @@ async function reloadAll() { D.recipes = (await getAll("recipes")) || []; D.shop
   for (const r of D.recipes) for (const q of r.photos || []) if (!PURL[q.id]) { const o = await st("photos", "readonly", x => x.get(q.id)); if (o) PURL[q.id] = { f: URL.createObjectURL(o.blob), t: URL.createObjectURL(o.th || o.blob) }; }
   WREV = (await getMeta("wrev")) || ""; }
 async function freshAll() { if (!db) return false; const w = (await getMeta("wrev").catch(() => "")) || ""; if (w === WREV) return false; await reloadAll(); return true; }
+const pdelAt = (id, t) => Math.max(t || Date.now(), (((D.set || {}).pkeep || {})[id] || 0) + 1);   /* 12-19 레드팀: 뺀 시각은 되살린 시각(pkeep)보다 늘 뒤 — 시계가 앞선 기기가 되살린 사진도 다시 뺄 수 있게 */
 const isDel = id => { const a = (D.set.pdel || {})[id] || 0; return a > 0 && a > ((D.set.pkeep || {})[id] || 0); };   /* 사용자가 뺀 사진(되살린 뒤에는 아님) */
-const MGX = { n: 0 };   /* N4: 양쪽에서 고친 재료 · 순서를 맨 아래에 붙인 줄 수 */
-function mgNote() { if (MGX.d) { const d = MGX.d; MGX.d = 0; setTimeout(() => toast(`두 곳에서 같은 레시피를 고쳐서, 다른 쪽에서 지운 재료 · 순서 ${d}줄이 남아 있어요 — 필요 없으면 지워 주세요.`), 2600); }
+const MGX = { n: 0 };
+/* 12-19 레드팀 L1: 이 기기에서 고치기 화면으로 지운 재료 · 순서 줄을 기억(레시피마다 최근 60줄 · 30일) → 합친 결과에 그 줄이 다시 있으면 이 기기에도 안내 + 「확인할 줄 있음」 표시 */
+function rdelAdd(id, before, after) { try { const b = normX(before, "r"), a = normX(after, "r"), J = x => jc(x), out = [];
+  for (const k of ["ing", "steps"]) { const has = new Set((a[k] || []).map(J)); for (const x of b[k] || []) { const j = J(x); if (!has.has(j)) out.push(j); } }
+  if (!out.length) return; const R = D.set.rdel = D.set.rdel || {}, now = Date.now(); for (const [i, v] of Object.entries(R)) if (!v || now - (v.t || 0) > 30 * 864e5) delete R[i];
+  const cur = R[id] && Array.isArray(R[id].j) ? R[id].j : []; R[id] = { t: now, j: [...new Set([...cur, ...out])].slice(-60) }; } catch (e) {} }
+function rdelBack(o) { try { const R = (D.set.rdel || {})[o.id]; if (!R || !R.j || !R.j.length) return; const n = normX(o, "r"), J = x => jc(x), set = new Set(R.j), hit = [];
+  for (const k of ["ing", "steps"]) for (const x of n[k] || []) { const j = J(x); if (set.has(j)) hit.push(j); }
+  if (!hit.length) return; MGX.d = (MGX.d || 0) + hit.length; R.j = R.j.filter(j => !hit.includes(j)); D.set.rchk = D.set.rchk || {}; D.set.rchk[o.id] = Date.now(); } catch (e) {} }   /* 한 번 알린 줄은 기억에서 뺌(동기화마다 다시 뜨지 않게) */   /* N4: 양쪽에서 고친 재료 · 순서를 맨 아래에 붙인 줄 수 */
+function mgNote() { if (MGX.d) { const d = MGX.d; MGX.d = 0; setTimeout(() => toast(`두 곳에서 같은 레시피를 고쳐서, 한쪽에서 지운 재료 · 순서 ${d}줄이 다시 들어왔어요 — 레시피에 「확인할 줄 있음」 표시를 붙였어요. 필요 없으면 지워 주세요.`), 2600); }
   if (MGX.n) { const n = MGX.n; MGX.n = 0; setTimeout(() => toast(`두 곳에서 같은 레시피의 재료 · 순서를 고쳐서, 다른 쪽에서 고친 ${n}줄을 맨 아래에 붙였어요 — 겹치면 하나를 지워 주세요.`), 1200); } }
 const SAVEQ = {};   /* 12-15 M6: 같은 레시피 · 장보기 저장은 앞 저장이 끝난 뒤에(고치기 저장과 별표가 겹쳐도 합쳐짐) */
 async function saveAny(x, k) { const key = k + ":" + x.id, p = (SAVEQ[key] || Promise.resolve()).catch(() => {}).then(() => saveAny0(x, k)); SAVEQ[key] = p; try { return await p; } finally { if (SAVEQ[key] === p) delete SAVEQ[key]; } }
@@ -1373,7 +1383,7 @@ async function saveAny0(x, k) { const st0 = k === "r" ? "recipes" : "shops", L =
   const pb = BASEOF.get(x); markBase(x, k);   /* 12-15: 쓰기 전에 기준부터(여행 노트 M4와 같음) */
   try { await putO(st0, x); await wrevBump(false); } catch (e) { try { if (pb) BASEOF.set(x, pb); else BASEOF.delete(x); } catch (e2) {} toast("저장하지 못했어요: " + e.message); } mgNote(); touch(); }
 async function saveRecipe(r) { if (!db) { toast("이 브라우저는 저장을 막고 있어 저장하지 못했어요."); return; } return saveAny(r, "r"); }
-async function delRecipe(id) { const r = RR(id); if (!r) return; D.set.pdel = D.set.pdel || {}; for (const p of r.photos || []) { D.set.pdel[p.id] = Date.now(); await delPhoto(p.id); } D.recipes = D.recipes.filter(x => x.id !== id); await delO("recipes", id).catch(() => {}); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); await wrevBump(false); touch(); }
+async function delRecipe(id) { const r = RR(id); if (!r) return; D.set.pdel = D.set.pdel || {}; for (const p of r.photos || []) { D.set.pdel[p.id] = pdelAt(p.id); await delPhoto(p.id); } D.recipes = D.recipes.filter(x => x.id !== id); await delO("recipes", id).catch(() => {}); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); await wrevBump(false); touch(); }
 async function saveShop(s) { return saveAny(s, "s"); }
 async function delShop(id) { D.shops = D.shops.filter(x => x.id !== id); D.set.gone = D.set.gone || {}; D.set.gone[id] = Date.now(); await delO("shops", id).catch(() => {}); await wrevBump(false); touch(); }
 async function saveMeta() { await setMeta("cats", D.cats).catch(() => {}); await setMeta("pantry", D.pantry).catch(() => {}); touch(); }
@@ -1490,8 +1500,9 @@ function banner() {
   else if (false) h += `<div class="bn2 soft"><div class="t"><b>${days == null ? "아직 백업이 없어요" : `마지막 백업이 ${days}일 전이에요`}</b><br>휴대폰을 바꾸거나 저장이 지워질 때를 대비해요.</div><button data-backup>백업</button></div>`;
   return h;
 }
-const lcard = r => { const m = mainPhoto(r); return `<button class="rc ${!isPC() || S.rid !== r.id ? "" : "on"}" data-r="${r.id}">${ph(m && m.t)}${r.fav ? `<span class="fv">${IC.star}</span>` : ""}<b>${esc(r.name)}</b><small>${esc(r.cat || "분류 없음")}${(r.tags || []).length ? " · " + r.tags.map(t => "#" + esc(t)).join(" ") : ""}</small></button>`; };
-const lrow = r => { const m = mainPhoto(r), lm = lastMade(r); return `<button class="li ${isPC() && S.rid === r.id ? "on" : ""}" data-r="${r.id}">${m ? `<img src="${m.t}" alt="">` : `<span class="no">${IC.dish}</span>`}<span class="tx"><b>${esc(r.name)}${r.fav ? " ★" : ""}</b><small>${esc(r.cat || "분류 없음")}${(r.tags || []).length ? " · " + r.tags.map(t => "#" + esc(t)).join(" ") : ""}</small><small>${r.base ? (r.main ? esc(r.main) + " " : "") + fmtN(r.base) + esc(r.bu) + " 기준 · " : ""}재료 ${(r.ing || []).filter(i => !i.h).length}가지${lm ? " · 마지막 " + fmtLd(lm) : ""}</small></span></button>`; };
+const rchkTag = r => D.set && D.set.rchk && D.set.rchk[r.id] ? ' · <span class="rchkt">확인할 줄 있음</span>' : "";   /* 12-19 L1 */
+const lcard = r => { const m = mainPhoto(r); return `<button class="rc ${!isPC() || S.rid !== r.id ? "" : "on"}" data-r="${r.id}">${ph(m && m.t)}${r.fav ? `<span class="fv">${IC.star}</span>` : ""}<b>${esc(r.name)}</b><small>${esc(r.cat || "분류 없음")}${(r.tags || []).length ? " · " + r.tags.map(t => "#" + esc(t)).join(" ") : ""}${rchkTag(r)}</small></button>`; };
+const lrow = r => { const m = mainPhoto(r), lm = lastMade(r); return `<button class="li ${isPC() && S.rid === r.id ? "on" : ""}" data-r="${r.id}">${m ? `<img src="${m.t}" alt="">` : `<span class="no">${IC.dish}</span>`}<span class="tx"><b>${esc(r.name)}${r.fav ? " ★" : ""}</b><small>${esc(r.cat || "분류 없음")}${(r.tags || []).length ? " · " + r.tags.map(t => "#" + esc(t)).join(" ") : ""}${rchkTag(r)}</small><small>${r.base ? (r.main ? esc(r.main) + " " : "") + fmtN(r.base) + esc(r.bu) + " 기준 · " : ""}재료 ${(r.ing || []).filter(i => !i.h).length}가지${lm ? " · 마지막 " + fmtLd(lm) : ""}</small></span></button>`; };
 const lpic = r => { const m = mainPhoto(r); return `<button data-r="${r.id}">${m ? `<img src="${m.t}" alt=""><span>${esc(r.name)}</span>` : `<span class="nm">${esc(r.name)}</span>`}</button>`; };
 const curLv = () => isPC() ? (D.set.lv === "card" ? "row" : D.set.lv) : D.set.lv;
 function listBody() {
@@ -1560,7 +1571,8 @@ function detailBar(r) {
 function scrDetail() {
   const r = RR(S.rid); if (!r) { S.scr = "list"; return scrList(); }
   const right = `<button class="ib" data-rshare aria-label="보내기 · 이미지 저장" title="보내기 · 이미지 저장">${IC.share}</button>` + (r.off ? `<button class="ib" data-print aria-label="인쇄">${IC.print}</button>` : `<button class="ib ${r.fav ? "fvon" : ""}" data-fav aria-label="즐겨찾기">${IC.star}</button><button class="ib" data-editr aria-label="고치기">${IC.pen}</button>`);
-  return hd("", backBtn(), right) + `<div class="body" style="padding-top:0">${detailHtml(r)}</div><div class="btmbar">${detailBar(r)}</div>`;
+  const chk = !r.off && D.set.rchk && D.set.rchk[r.id] ? `<div class="note rchkband" role="status">다른 기기와 합치면서 <b>한쪽에서 지운 재료 · 순서 줄이 다시 들어왔어요.</b> 겹치거나 필요 없는 줄이 있으면 「고치기」에서 지워 주세요. <button type="button" class="btn sm" data-rchkok style="margin-top:8px">확인했어요</button></div>` : "";   /* 12-19 L1: 고쳐 저장하거나 「확인했어요」를 누르면 사라짐 */
+  return hd("", backBtn(), right) + `<div class="body" style="padding-top:0">${chk}${detailHtml(r)}</div><div class="btmbar">${detailBar(r)}</div>`;
 }
 
 /* 이거 만들기 */
@@ -1809,10 +1821,11 @@ async function saveEdit() {
   const hasQ = ing.some(i => i.q != null);
   if (hasQ && !(base > 0)) { toast("몇 인분(또는 몇 kg) 기준인지 넣어 주세요. 그래야 양을 바꿀 때 재료가 계산돼요."); const bb = $("#basein"); if (bb) { bb.scrollIntoView({ block: "center" }); bb.focus(); } return; }
   const r = { id: e.id, name: e.name.trim(), cat: e.cat, tags: e.tags, fav: e.fav, main: (e.bu || "").trim() === "인분" ? "" : (e.main || "").trim(), base: base > 0 ? base : null, bu: (e.bu || "").trim() || "인분", serv: (e.bu || "").trim() !== "인분" && parseFloat(e.serv) > 0 ? parseFloat(e.serv) : null, ing, steps: e.steps.filter(s => s.t.trim()).map(s => s.id ? { t: s.t.trim(), id: s.id } : { t: s.t.trim() }), photos: keepSt(e), main_ph: e.main_ph, src: (e.src || "").trim(), memo: (e.memo || "").trim(), log: e.log || [], created: e.created || Date.now(), from: e.from };
-  D.set.pdel = D.set.pdel || {}; (e._removed || []).forEach(id => { D.set.pdel[id] = Date.now(); delPhoto(id); });
+  D.set.pdel = D.set.pdel || {}; (e._removed || []).forEach(id => { D.set.pdel[id] = pdelAt(id); delPhoto(id); });
   let rr = r; const cur = !e.isNew && e._o && D.recipes.find(x => x.id === r.id);   /* 12-09 레드팀 R1: 고치는 동안 다른 기기에서 바뀐 것(동기화)을 덮지 않고 합침 */
   if (cur && !sameT(cur, e._o, "r")) { r.updated = Date.now() + 1; rr = mergeObj(r, cur, e._o, "r"); rr.photos = rr.photos.filter(q => !(e._removed || []).includes(q.id)); setTimeout(() => toast("고치는 동안 다른 기기에서 바뀐 내용도 함께 남겼어요."), 900); }
   if (rgN) setTimeout(() => toast(`범위(예: 2~3)는 앞 숫자로 계산하고 원래 표기는 메모에 남겼어요.`), 1800);
+  if (!e.isNew && e._o) rdelAdd(r.id, e._o, rr); if (D.set.rchk) delete D.set.rchk[r.id];   /* 12-19 L1: 지운 줄 기억 · 고쳐 저장하면 「확인할 줄 있음」 끔 */
   await saveRecipe(rr); const wasNew = e.isNew; S.edit = null; delete S.amt[r.id];
   if (wasNew) { hist.pop(); } S.rid = r.id; S.scr = "detail"; render(true); toast(wasNew ? "레시피를 저장했어요." : "고쳤어요.");
 }
@@ -2065,14 +2078,14 @@ function mergeObj(L, R, B, kind) {
       if (J(l) === J(r)) { o[k] = L[k]; continue; } if (b && J(l) === J(b)) { o[k] = R[k]; continue; } if (b && J(r) === J(b)) { o[k] = L[k]; continue; }
       const win = lNew ? L[k] || [] : R[k] || [], lose = lNew ? r : l, loseO = lNew ? R[k] || [] : L[k] || [], has = new Set((lNew ? l : r).map(J)), inB = new Set((b || []).map(J)), out = win.slice();
       lose.forEach((x, i) => { const j = J(x); if (!has.has(j) && !inB.has(j)) { out.push(loseO[i]); has.add(j); MGX.n++; } });
-      if (b) { const ls = new Set(lose.map(J)); (lNew ? l : r).forEach(x => { const j = J(x); if (inB.has(j) && !ls.has(j)) MGX.d = (MGX.d || 0) + 1; }); }   /* 12-15 M4: 다른 쪽에서 지운 줄이 되살아남 → 안내 */
+      if (b) { const ls = new Set(lose.map(J)); (lNew ? l : r).forEach(x => { const j = J(x); if (inB.has(j) && !ls.has(j)) { MGX.d = (MGX.d || 0) + 1; D.set.rchk = D.set.rchk || {}; D.set.rchk[L.id] = Date.now(); } }); }   /* 12-15 M4: 다른 쪽에서 지운 줄이 되살아남 → 안내 */
       o[k] = out; continue; }
     if (S2.maps[k]) { const a = L[k] || {}, b = R[k] || {}, c = Bn && Bn[k] || null, m = {}; for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) { const w = mg3(cj(a[kk]), cj(b[kk]), c ? cj(c[kk]) : undefined, lNew), v = w === "L" ? a[kk] : b[kk]; if (v !== undefined) m[kk] = v; } o[k] = m; continue; }
     const sv = (n, x) => cj(n && n[k] !== undefined ? n[k] : x[k]), w = mg3(sv(Ln, L), sv(Rn, R), Bn ? sv(Bn, B) : undefined, lNew), v = w === "L" ? L[k] : R[k]; if (v !== undefined) o[k] = v; }
   o.id = L.id; if (L.created != null || R.created != null) o.created = L.created != null ? L.created : R.created;
   if (kind === "r") { const have = new Set((o.photos || []).map(q => q.id)); o.photos = o.photos || []; for (const q of [...(L.photos || []), ...(R.photos || [])]) if (q && !have.has(q.id) && !isDel(q.id)) { have.add(q.id); o.photos.push(q); } }   /* 12-13 N1 · Q2: 사진은 뺀 기록이 있을 때만 빠짐 */
   if (kind === "r" && o.main_ph && !(o.photos || []).some(q => q.id === o.main_ph)) o.main_ph = null;
-  o.updated = Math.max(L.updated || 0, R.updated || 0); return o;
+  o.updated = Math.max(L.updated || 0, R.updated || 0); if (kind === "r") rdelBack(o); return o;
 }
 const baseOf = ex => { const b = { r: {}, s: {}, p: (ex.pantry || []).slice(), pa: ex.pantryAt || 0 }; for (const r of ex.recipes || []) b.r[r.id] = normX(r, "r"); for (const s of ex.shops || []) b.s[s.id] = normX(s, "s"); return b; };
 async function importData(o, getPhoto, opt = {}) {
@@ -2090,7 +2103,7 @@ async function importData(o, getPhoto, opt = {}) {
     const ex = D.recipes.find(x => x.id === id), sx = D.shops.find(x => x.id === id);
     if (!ex && !sx) { if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; continue; }
     if (ex && (D.set.rest[id] || 0) > t) continue;   /* 12-13 N7: 이 기기에서 지운 뒤 백업으로 되살린 것 — 조용히 남김 */
-    if (ex) { const B = base && base.r[id]; if (B ? sameT(ex, B, "r") : (ex.updated || 0) < t) { for (const q of ex.photos || []) { D.set.pdel[q.id] = now; await delPhoto(q.id); } D.recipes = D.recipes.filter(x => x.id !== id); await delO("recipes", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; nr++; } else back.push(ex.name || "레시피"); }
+    if (ex) { const B = base && base.r[id]; if (B ? sameT(ex, B, "r") : (ex.updated || 0) < t) { for (const q of ex.photos || []) { D.set.pdel[q.id] = pdelAt(q.id, now); await delPhoto(q.id); } D.recipes = D.recipes.filter(x => x.id !== id); await delO("recipes", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; nr++; } else back.push(ex.name || "레시피"); }
     if (sx) { const B = base && base.s[id]; if (B ? sameT(sx, B, "s") : (sx.updated || 0) < t) { D.shops = D.shops.filter(x => x.id !== id); await delO("shops", id).catch(() => {}); if ((D.set.gone[id] || 0) < t) D.set.gone[id] = t; } } }
   /* ② 받은 레시피 — 이 기기에 있으면 칸 · 사진 · 만든 기록별로 합침 */
   for (const r of o.recipes) { const cur = D.recipes.find(x => x.id === r.id); let B = base && base.r[r.id];
@@ -2353,6 +2366,7 @@ document.addEventListener("click", async e => {
   if (d.uu) { const r = RR(S.rid), o = amtState(r); if (o.u !== d.uu) S.amt[r.id] = { a: d.uu === "인분" ? Math.max(1, Math.round(o.a / r.base * r.serv)) : Math.max(stepOf(r, r.bu), Math.round(o.a / r.serv * r.base * 2) / 2), u: d.uu }; return render(); }
   if (d.u) { const r = RR(S.rid), o = amtState(r); if (o.u !== d.u) S.amt[r.id] = { a: d.u === "포기" ? Math.max(1, Math.round(o.a / KG_PER_HEAD)) : Math.round(o.a * KG_PER_HEAD * 2) / 2, u: d.u }; return render(); }
   if (d.adj) { const a = S.adj[S.rid] = S.adj[S.rid] || { hot: 1, salty: 1, extra: false }; if (d.adj === "extra") a.extra = !a.extra; else a[d.adj] = +d.v; return render(); }
+  if (d.rchkok != null) { if (D.set.rchk) delete D.set.rchk[S.rid]; await setMeta("set", D.set).catch(() => {}); return render(); }
   if (d.fav != null) { const r = RR(S.rid); r.fav = !r.fav; await saveRecipe(r); return render(); }
   if (d.editr != null) { const r = RR(S.rid); S.edit = JSON.parse(JSON.stringify(r)); S.edit.ing = S.edit.ing.map(i => i.h != null ? i : { ...i, q: i.q == null ? "" : String(i.q) }); if (!S.edit.steps.length) S.edit.steps.push({ t: "" }); if (!S.edit.ing.length) S.edit.ing.push({ n: "", q: "", u: "g" }); S.edit._added = []; S.edit._removed = []; S.edit._o = JSON.parse(JSON.stringify(r)); return go("edit"); }
   if (d.copyoff != null) { S.edit = copyOff(RR(S.rid)); S.edit._added = []; return go("edit"); }
@@ -2990,13 +3004,13 @@ function aList() {
   L.sort((a, b) => s === "name" ? nm(a, b) : s === "made" ? (lastMade(b) || "").localeCompare(lastMade(a) || "") || nm(a, b) : s === "cnt" ? mkCnt(b) - mkCnt(a) || nm(a, b) : s === "fav" ? ((b.fav ? 1 : 0) - (a.fav ? 1 : 0)) || nm(a, b) : (b.created || 0) - (a.created || 0));
   return L;
 }
-const aCard = r => { const m = mainPhoto(r); return `<button class="rc" data-r="${r.id}">${ph(m && m.t)}${favB(r)}<b>${esc(r.name)}</b><small>${esc(r.cat || "분류 없음")}${(r.tags || []).length ? " · " + r.tags.map(t => "#" + esc(t)).join(" ") : ""}</small></button>`; };
+const aCard = r => { const m = mainPhoto(r); return `<button class="rc" data-r="${r.id}">${ph(m && m.t)}${favB(r)}<b>${esc(r.name)}</b><small>${esc(r.cat || "분류 없음")}${(r.tags || []).length ? " · " + r.tags.map(t => "#" + esc(t)).join(" ") : ""}${rchkTag(r)}</small></button>`; };
 const aName = r => `<button class="anm" data-r="${r.id}">${favB(r)}<span>${esc(r.name)}</span></button>`;
 function aRow(r) {
   const A = S.al, m = mainPhoto(r), lm = lastMade(r), n = mkCnt(r), on = A.sel && A.picked[r.id];
   const attr = A.sel ? `data-asel="${r.id}" role="checkbox" aria-checked="${on ? "true" : "false"}"` : `data-r="${r.id}"`;
   return `<div class="ar ${on ? "on" : ""}" ${attr} tabindex="0">${A.sel ? `<span class="ack">${on ? IC.ok : ""}</span>` : ""}${m ? `<img src="${m.t}" alt="">` : `<span class="no">${IC.dish}</span>`}
-    <span class="an"><b>${A.sel ? "" : favB(r)}${esc(r.name)}</b><small>${esc(r.cat || "분류 없음")}${(r.tags || []).length ? " · " + r.tags.map(t => "#" + esc(t)).join(" ") : ""}</small></span>
+    <span class="an"><b>${A.sel ? "" : favB(r)}${esc(r.name)}</b><small>${esc(r.cat || "분류 없음")}${(r.tags || []).length ? " · " + r.tags.map(t => "#" + esc(t)).join(" ") : ""}${rchkTag(r)}</small></span>
     <span class="ab num">${r.base ? (r.main ? esc(r.main) + " " : "") + fmtN(r.base) + esc(r.bu) : "-"}</span>
     <span class="ai num">${(r.ing || []).filter(i => !i.h).length}가지</span>
     <span class="am num">${n ? n + "번" : "-"}</span>

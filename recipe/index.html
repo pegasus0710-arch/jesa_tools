@@ -1267,7 +1267,7 @@ const HOW = {
 })();
 
 /* ───────── 레시피 노트 v1.0 · Blog J ───────── */
-const VER = "1.0", BUILD = "2026-12-19(토) 14:00";   /* 12-15 레드팀 2차 재검증(M1~M6) */ //   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
+const VER = "1.0", BUILD = "2026-12-20(일) 22:00";   /* 12-15 레드팀 2차 재검증(M1~M6) */ //   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
 const jc = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);   /* 열쇠 순서와 상관없이 비교 */
 const BC = (() => { try { return new BroadcastChannel("bj-recipe"); } catch (e) { return null; } })();   /* 12-09 O2: 창 두 개 */
 const IS_SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
@@ -1363,14 +1363,30 @@ async function freshAll() { if (!db) return false; const w = (await getMeta("wre
 const pdelAt = (id, t) => Math.max(t || Date.now(), (((D.set || {}).pkeep || {})[id] || 0) + 1);   /* 12-19 레드팀: 뺀 시각은 되살린 시각(pkeep)보다 늘 뒤 — 시계가 앞선 기기가 되살린 사진도 다시 뺄 수 있게 */
 const isDel = id => { const a = (D.set.pdel || {})[id] || 0; return a > 0 && a > ((D.set.pkeep || {})[id] || 0); };   /* 사용자가 뺀 사진(되살린 뒤에는 아님) */
 const MGX = { n: 0 };
-/* 12-19 레드팀 L1: 이 기기에서 고치기 화면으로 지운 재료 · 순서 줄을 기억(레시피마다 최근 60줄 · 30일) → 합친 결과에 그 줄이 다시 있으면 이 기기에도 안내 + 「확인할 줄 있음」 표시 */
-function rdelAdd(id, before, after) { try { const b = normX(before, "r"), a = normX(after, "r"), J = x => jc(x), out = [];
-  for (const k of ["ing", "steps"]) { const has = new Set((a[k] || []).map(J)); for (const x of b[k] || []) { const j = J(x); if (!has.has(j)) out.push(j); } }
-  if (!out.length) return; const R = D.set.rdel = D.set.rdel || {}, now = Date.now(); for (const [i, v] of Object.entries(R)) if (!v || now - (v.t || 0) > 30 * 864e5) delete R[i];
-  const cur = R[id] && Array.isArray(R[id].j) ? R[id].j : []; R[id] = { t: now, j: [...new Set([...cur, ...out])].slice(-60) }; } catch (e) {} }
-function rdelBack(o) { try { const R = (D.set.rdel || {})[o.id]; if (!R || !R.j || !R.j.length) return; const n = normX(o, "r"), J = x => jc(x), set = new Set(R.j), hit = [];
-  for (const k of ["ing", "steps"]) for (const x of n[k] || []) { const j = J(x); if (set.has(j)) hit.push(j); }
-  if (!hit.length) return; MGX.d = (MGX.d || 0) + hit.length; R.j = R.j.filter(j => !hit.includes(j)); D.set.rchk = D.set.rchk || {}; D.set.rchk[o.id] = Date.now(); } catch (e) {} }   /* 한 번 알린 줄은 기억에서 뺌(동기화마다 다시 뜨지 않게) */   /* N4: 양쪽에서 고친 재료 · 순서를 맨 아래에 붙인 줄 수 */
+/* 12-19 레드팀 L1 · 12-20 4차: 이 기기에서 고치기 화면으로 지운 재료 · 순서 줄을 기억(레시피마다 · 30일) → 합친 결과에 그 줄이 다시 있으면 이 기기에도 안내 + 「확인할 줄 있음」 표시
+   줄은 내용 전체가 아니라 「이름표」로 셈 — 재료 = 이름 · 소제목 = 소제목 글자 · 순서 = 글자(id는 쓰지 않음) — 그리고 같은 이름표가 몇 개인지 「개수」로 셈(소금 두 줄 중 하나 지움도 잡힘)
+   기억 = { 이름표: [저장 뒤 개수 k, 지운 개수 d] } · 합친 결과에 이름표가 k보다 많으면 min(넘친 수, d)만큼 「다시 들어옴」 */
+const rlab = (k, x) => !x ? "" : k === "steps" ? "s|" + String(x.t || "").trim() : x.h != null ? "h|" + String(x.h).trim() : "i|" + String(x.n || "").trim();
+const rcnt = o => { const m = {}; for (const k of ["ing", "steps"]) for (const x of (o && o[k]) || []) { const l = rlab(k, x); m[l] = (m[l] || 0) + 1; } return m; };
+function rdelAdd(id, before, after) { try { const cb = rcnt(normX(before, "r")), ca = rcnt(normX(after, "r")), Rm = D.set.rdel = D.set.rdel || {}, now = Date.now();
+  for (const [i, v] of Object.entries(Rm)) if (!v || !v.c || now - (v.t || 0) > 30 * 864e5) delete Rm[i];   /* 12-19 판의 옛 모양(j)은 버림 */
+  const old = (Rm[id] && Rm[id].c) || {}, c = {};
+  for (const l of new Set([...Object.keys(old), ...Object.keys(cb)])) { const a = ca[l] || 0, o = old[l], back = o ? Math.max(0, a - o[0]) : 0, d = Math.max(0, (o ? o[1] : 0) - back) + Math.max(0, (cb[l] || 0) - a); if (d > 0) c[l] = [a, d]; }   /* 되돌리거나 다시 넣은 만큼 기억에서 뺌 */
+  if (Object.keys(c).length) Rm[id] = { t: now, c }; else delete Rm[id]; } catch (e) {} }
+function rdelBack(o) { try { const Rm = D.set.rdel || {}, R = Rm[o.id]; if (!R || !R.c) return; const n = rcnt(normX(o, "r")); let hit = 0;
+  for (const [l, v] of Object.entries(R.c)) { const x = n[l] || 0; if (x > v[0]) { const h = Math.min(x - v[0], v[1]); hit += h; v[1] -= h; v[0] = x; } if (v[1] <= 0) delete R.c[l]; }
+  if (!Object.keys(R.c).length) delete Rm[o.id]; if (!hit) return; MGX.d = (MGX.d || 0) + hit; D.set.rchk = D.set.rchk || {}; D.set.rchk[o.id] = Date.now(); } catch (e) {} }   /* 한 번 알린 줄은 기억에서 뺌(동기화마다 다시 뜨지 않게) */
+/* 12-20 4차: 순서 줄 id(사진 「순서 n」 연결)는 비교에 쓰지 않고, 합친 뒤 맞춤 — 사진이 가리키는 id(refs)가 결과에서 빠졌으면 그 줄의 짝에 다시 붙임
+   짝 = ① 같은 글자 ② (한쪽이 base에서 id만 붙인 것이고 줄 수가 같으면) 같은 자리. id가 아예 없는 줄도 같은 방법으로 채움(사진이 안 가리키는 id) */
+function stFix(out, L, R, B, refs) { const tt = x => String((x && x.t) || "").trim(), res = (out || []).map(x => ({ ...x })), sides = [L || [], R || []], bt = B ? B.map(tt) : null;
+  const same = S => bt && S.length === bt.length && res.length === bt.length && S.every((x, i) => tt(x) === bt[i]);
+  const pass = (ok, need) => { const used = new Set(res.filter(x => x.id && (!ok || ok(x.id))).map(x => x.id));
+    for (const x of res) if (need(x)) { for (const S of sides) { const m = S.find(p => p && p.id && (!ok || ok(p.id)) && !used.has(p.id) && tt(p) === tt(x)); if (m) { x.id = m.id; used.add(m.id); break; } } }
+    for (const S of sides) if (same(S)) res.forEach((x, i) => { const id = S[i] && S[i].id; if (need(x) && id && (!ok || ok(id)) && !used.has(id)) { x.id = id; used.add(id); } }); };
+  if (refs.size) pass(id => refs.has(id), x => !x.id || !refs.has(x.id));   /* 사진이 가리키는 id를 먼저 되찾음 */
+  pass(null, x => !x.id);   /* 그다음 id 없는 줄 */
+  const seen = new Set(); res.forEach(x => { if (x.id && seen.has(x.id)) delete x.id; else if (x.id) seen.add(x.id); });   /* 같은 id 두 줄 방지 */
+  return res; }
 function mgNote() { if (MGX.d) { const d = MGX.d; MGX.d = 0; setTimeout(() => toast(`두 곳에서 같은 레시피를 고쳐서, 한쪽에서 지운 재료 · 순서 ${d}줄이 다시 들어왔어요 — 레시피에 「확인할 줄 있음」 표시를 붙였어요. 필요 없으면 지워 주세요.`), 2600); }
   if (MGX.n) { const n = MGX.n; MGX.n = 0; setTimeout(() => toast(`두 곳에서 같은 레시피의 재료 · 순서를 고쳐서, 다른 쪽에서 고친 ${n}줄을 맨 아래에 붙였어요 — 겹치면 하나를 지워 주세요.`), 1200); } }
 const SAVEQ = {};   /* 12-15 M6: 같은 레시피 · 장보기 저장은 앞 저장이 끝난 뒤에(고치기 저장과 별표가 겹쳐도 합쳐짐) */
@@ -2074,17 +2090,22 @@ function mergeObj(L, R, B, kind) {
   for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) { if (k === "updated" || k === "created" || k[0] === "_") continue;
     if (S2.lists[k]) { o[k] = mgList(L[k], R[k], Ln[k], Rn[k], Bn && Bn[k], lNew, S2.lists[k], k === "photos" ? isDel : null); continue; }
     if (kind === "r" && (k === "ing" || k === "steps")) {   /* 12-13 레드팀 N4: 양쪽 다 고쳤으면 나중 것 + 다른 쪽에서 새로 넣거나 고친 줄을 맨 아래에(조용히 사라지지 않게) */
-      const l = Ln[k] || [], r = Rn[k] || [], b = Bn ? Bn[k] || [] : null, J = a => jc(a);
-      if (J(l) === J(r)) { o[k] = L[k]; continue; } if (b && J(l) === J(b)) { o[k] = R[k]; continue; } if (b && J(r) === J(b)) { o[k] = L[k]; continue; }
-      const win = lNew ? L[k] || [] : R[k] || [], lose = lNew ? r : l, loseO = lNew ? R[k] || [] : L[k] || [], has = new Set((lNew ? l : r).map(J)), inB = new Set((b || []).map(J)), out = win.slice();
-      lose.forEach((x, i) => { const j = J(x); if (!has.has(j) && !inB.has(j)) { out.push(loseO[i]); has.add(j); MGX.n++; } });
-      if (b) { const ls = new Set(lose.map(J)); (lNew ? l : r).forEach(x => { const j = J(x); if (inB.has(j) && !ls.has(j)) { MGX.d = (MGX.d || 0) + 1; D.set.rchk = D.set.rchk || {}; D.set.rchk[L.id] = Date.now(); } }); }   /* 12-15 M4: 다른 쪽에서 지운 줄이 되살아남 → 안내 */
-      o[k] = out; continue; }
+      const sx = a => k === "steps" ? (a || []).map(x => ({ t: x.t })) : (a || []), l = sx(Ln[k]), r = sx(Rn[k]), b = Bn ? sx(Bn[k]) : null, J = a => jc(a), ids = a => (a || []).filter(x => x && x.id).length;   /* 12-20 4차: 순서 id는 빼고 비교 */
+      const fin = v => { o[k] = v; };
+      if (J(l) === J(r)) { fin(ids(L[k]) >= ids(R[k]) ? L[k] : R[k]); continue; } if (b && J(l) === J(b)) { fin(R[k]); continue; } if (b && J(r) === J(b)) { fin(L[k]); continue; }
+      const win = lNew ? L[k] || [] : R[k] || [], lose = lNew ? r : l, loseO = lNew ? R[k] || [] : L[k] || [], has = new Set((lNew ? l : r).map(J)), inB = new Set((b || []).map(J)), out = win.slice(); let addN = 0;
+      lose.forEach((x, i) => { const j = J(x); if (!has.has(j) && !inB.has(j)) { out.push(loseO[i]); has.add(j); MGX.n++; addN++; } });
+      if (b) { const cnt = a => { const m = {}; for (const x of a) { const q = rlab(k, x); m[q] = (m[q] || 0) + 1; } return m; }, cw = cnt(lNew ? l : r), cl = cnt(lose), cbb = cnt(b); let dN = 0;   /* 12-15 M4 → 12-20 4차: 이름표 개수로 — 다른 쪽에서 지운 줄이 되살아남 → 안내(양만 바꾼 줄은 「지움」이 아님) */
+        for (const [q, bc] of Object.entries(cbb)) { const lo = cl[q] || 0, w = cw[q] || 0; if (lo < bc && w > lo) dN += Math.min(w, bc) - lo; }
+        if (dN) { MGX.d = (MGX.d || 0) + dN; D.set.rchk = D.set.rchk || {}; D.set.rchk[L.id] = Date.now(); } }
+      if (addN) { D.set.rchk = D.set.rchk || {}; D.set.rchk[L.id] = Date.now(); }   /* 12-20 4차: 다른 쪽 줄을 맨 아래에 붙였을 때도 「확인할 줄 있음」 */
+      fin(out); continue; }
     if (S2.maps[k]) { const a = L[k] || {}, b = R[k] || {}, c = Bn && Bn[k] || null, m = {}; for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) { const w = mg3(cj(a[kk]), cj(b[kk]), c ? cj(c[kk]) : undefined, lNew), v = w === "L" ? a[kk] : b[kk]; if (v !== undefined) m[kk] = v; } o[k] = m; continue; }
     const sv = (n, x) => cj(n && n[k] !== undefined ? n[k] : x[k]), w = mg3(sv(Ln, L), sv(Rn, R), Bn ? sv(Bn, B) : undefined, lNew), v = w === "L" ? L[k] : R[k]; if (v !== undefined) o[k] = v; }
   o.id = L.id; if (L.created != null || R.created != null) o.created = L.created != null ? L.created : R.created;
   if (kind === "r") { const have = new Set((o.photos || []).map(q => q.id)); o.photos = o.photos || []; for (const q of [...(L.photos || []), ...(R.photos || [])]) if (q && !have.has(q.id) && !isDel(q.id)) { have.add(q.id); o.photos.push(q); } }   /* 12-13 N1 · Q2: 사진은 뺀 기록이 있을 때만 빠짐 */
   if (kind === "r" && o.main_ph && !(o.photos || []).some(q => q.id === o.main_ph)) o.main_ph = null;
+  if (kind === "r" && Array.isArray(o.steps)) { const refs = new Set(); for (const q of o.photos || []) for (const id of q.st || []) refs.add(id); o.steps = stFix(o.steps, L.steps, R.steps, Bn && Bn.steps, refs); }   /* 12-20 4차: 사진-순서 연결 지킴 */
   o.updated = Math.max(L.updated || 0, R.updated || 0); if (kind === "r") rdelBack(o); return o;
 }
 const baseOf = ex => { const b = { r: {}, s: {}, p: (ex.pantry || []).slice(), pa: ex.pantryAt || 0 }; for (const r of ex.recipes || []) b.r[r.id] = normX(r, "r"); for (const s of ex.shops || []) b.s[s.id] = normX(s, "s"); return b; };

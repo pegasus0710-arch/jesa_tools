@@ -1267,7 +1267,7 @@ const HOW = {
 })();
 
 /* ───────── 레시피 노트 v1.0 · Blog J ───────── */
-const VER = "1.0", BUILD = "2026-12-21(월) 22:30", BLDN = 20261221;   /* 12-21 레드팀 5차: 판 번호(숫자) — 동기화 파일에 넣어 옛 판 기기를 알아봄 */   /* 12-15 레드팀 2차 재검증(M1~M6) */ //   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
+const VER = "1.0", BUILD = "2026-12-22(화) 01:30", BLDN = 20261222, SFMIN = 20261221;   /* SFMIN = 지금 합치기 방식을 쓰기 시작한 판 — 합치기 방식이 바뀌는 판에서만 올린다(BLDN과 같이 올리면 판마다 「옛 판 기기」 안내가 뜸) */   /* 12-21 레드팀 5차: 판 번호(숫자) — 동기화 파일에 넣어 옛 판 기기를 알아봄 */   /* 12-15 레드팀 2차 재검증(M1~M6) */ //   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
 const jc = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);   /* 열쇠 순서와 상관없이 비교 */
 const BC = (() => { try { return new BroadcastChannel("bj-recipe"); } catch (e) { return null; } })();   /* 12-09 O2: 창 두 개 */
 const IS_SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
@@ -2121,7 +2121,7 @@ async function importData(o, getPhoto, opt = {}) {
   D.set.gone = D.set.gone || {}; D.set.pdel = D.set.pdel || {}; D.set.pkeep = D.set.pkeep || {}; D.set.rest = D.set.rest || {}; const gone = o.gone || {};
   /* 12-13 N2: 옛 판(칸별 합치기 전)이 쓴 파일 — 「없음」을 지운 것으로 보지 않고 모두 남김 / N5: 새로 올린 파일을 처음 볼 때도 한 번 */
   const legacy = o.mg !== 1; if (legacy) { base = null; D.set.oldSeen = now; }
-  if (!legacy && opt.gd && (+o.bld || 0) < BLDN && (+o.savedAt || 0) > (D.set.gdLast || 0)) D.set.oldSeen = now;   /* 12-21 R4: 판 번호가 없거나 낮은 파일을 다른 기기가 올렸으면(이 기기가 올린 파일은 마지막 동기화 시각보다 앞) 설정에 옛 판 안내 — 합치기는 그대로 */   /* 12-15 M5: 설정 동기화 칸에 표시 */
+  if (!legacy && opt.gd && D.set.gdMine && opt.mt && opt.mt !== D.set.gdMine) { if ((+o.bld || 0) < SFMIN) D.set.oldSeen = now; else D.set.oldSeen = 0; }   /* 12-22 G4: 다른 기기가 올린 파일(드라이브 modifiedTime이 이 기기가 마지막으로 올린 것과 다름 — 시계 비교 안 함)이 지금 합치기 방식 전 판이면 안내, 지금 방식이면 안내를 끔 · 이 기기가 새 판으로 처음 맞출 때(gdMine 없음)는 안 띄움 */   /* 12-15 M5: 설정 동기화 칸에 표시 */
   if ((+o.reset || 0) > (D.set.seenReset || 0)) { base = null; D.set.seenReset = +o.reset; }
   for (const k of ["pdel", "pkeep"]) { const a = D.set[k]; for (const [id, t] of Object.entries(o[k] && typeof o[k] === "object" ? o[k] : {})) if (okId(id) && +t > (a[id] || 0)) a[id] = +t; }
   /* ① 다른 기기에서 지운 레시피 · 장보기 — 이 기기 것이 지난번 그대로일 때만 지움(그 뒤 고쳤으면 남기고 알림) */
@@ -2903,7 +2903,7 @@ async function gdSync(opt = {}) {
       const tx = await (await gdGet(files["레시피노트.json"].id)).text(); let o = null; try { o = JSON.parse(tx); } catch (e) {}
       if (!o || o.kind !== "bj-recipe-note" || !Array.isArray(o.recipes)) { GD.bad = files["레시피노트.json"].id; throw Object.assign(new Error("드라이브의 레시피노트.json을 읽지 못했어요"), { code: "BADJSON" }); }   /* 12-09 Y3: 올리지 않고 멈춤 + 우리말 안내 · 고칠 단추 */
       GD.bad = null;
-      GD.importing = true; try { got = await importData(o, gget, { base: (await getMeta("base:gd")) || null, gd: true }); } finally { GD.importing = false; }
+      GD.importing = true; try { got = await importData(o, gget, { base: (await getMeta("base:gd")) || null, gd: true, mt: files["레시피노트.json"].modifiedTime }); } finally { GD.importing = false; }
     }
     /* 되살린 레시피의 사진이 드라이브 휴지통에 있으면 꺼냄 */
     if ((GD.untrash || []).length) { const ids = [...new Set(GD.untrash)].filter(id => !files[id + ".jpg"]); GD.untrash = []; let n = 0;
@@ -2916,9 +2916,10 @@ async function gdSync(opt = {}) {
       const was = files["레시피노트.json"]; if (!cur || (was && cur.id === was.id && cur.modifiedTime === was.modifiedTime)) break;
       files["레시피노트.json"] = cur; let o2 = null; try { o2 = JSON.parse(await (await gdGet(cur.id)).text()); } catch (e) {}
       if (!o2 || o2.kind !== "bj-recipe-note" || !Array.isArray(o2.recipes)) break;
-      GD.importing = true; try { const g2 = await importData(o2, gget, { base: (await getMeta("base:gd")) || null, gd: true }); got.nr = (got.nr || 0) + (g2.nr || 0); got.np = (got.np || 0) + (g2.np || 0); } finally { GD.importing = false; } }
+      GD.importing = true; try { const g2 = await importData(o2, gget, { base: (await getMeta("base:gd")) || null, gd: true, mt: cur.modifiedTime }); got.nr = (got.nr || 0) + (g2.nr || 0); got.np = (got.np || 0) + (g2.np || 0); } finally { GD.importing = false; } }
     D.set.savedAt = Date.now();
-    const ex = exportObj(); await gdUpload("레시피노트.json", new Blob([JSON.stringify(ex)], { type: "application/json" }), "application/json", files["레시피노트.json"] && files["레시피노트.json"].id);
+    const ex = exportObj(), upR = await gdUpload("레시피노트.json", new Blob([JSON.stringify(ex)], { type: "application/json" }), "application/json", files["레시피노트.json"] && files["레시피노트.json"].id);
+    if (upR && upR.modifiedTime) D.set.gdMine = upR.modifiedTime;   /* 12-22 G4: 이 기기가 마지막으로 올린 파일 시각(구글 서버 시계) */
     await setMeta("base:gd", baseOf(ex)).catch(() => {});   /* 12-09 R1: 다음 합치기의 기준 */
     let up = 0; for (const n of want) if (!files[n]) { const o = await st("photos", "readonly", s => s.get(n.replace(/\.jpg$/, ""))); if (o) { GD.msg = `사진 올리는 중 ${++up}…`; gdPaint(); await gdUpload(n, o.blob, "image/jpeg"); } }
     const pdl = D.set.pdel || {};   /* 12-09 R1: 휴지통으로는 사용자가 뺀 기록(pdel)이 있는 사진만 */

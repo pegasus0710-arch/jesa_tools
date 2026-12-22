@@ -525,7 +525,7 @@ const SYNC = BJSync.create({
 */
 </script>
 <script>/* 일정표 노트 v1.0 — Blog J (설치형 · 자료는 이 기기 + 내 구글 드라이브에만) */
-const APP_VER = "1.0", BUILD = "2026-12-22(화) 00:30", BLDN = 20261222;   /* 12-21 재검증 N3: 판 번호(숫자) — 동기화 파일에 넣어 옛 판 기기를 알아봄 */
+const APP_VER = "1.0", BUILD = "2026-12-22(화) 01:30", BLDN = 20261223, SFMIN = 20261222;   /* 12-21 N3: BLDN = 판 번호(표시 · 파일 기록용) · 12-22 G4: SFMIN = 지금 합치기 방식(작업 묶음 fa)을 쓰기 시작한 판 — 합치기 방식이 바뀌는 판에서만 올린다(BLDN과 같이 올리면 판마다 「옛 판 기기」 안내가 뜸) */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WD = "일월화수목금토";
@@ -913,12 +913,12 @@ function saveD(p, how, gs) {   /* 12-21: how = "mt"(이름 · 설명) · "bz"(�
   clearTimeout(svT); svT = setTimeout(flushD, 250);
 }
 let lsRaw = null;   /* 이 창이 마지막으로 읽거나 쓴 localStorage 글자 */
-function flushD() {
+function flushD(noTouch) {   /* 12-22 G1: 드라이브에서 받아 합친 저장은 noTouch(곧바로 올리므로 「올릴 것 있음」을 다시 찍지 않음) */
   clearTimeout(svT); svT = null;
   try { const cur = localStorage.getItem(LSK + "data"); if (cur && cur !== lsRaw) mergeData(cleanData(JSON.parse(cur)), "silent"); } catch (e) {}
   if (BRK.pend && !brkKeep()) { toast("저장된 자료를 따로 보관하지 못해 아직 덮어쓰지 않았어요 — 저장 공간을 비운 뒤 다시 열어 주세요"); return; }   /* 12-21 재검증 N4 · ⑥ */
   const raw = canon(D); try { localStorage.setItem(LSK + "data", raw); lsRaw = raw; } catch (e) { toast("이 기기에 저장하지 못했어요 — 저장 공간을 확인해 주세요"); }
-  touch();
+  if (!noTouch) touch();
 }
 addEventListener("pagehide", () => { if (svT) flushD(); });
 function saveSet() { ls.set("set", SET); }
@@ -1388,7 +1388,7 @@ function mergeProj(a, b, lost) {   /* a = 이 기기, b = 들어온 것 → 새 
   const pick = id => { const x = ma.get(id), y = mbm.get(id); let t;
     if (!x || !y) t = JSON.parse(JSON.stringify(x || y));
     else { t = JSON.parse(JSON.stringify(x)); t.fa = Object.assign({}, x.fa || {});   /* 12-21 N2: 묶음마다 늦은 쪽 */
-      FAK.forEach(g => { const fx = (x.fa || {})[g] || x.at || 0, fy = (y.fa || {})[g] || y.at || 0; if (fy > fx) { FA[g].forEach(k => { t[k] = y[k]; }); t.fa[g] = fy; if (lost) lost(x, g); } });
+      FAK.forEach(g => { const fx = (x.fa || {})[g] || x.at || 0, fy = (y.fa || {})[g] || y.at || 0; if (fy > fx) { const same = FA[g].every(k => JSON.stringify(x[k]) === JSON.stringify(y[k])); FA[g].forEach(k => { t[k] = y[k]; }); t.fa[g] = fy; if (lost && !same) lost(x, g, y); } });   /* 12-22 G3: 값이 같으면 겹침이 아님 */
       t.done = (t.pct || 0) >= 100; if (t.ms) t.e = t.s; t.at = Math.max(x.at || 0, y.at || 0, ...FAK.map(g => t.fa[g] || 0)); }
     return t && !(tg[id] && tg[id] >= (t.at || 0)) ? t : null; };
   const ia = a.tasks.map(t => t.id).join(","), ib = b.tasks.map(t => t.id).join(",");   /* 12-21 ①: ordAt이 같으면 두 창이 같은 쪽을 먼저(id 목록 글자가 작은 쪽) */
@@ -1405,16 +1405,23 @@ function mergeData(o, silent, lost) {   /* o = cleanData를 지난 자료 · 돌
   let n = 0; const gone = Object.assign({}, D.gone);
   Object.entries(o.gone || {}).forEach(([id, ts]) => { if (!gone[id] || ts > gone[id]) gone[id] = ts; });
   const m = new Map(D.projects.map(p => [p.id, p]));
-  o.projects.forEach(p => { const a = m.get(p.id); const nx = a ? mergeProj(a, p, lost ? (t, g) => lost(a, t, g) : null) : p; if (!a || canon(nx) !== canon(a)) n++; m.set(p.id, nx); });
+  o.projects.forEach(p => { const a = m.get(p.id); const nx = a ? mergeProj(a, p, lost ? (t, g, y) => lost(a, t, g, y) : null) : p; if (!a || canon(nx) !== canon(a)) n++; m.set(p.id, nx); });
   const keep = [...m.values()].filter(p => !(gone[p.id] && gone[p.id] >= pAtOf(p)));
   D.projects.splice(0, D.projects.length, ...keep); D.gone = gone;
   return n;
 }
-function mergeIn(o, lostLog) { const c = cleanData(o && o.app === "bj-gantt" ? o : null);
-  const L = []; const n = mergeData(c, null, lostLog ? (p, t, g) => L.push([p.id, t.id, g]) : null);
+const oneLine = (v, n) => { v = String(v == null ? "" : v).replace(/\s+/g, " ").trim(); return v.length > n ? v.slice(0, n) + "…" : v; };
+function faVal(g, t) {   /* 12-22 G2: 겹침 줄에 적을 값 */
+  if (g === "d") return t.ms ? ymdw(t.s) : `${ymdw(t.s)} ~ ${ymdw(t.e)}`;
+  if (g === "b") return t.bs ? (t.ms ? ymdw(t.bs) : `${ymdw(t.bs)} ~ ${ymdw(t.be)}`) : "없음";
+  if (g === "p") return (t.pct || 0) + "%";
+  if (g === "m") return oneLine(t.memo, 30) || "빈칸";
+  return oneLine([t.n, t.g, t.who].map(v => v || "없음").join(" / "), 30); }
+function mergeIn(o, lostLog) { const c = cleanData(o && o.app === "bj-gantt" ? o : null); let nLine = 0;
+  const L = []; const n = mergeData(c, null, lostLog ? (p, t, g, y) => L.push([p.id, t.id, g, faVal(g, t), faVal(g, y)]) : null);
   if (L.length) { const dz = dirtyGet(), done = new Set();   /* 12-21 ②: 이 기기도 올리기 전에 고친 묶음일 때만 한 줄 */
-    L.forEach(([pid, tid, g]) => { const k = pid + "|" + tid + "|" + g; if (!dz[k] || done.has(k)) return; done.add(k); const p = PJ(pid), t = p && p.tasks.find(x => x.id === tid); if (p && t) logAdd(p, "a", `「${t.n || "이름 없음"}」 ${FA_NM[g]}: 다른 기기에서 나중에 고친 값이 남았어요`); }); }
-  flushD(); return n; }
+    L.forEach(([pid, tid, g, lostV, keepV]) => { const k = pid + "|" + tid + "|" + g; if (!dz[k] || done.has(k)) return; done.add(k); const p = PJ(pid), t = p && p.tasks.find(x => x.id === tid); if (p && t) { logAdd(p, "a", `「${t.n || "이름 없음"}」 ${FA_NM[g]}: 두 기기에서 같이 고쳐 나중 값 「${keepV}」를 남겼어요 (지워진 값: 「${lostV}」)`); nLine++; } }); }   /* 12-22 G2: 남은 값 · 지워진 값을 적음(기록 합치기로 다른 기기에 가도 맞게 읽힘) */
+  flushD(!!lostLog && !nLine); return n; }   /* 12-22 G1: 드라이브 받기는 touch 안 함 — 겹침 줄을 만든 때만 한 번 찍어 올리기가 실패해도 다음에 올라가게 */
 /* 12-18 검토 3: 「백업 때로 되돌리기」 — 백업의 일정표를 지금 시각으로 다시 찍어 다음 동기화에서 다시 지워지지 않게 */
 function restoreIn(o) {
   const c = cleanData(o && o.app === "bj-gantt" ? o : null), now = Date.now(); let n = 0;
@@ -1484,7 +1491,7 @@ async function gdSync(opt = {}) {
         if (GD.badN >= 2) { GD.bad = f.id; throw Object.assign(new Error("드라이브의 「일정표노트.json」 파일을 읽을 수 없어요 — 설정에서 「이 기기 자료로 다시 올리기」를 눌러 주세요"), { bad: 1 }); }
         throw Object.assign(new Error("드라이브 파일을 읽지 못했어요 — 인터넷을 확인하고 「지금 동기화」를 한 번 더 눌러 주세요"), { bad: 1 }); }
       GD.bad = null; GD.badN = 0; GD.badKey = "";
-      if (SET.gdMine && f.modifiedTime !== SET.gdMine && (+o.bld || 0) < BLDN) SET.oldSeen = Date.now();   /* 12-21 N3 · ③: 다른 기기가 옛 판으로 올린 파일(이 기기가 새 판으로 처음 맞출 때는 gdMine이 없어 알리지 않음) */
+      if (SET.gdMine && f.modifiedTime !== SET.gdMine) { if ((+o.bld || 0) < SFMIN) SET.oldSeen = Date.now(); else SET.oldSeen = 0; }   /* 12-22 G4: 다른 기기 파일이 지금 합치기 방식 전 판이면 안내, 지금 방식이면 끔(처음 맞출 때는 gdMine이 없어 안 띄움) */
       n = mergeIn(o, true); }
     const fd = new FormData(); fd.append("metadata", new Blob([JSON.stringify(f ? {} : { name: GDJ, parents: [await gdFolder()] })], { type: "application/json" })); fd.append("file", new Blob([JSON.stringify(exportObj())], { type: "application/json" }));
     const dz0 = dirtyGet(), up = await (await gdApi(`https://www.googleapis.com/upload/drive/v3/files${f ? "/" + f.id : ""}?uploadType=multipart&fields=id,modifiedTime`, { method: f ? "PATCH" : "POST", body: fd })).json().catch(() => ({}));

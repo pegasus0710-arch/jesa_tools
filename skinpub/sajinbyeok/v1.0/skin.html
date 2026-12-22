@@ -253,7 +253,9 @@ if(list&&items){
 
 /* 5. 홈(커버 없이 최신 글) = 벽돌 */
 var posts=$('.pw-posts');
-if(posts&&$(':scope > .pw-item',posts))posts.classList.add('pw-items','pw-v-wall');
+/* 분류 · 태그 · 검색 · 보관함 · 커버 없는 홈: 티스토리가 같은 글을 목록과 카드 묶음으로 두 번 내보냄 → 목록이 있으면 아래 카드 묶음은 뺌 (2026-12-14 분류 · 2026-12-21 커버 없는 홈 j-blog2 확인) */
+if(posts&&$('.pw-list .pw-item')&&!$('.pw-post',posts))posts.remove();
+else if(posts&&$(':scope > .pw-item',posts))posts.classList.add('pw-items','pw-v-wall');
 
 /* 6. 대표 사진 칸: 한 장씩 + 넘기기 */
 $$('.pw-cv-hero').forEach(function(h){

@@ -167,7 +167,7 @@ function parse(raw,fromSum){
   return o;
 }
 /* 약속 줄이 없으면 제목 속 첫 「숫자+단위」를 핵심으로 (연도 「2027년」은 건너뜀) — 2026-12-21 제이: 약속 줄은 선택 */
-var TU='(?:원|%p|%|배|개월|년|주|일|시간|분|명|회|세|kg|g|평|㎡|건|곳|가지|번|개|장|쪽|단계|위)';
+var TU='(?:원|%p|%)'; /* 2026-12-23 디자인팀: 금액 · %만 — 「10가지」「2일」처럼 뜻 없는 숫자는 뽑지 않음 */
 function titleKey(t){
   var re=new RegExp('(\\d[\\d,.]*)\\s*(만|억|천|조)?\\s*(?:'+'(만|억|천|조)\\s*)?('+TU+')','g'),m;
   t=(t||'').replace(/\u00a0/g,' ');
@@ -202,7 +202,7 @@ $$('.nb-row').forEach(function(r){
   var sm=$('.nb-sum',r);if(!sm)return;
   if(!BLOCKS){r.classList.add('nb-row-off');return;}
   var ta=$('.nb-rt a',r),o=fill(parse(sm.textContent,true),ta&&ta.textContent),k=$('.nb-key',r),b=$('.nb-base',r);
-  if(k){if(o.key)k.textContent=o.key;else{var ca=$('.nb-cat',r);k.textContent=ca?ca.textContent.trim():'';k.classList.add('nb-key-cat');}}
+  if(k){if(o.key)k.textContent=o.key;else{var ca=$('.nb-cat',r);k.textContent='';k.classList.add('nb-key-none');k.setAttribute('aria-hidden','true');k.tabIndex=-1; /* 빈 링크는 읽기 · Tab에서 뺌 */}}
   if(b)baseBadge(b,o,null); /* 줄에는 왼쪽에 날짜가 이미 있어 발행일을 다시 쓰지 않음 */
   if(o&&o.stale){r.classList.add('nb-row-stale');stale.push(r);}
 });
@@ -315,10 +315,22 @@ if(ct&&page){
     if(bt)bt.addEventListener('click',function(){openSheet('toc',bt);});if(bn)bn.addEventListener('click',function(){openSheet('num',bn);});
     $('.nb-sheet-x',sheet).addEventListener('click',function(){closeSheet();});
     sheet.addEventListener('click',function(e){if(e.target===sheet)closeSheet();});
-    doc.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});}
+    doc.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();
+      if(e.key!=='Tab'||sheet.hidden)return;var f=$$('a[href],button',sheet),a=f[0],z=f[f.length-1],n=doc.activeElement;
+      if(!sheet.contains(n)){e.preventDefault();a.focus();}
+      else if(e.shiftKey&&n===a){e.preventDefault();z.focus();}
+      else if(!e.shiftKey&&n===z){e.preventDefault();a.focus();}});}
   /* 표: 넓으면 옆으로 밀기 */
   $$('table',root).forEach(function(t){if(t.closest('.nb-numsrc')||t.parentNode.classList.contains('nb-tw'))return;var w=el('div','nb-tw');t.parentNode.insertBefore(w,t);w.appendChild(t);});
 }
+/* 목록보다 긴 사이드바 칸은 목록 아래로 (2026-12-23 디자인팀) */
+window.addEventListener('load',function(){
+  var bd=$('.nb-body'),sd=bd&&$('.nb-side',bd);if(!sd||!sd.offsetHeight||window.innerWidth<=1100)return;
+  var end=0;$$('.nb-main>*,.nb-more-w',bd).forEach(function(e){if(!sd.contains(e)&&e.offsetHeight)end=Math.max(end,e.getBoundingClientRect().bottom);});
+  if(!end)return;var c=[].slice.call(sd.children).filter(function(e){return e.offsetHeight;}),mv=[];
+  while(c.length>1&&c[c.length-1].getBoundingClientRect().bottom>end+40)mv.unshift(c.pop());
+  if(!mv.length)return;var bt=el('div','nb-side-btm');mv.forEach(function(e){bt.appendChild(e);});bd.appendChild(bt);
+});
 d.classList.add('nb-ready');
 })();
 

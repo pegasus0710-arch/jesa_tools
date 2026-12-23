@@ -346,3 +346,52 @@ html body .nb-content table{border:0;border-top:2px solid var(--ink)}
 html body .nb-content th,html body .nb-content td{border:0;border-bottom:1px solid var(--line)}
 html body .nb-log h2,html body .nb-log h3,html body .nb-log h4{margin:.7em 0 .4em;font-size:20px}
 @media (max-width:600px){html body .nb-content h2{font-size:21px}}
+
+/* 「숫자 브리핑」 v1.0 고침 CSS · 2026-12-23. style.css 맨 끝에 붙입니다. */
+/* 1. 홈 빈칸: 30줄 × 간격 48px 때문에 생기는 빈 공간 제거 */
+body#tt-body-index .nb-body:has(.nb-cv-key){row-gap:0}
+body#tt-body-index .nb-body:has(.nb-cv-key) .nb-main > *,
+body#tt-body-index .nb-body:has(.nb-cv-key) .nb-cvg > *{margin-bottom:0}
+body#tt-body-index .nb-body:has(.nb-cv-key) .nb-cv-key{margin-bottom:56px}
+
+/* 2. 티스토리 「카테고리의 다른 글」 상자를 본문 표 규칙에서 되돌리기 */
+html body .nb-content .another_category table{border-top:0}
+html body .nb-content .another_category th,
+html body .nb-content .another_category td{border:0;padding:6px 0;font-size:14px!important;color:var(--sub)!important}
+html body .nb-content .another_category td{white-space:nowrap}
+html body .nb-content .another_category th a,
+html body .nb-content .another_category td a{font-size:14px!important;color:var(--ink)!important}
+html body .nb-content .another_category th span{font-size:13px!important;color:var(--sub)!important}
+
+/* 3. 본문 낱말 중간 끊김 */
+html body .nb-content p,html body .nb-content li,
+html body .nb-content td,html body .nb-content th{word-break:keep-all;overflow-wrap:break-word}
+
+/* 4. 글 끝 태그 사이 쉼표 */
+.nb-ptags{font-size:0}
+
+/* 5. 목록 제목 칸 넓히기: 120 / 1fr / 220 / 150 → 104 / 1fr / 182 / 150 */
+@media (min-width:1101px){.nb-row{grid-template-columns:104px minmax(0,1fr) 182px 150px}}
+
+/* 6. 작은 누를 곳 (24px 이상) */
+.nb-side a,.nb-side-btm a,.nb-ft-t,.nb-credit{display:inline-block;padding-block:4px}
+.nb-side .nb-rc li a,.nb-side-btm .nb-rc li a{padding-block:3px}
+
+/* 7. 빈 「태그」 칸 숨기기 */
+.nb-card:has(> .nb-tags:empty){display:none}
+
+/* 8. 목록보다 긴 사이드바 칸을 목록 아래 4칸 줄로 (고침_JS 「다」와 짝) */
+.nb-side-btm{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 40px;align-items:start;min-width:0}
+body#tt-body-index .nb-body:has(.nb-cv-key) > .nb-side-btm{grid-row:32;margin-top:56px}
+@media (max-width:1100px){
+.nb-side-btm{grid-template-columns:repeat(2,minmax(0,1fr))}
+body#tt-body-index .nb-body:has(.nb-cv-key) > .nb-side-btm{grid-row:auto}
+}
+@media (max-width:640px){.nb-side-btm{grid-template-columns:minmax(0,1fr)}}
+/* 6번 보완(블로그팀): 카테고리 링크는 줄 전체를 누를 수 있게 그대로 */
+.nb-side .nb-catbox a,.nb-side-btm .nb-catbox a{display:block;padding-block:7px}
+.nb-key.nb-key-none{visibility:hidden}
+/* 9번 보완(블로그팀): 글 머리 분류 링크도 24px 이상 */
+.nb-pmeta a{display:inline-block;padding-block:2px}
+/* 8번 보완(블로그팀): 글이 하나도 없는 목록 칸(최근 댓글 · 링크 등)은 제목만 남지 않게 숨김 */
+.nb-card:has(> .nb-ul:empty),.nb-card:has(> .nb-ol:empty){display:none}

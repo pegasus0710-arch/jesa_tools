@@ -2664,7 +2664,7 @@ const IC = {
 };
 
 /* ── 저장소 (IndexedDB) ── */
-const BUILD = "2026-12-19(토) 14:00";   /* 12-15 레드팀 2차 재검증(M1~M5) + 레시피 노트 M1(겹친 동기화) 수정판 — 실제로 넣는 시각으로 맞출 것 */
+const BUILD = "2026-12-23(수) 22:30";   /* 12-15 레드팀 2차 재검증(M1~M5) + 레시피 노트 M1(겹친 동기화) 수정판 — 실제로 넣는 시각으로 맞출 것 */
 /* 11-06: 일정 링크(이름 · 주소) */
 const sLinks = L => (Array.isArray(L) ? L : []).filter(x => x && /^https?:\/\//i.test(String(x.u || "").trim())).slice(0, 8).map(x => ({ n: String(x.n || "").trim().slice(0, 40), u: String(x.u).trim().slice(0, 1000) }));   /* 11-05: 올린 판 확인용(꼬리말에 보임) */
 const PL = () => D.items.filter(t => !t.ronly);   /* 11-05: 플랜만(사진으로 만든 기록은 빼고) */
@@ -3864,17 +3864,17 @@ async function gdSync(opt = {}) {
   let gdDone, thrown = null; GD.cur = new Promise(r => gdDone = r);
   GD.busy = true; GD.err = ""; GD.prog = ""; GD.halt = ""; GD.msg = "구글 드라이브와 동기화하는 중…"; gdPaint();
   let wl = null; try { if (navigator.wakeLock) wl = await navigator.wakeLock.request("screen"); } catch (e) {} /* 사진이 많을 때 휴대폰 화면이 꺼져 멈추지 않게 */
-  let got = { nr: 0, np: 0 };
+  let got = { nr: 0, np: 0 }, lastB = null;   /* 12-23: 다시 받기의 기준 = 직전에 받아 합친 드라이브 파일(받기 전에 떠 둠 — 받은 객체가 그대로 목록에 들어가 나중에 바뀌므로) */
   try {
     await gdToken(!!opt.interactive); await freshItems();   /* 12-13 N1: 올리기만 할 때도 옛 화면 내용을 올리지 않게 */
     let files = await gdList(); GD.gget = null;
     if (files[GDJ] && !opt.pushOnly) {
       const tx = await (await gdGet(files[GDJ].id)).text(); let o = null; try { o = JSON.parse(tx); } catch (e) {}
       if (!o || o.kind !== "bj-trip-planner" || !Array.isArray(o.items)) { GD.bad = files[GDJ].id; throw Object.assign(new Error("드라이브의 여행노트.json을 읽지 못했어요"), { code: "BADJSON" }); }   /* 12-08 Y5: 올리지 않고 멈춤 + 고칠 길(설정 단추) */
-      GD.bad = null;
+      GD.bad = null; lastB = baseOf(o.items);
       /* 받을 사진 수를 먼저 세어 「사진 받는 중 n/전체」로 보여 줌 */
       const need = (o.items || []).flatMap(r => (r.photos || []).map(p => p.id)).filter(id => !PURL[id] && files[id + ".jpg"]).length; let dn = 0;
-      GD.importing = true; const gbase = (await getMeta("base:gd")) || null; try { got = await importData(o, GD.gget = async id => { if (D.dir && D.dirPerm === "granted") { const lf = await folderPhoto(id); if (lf) return lf; } if (!files[id + ".jpg"]) { const t0 = files["t_" + id + ".jpg"]; return t0 ? { thOnly: await gdGet(t0.id) } : null; } const tn = files["t_" + id + ".jpg"], b = !(D.dir && D.dirPerm === "granted") && tn ? { thOnly: await gdGet(tn.id) } : await gdGet(files[id + ".jpg"].id); if (need) { GD.prog = `받는 중 ${++dn}/${need}`; GD.msg = "사진 " + GD.prog + " — 앱을 켜 둔 채로 기다려 주세요"; gdPaint(); } return b; }, { base: gbase }); } finally { GD.importing = false; }
+      GD.importing = true; const gbase = (await getMeta("base:gd")) || null; try { got = await importData(o, GD.gget = async id => { if (D.dir && D.dirPerm === "granted") { const lf = await folderPhoto(id); if (lf) return lf; } if (!files[id + ".jpg"]) { const t0 = files["t_" + id + ".jpg"]; return t0 ? { thOnly: await gdGet(t0.id) } : null; } const tn = files["t_" + id + ".jpg"], b = !(D.dir && D.dirPerm === "granted") && tn ? { thOnly: await gdGet(tn.id) } : await gdGet(files[id + ".jpg"].id); if (need) { GD.prog = `받는 중 ${++dn}/${need}`; GD.msg = "사진 " + GD.prog + " — 앱을 켜 둔 채로 기다려 주세요"; gdPaint(); } return b; }, { base: gbase }); await setMeta("base:gd", lastB).catch(() => {}); } finally { GD.importing = false; }
     }
     /* 12-08 O4: 되살린 여행 · 백업에서 되돌린 사진이 드라이브 휴지통에 있으면 꺼냄 */
     if ((GD.untrash || []).length) { const ids = [...new Set(GD.untrash)].filter(id => !files[id + ".jpg"]); GD.untrash = []; let n = 0;
@@ -3887,11 +3887,12 @@ async function gdSync(opt = {}) {
     const want = new Set(); for (const r of D.items) for (const p of r.photos || []) { want.add(p.id + ".jpg"); want.add("t_" + p.id + ".jpg"); }
     /* 10-29: 목록(여행노트.json)을 사진보다 먼저 씀 — 사진을 올리다 앱을 닫아도 다른 기기에 여행 · 사진 목록이 가고, 빠진 사진은 다음 동기화 때 채워짐 */
     /* 12-15 M1: 받은 뒤(사진 받기 포함) 다른 기기가 그 사이 올렸으면 — 올리기 바로 전에 드라이브 파일 시각을 다시 보고, 바뀌었으면 다시 받아 합친 뒤 올림(3번까지) */
-    if (!opt.pushOnly) for (let k = 0; k < 3; k++) { let cur = null; try { cur = (await gdQ(`'${await gdFolder()}' in parents and name='${GDJ}' and trashed=false`))[0] || null; } catch (e) {}
+    if (!opt.pushOnly) for (let k = 0; k < 3; k++) { let cur = null; cur = (await gdQ(`'${await gdFolder()}' in parents and name='${GDJ}' and trashed=false`))[0] || null;   /* 12-23: 다시 확인 · 다시 받기에 실패하면 올리지 않고 멈춤 — 그대로 올리면 다른 기기가 방금 고친 것을 옛 내용으로 덮음(다음 동기화 때 다시) */
       if (!cur || (files[GDJ] && cur.id === files[GDJ].id && cur.modifiedTime === files[GDJ].modifiedTime)) break;
-      files[GDJ] = cur; let o2 = null; try { o2 = JSON.parse(await (await gdGet(cur.id)).text()); } catch (e) {}
-      if (!o2 || o2.kind !== "bj-trip-planner" || !Array.isArray(o2.items)) break;
-      GD.importing = true; try { const g2 = await importData(o2, GD.gget, { base: (await getMeta("base:gd")) || null }); got.nr = (got.nr || 0) + (g2.nr || 0); got.np = (got.np || 0) + (g2.np || 0); } finally { GD.importing = false; } }
+      files[GDJ] = cur; const tx2 = await (await gdGet(cur.id)).text(); let o2 = null; try { o2 = JSON.parse(tx2); } catch (e) {}
+      if (!o2 || o2.kind !== "bj-trip-planner" || !Array.isArray(o2.items)) { GD.bad = cur.id; throw Object.assign(new Error("드라이브의 여행노트.json을 읽지 못했어요"), { code: "BADJSON" }); }
+      const nb = baseOf(o2.items);
+      GD.importing = true; try { const g2 = await importData(o2, GD.gget, { base: lastB || (await getMeta("base:gd")) || null }); lastB = nb; await setMeta("base:gd", lastB).catch(() => {});   /* 12-23: 끝까지 받아 합친 뒤에만 기준으로 저장 — 이 뒤 올리기가 실패해도 다음 동기화가 옛 기준으로 합치지 않게 */ got.nr = (got.nr || 0) + (g2.nr || 0); got.np = (got.np || 0) + (g2.np || 0); } finally { GD.importing = false; } }
     D.set.savedAt = Date.now(); const ex = exportObj();
     await gdUpload(GDJ, new Blob([JSON.stringify(ex)], { type: "application/json" }), "application/json", files[GDJ] && files[GDJ].id);
     await setMeta("base:gd", baseOf(ex.items)).catch(() => {});   /* 12-08 R1: 다음 합치기의 기준(지난번 드라이브에 쓴 것) */

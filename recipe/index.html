@@ -1267,7 +1267,7 @@ const HOW = {
 })();
 
 /* ───────── 레시피 노트 v1.0 · Blog J ───────── */
-const VER = "1.0", BUILD = "2026-12-22(화) 01:30", BLDN = 20261222, SFMIN = 20261221;   /* SFMIN = 지금 합치기 방식을 쓰기 시작한 판 — 합치기 방식이 바뀌는 판에서만 올린다(BLDN과 같이 올리면 판마다 「옛 판 기기」 안내가 뜸) */   /* 12-21 레드팀 5차: 판 번호(숫자) — 동기화 파일에 넣어 옛 판 기기를 알아봄 */   /* 12-15 레드팀 2차 재검증(M1~M6) */ //   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
+const VER = "1.0", BUILD = "2026-12-23(수) 22:30", BLDN = 20261223, SFMIN = 20261223;   /* SFMIN = 바르게 합치기 시작한 판(12-23: 다시 받기 · 올리기 실패 뒤 기준) — 합치기 방식이나 결과가 바뀌는 판에서만 올린다(BLDN과 같이 올리면 판마다 「옛 판 기기」 안내가 뜸) */   /* 12-21 레드팀 5차: 판 번호(숫자) — 동기화 파일에 넣어 옛 판 기기를 알아봄 */   /* 12-15 레드팀 2차 재검증(M1~M6) */ //   /* 12-09 레드팀 Y8: 화면 아래에 판 날짜 */
 const jc = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);   /* 열쇠 순서와 상관없이 비교 */
 const BC = (() => { try { return new BroadcastChannel("bj-recipe"); } catch (e) { return null; } })();   /* 12-09 O2: 창 두 개 */
 const IS_SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
@@ -1391,7 +1391,7 @@ function stFix(out, L, R, B, refs) { const tt = x => String((x && x.t) || "").tr
   pass(null, x => !x.id);   /* 그다음 id 없는 줄 */
   const seen = new Set(); res.forEach(x => { if (x.id && seen.has(x.id)) delete x.id; else if (x.id) seen.add(x.id); });   /* 같은 id 두 줄 방지 */
   return res; }
-function mgNote() { if (MGX.d) { const d = MGX.d; MGX.d = 0; setTimeout(() => toast(`두 곳에서 같은 레시피를 고쳐서, 한쪽에서 지운 재료 · 순서 ${d}줄이 다시 들어왔어요 — 레시피에 「확인할 줄 있음」 표시를 붙였어요. 필요 없으면 지우고, 다른 기기에서 일부러 다시 넣었다면 그대로 두세요.`), 2600); }
+function mgNote() { if (MGX.d) { const d = MGX.d; MGX.d = 0; setTimeout(() => toast(`두 곳에서 같은 레시피를 고쳐서, 한쪽에서 지우거나 고친 재료 · 순서 ${d}줄이 옛 모양으로 다시 들어왔어요 — 레시피에 「확인할 줄 있음」 표시를 붙였어요. 필요 없으면 지우고, 다른 기기에서 일부러 다시 넣었다면 그대로 두세요.`), 2600); }
   if (MGX.n) { const n = MGX.n; MGX.n = 0; setTimeout(() => toast(`두 곳에서 같은 레시피의 재료 · 순서를 고쳐서, 다른 쪽에서 고친 ${n}줄을 맨 아래에 붙였어요 — 겹치면 하나를 지워 주세요.`), 1200); } }
 const SAVEQ = {};   /* 12-15 M6: 같은 레시피 · 장보기 저장은 앞 저장이 끝난 뒤에(고치기 저장과 별표가 겹쳐도 합쳐짐) */
 async function saveAny(x, k) { const key = k + ":" + x.id, p = (SAVEQ[key] || Promise.resolve()).catch(() => {}).then(() => saveAny0(x, k)); SAVEQ[key] = p; try { return await p; } finally { if (SAVEQ[key] === p) delete SAVEQ[key]; } }
@@ -1844,9 +1844,10 @@ async function saveEdit() {
   const r = { id: e.id, name: e.name.trim(), cat: e.cat, tags: e.tags, fav: e.fav, main: (e.bu || "").trim() === "인분" ? "" : (e.main || "").trim(), base: base > 0 ? base : null, bu: (e.bu || "").trim() || "인분", serv: (e.bu || "").trim() !== "인분" && parseFloat(e.serv) > 0 ? parseFloat(e.serv) : null, ing, steps: e.steps.filter(s => s.t.trim()).map(s => s.id ? { t: s.t.trim(), id: s.id } : { t: s.t.trim() }), photos: keepSt(e), main_ph: e.main_ph, src: (e.src || "").trim(), memo: (e.memo || "").trim(), log: e.log || [], created: e.created || Date.now(), from: e.from };
   D.set.pdel = D.set.pdel || {}; (e._removed || []).forEach(id => { D.set.pdel[id] = pdelAt(id); delPhoto(id); });
   let rr = r; const cur = !e.isNew && e._o && D.recipes.find(x => x.id === r.id);   /* 12-09 레드팀 R1: 고치는 동안 다른 기기에서 바뀐 것(동기화)을 덮지 않고 합침 */
-  if (cur && !sameT(cur, e._o, "r")) { r.updated = Date.now() + 1; rr = mergeObj(r, cur, e._o, "r"); rr.photos = rr.photos.filter(q => !(e._removed || []).includes(q.id)); setTimeout(() => toast("고치는 동안 다른 기기에서 바뀐 내용도 함께 남겼어요."), 900); }
+  if (D.set.rchk) delete D.set.rchk[r.id];   /* 고쳐 저장하면 전에 붙은 「확인할 줄 있음」은 끔 · 12-23: 바로 아래 합치기에서 새로 붙은 표시는 남김 */
+  if (cur && !sameT(cur, e._o, "r")) { r.updated = Date.now() + 1; rr = mergeObj(r, cur, e._o, "r"); mgNote(); rr.photos = rr.photos.filter(q => !(e._removed || []).includes(q.id)); setTimeout(() => toast("고치는 동안 다른 기기에서 바뀐 내용도 함께 남겼어요."), 900); }
   if (rgN) setTimeout(() => toast(`범위(예: 2~3)는 앞 숫자로 계산하고 원래 표기는 메모에 남겼어요.`), 1800);
-  if (!e.isNew && e._o) rdelAdd(r.id, e._o, rr); if (D.set.rchk) delete D.set.rchk[r.id];   /* 12-19 L1: 지운 줄 기억 · 고쳐 저장하면 「확인할 줄 있음」 끔 */
+  if (!e.isNew && e._o) rdelAdd(r.id, e._o, rr);   /* 12-19 L1: 지운 줄 기억 */
   await saveRecipe(rr); const wasNew = e.isNew; S.edit = null; delete S.amt[r.id];
   if (wasNew) { hist.pop(); } S.rid = r.id; S.scr = "detail"; render(true); toast(wasNew ? "레시피를 저장했어요." : "고쳤어요.");
 }
@@ -2895,15 +2896,15 @@ const gdGet = async id => (await gdApi(`files/${id}?alt=media`)).blob();
 /* 맞추기: ① 드라이브 것을 받아 더 최근 것만 반영 ② 지금 것을 드라이브에 씀(사진은 없는 것만 올리고, 지운 사진은 휴지통으로) */
 async function gdSync(opt = {}) {
   if (GD.busy) { GD.again = true; return; } GD.busy = true; GD.err = ""; GD.msg = "구글 드라이브와 동기화하는 중…"; gdPaint();
-  let got = { nr: 0, np: 0 };
+  let got = { nr: 0, np: 0 }, lastB = null;   /* 12-23: 다시 받기의 기준 = 직전에 받아 합친 드라이브 파일(받기 전에 떠 둠 — 받은 객체가 그대로 목록에 들어가 나중에 바뀌므로) */
   try {
     await gdToken(!!opt.interactive); await freshAll();   /* 12-13 N1: 올리기만 할 때도 옛 화면 내용을 올리지 않게 */
     let files = await gdList(); const gget = async id => files[id + ".jpg"] ? await gdGet(files[id + ".jpg"].id) : null;
     if (files["레시피노트.json"] && !opt.pushOnly) {
       const tx = await (await gdGet(files["레시피노트.json"].id)).text(); let o = null; try { o = JSON.parse(tx); } catch (e) {}
       if (!o || o.kind !== "bj-recipe-note" || !Array.isArray(o.recipes)) { GD.bad = files["레시피노트.json"].id; throw Object.assign(new Error("드라이브의 레시피노트.json을 읽지 못했어요"), { code: "BADJSON" }); }   /* 12-09 Y3: 올리지 않고 멈춤 + 우리말 안내 · 고칠 단추 */
-      GD.bad = null;
-      GD.importing = true; try { got = await importData(o, gget, { base: (await getMeta("base:gd")) || null, gd: true, mt: files["레시피노트.json"].modifiedTime }); } finally { GD.importing = false; }
+      GD.bad = null; lastB = baseOf(o);
+      GD.importing = true; try { got = await importData(o, gget, { base: (await getMeta("base:gd")) || null, gd: true, mt: files["레시피노트.json"].modifiedTime }); await setMeta("base:gd", lastB).catch(() => {}); } finally { GD.importing = false; }
     }
     /* 되살린 레시피의 사진이 드라이브 휴지통에 있으면 꺼냄 */
     if ((GD.untrash || []).length) { const ids = [...new Set(GD.untrash)].filter(id => !files[id + ".jpg"]); GD.untrash = []; let n = 0;
@@ -2912,11 +2913,12 @@ async function gdSync(opt = {}) {
     const want = new Set(); for (const r of D.recipes) for (const p of r.photos || []) want.add(p.id + ".jpg");
     /* 10-29: 목록(레시피노트.json)을 사진보다 먼저 씀 — 사진을 올리다 앱을 닫아도 다른 기기에 레시피가 가고, 빠진 사진은 다음 동기화 때 채움(여행 노트와 같은 방식) */
     /* 12-15 M1: 받은 뒤(사진 받기 포함) 다른 기기가 그 사이 올렸으면 — 올리기 바로 전에 드라이브 파일 시각을 다시 보고, 바뀌었으면 다시 받아 합친 뒤 올림(3번까지) */
-    if (!opt.pushOnly) for (let k = 0; k < 3; k++) { let cur = null; try { const fid = await gdFolder(); cur = ((await (await gdApi(`files?q=${gq(`'${fid}' in parents and name='레시피노트.json' and trashed=false`)}&fields=files(id,name,modifiedTime)`)).json()).files || [])[0] || null; } catch (e) {}
+    if (!opt.pushOnly) for (let k = 0; k < 3; k++) { let cur = null; const fid = await gdFolder(); cur = ((await (await gdApi(`files?q=${gq(`'${fid}' in parents and name='레시피노트.json' and trashed=false`)}&fields=files(id,name,modifiedTime)`)).json()).files || [])[0] || null;   /* 12-23: 다시 확인 · 다시 받기에 실패하면 올리지 않고 멈춤 — 그대로 올리면 다른 기기가 방금 고친 것을 옛 내용으로 덮음(다음 동기화 때 다시) */
       const was = files["레시피노트.json"]; if (!cur || (was && cur.id === was.id && cur.modifiedTime === was.modifiedTime)) break;
-      files["레시피노트.json"] = cur; let o2 = null; try { o2 = JSON.parse(await (await gdGet(cur.id)).text()); } catch (e) {}
-      if (!o2 || o2.kind !== "bj-recipe-note" || !Array.isArray(o2.recipes)) break;
-      GD.importing = true; try { const g2 = await importData(o2, gget, { base: (await getMeta("base:gd")) || null, gd: true, mt: cur.modifiedTime }); got.nr = (got.nr || 0) + (g2.nr || 0); got.np = (got.np || 0) + (g2.np || 0); } finally { GD.importing = false; } }
+      files["레시피노트.json"] = cur; const tx2 = await (await gdGet(cur.id)).text(); let o2 = null; try { o2 = JSON.parse(tx2); } catch (e) {}
+      if (!o2 || o2.kind !== "bj-recipe-note" || !Array.isArray(o2.recipes)) { GD.bad = cur.id; throw Object.assign(new Error("드라이브의 레시피노트.json을 읽지 못했어요"), { code: "BADJSON" }); }
+      const nb = baseOf(o2);
+      GD.importing = true; try { const g2 = await importData(o2, gget, { base: lastB || (await getMeta("base:gd")) || null, gd: true, mt: cur.modifiedTime }); lastB = nb; await setMeta("base:gd", lastB).catch(() => {});   /* 12-23: 끝까지 받아 합친 뒤에만 기준으로 저장 — 이 뒤 올리기가 실패해도 다음 동기화가 옛 기준으로 합치지 않게 */ got.nr = (got.nr || 0) + (g2.nr || 0); got.np = (got.np || 0) + (g2.np || 0); } finally { GD.importing = false; } }
     D.set.savedAt = Date.now();
     const ex = exportObj(), upR = await gdUpload("레시피노트.json", new Blob([JSON.stringify(ex)], { type: "application/json" }), "application/json", files["레시피노트.json"] && files["레시피노트.json"].id);
     if (upR && upR.modifiedTime) D.set.gdMine = upR.modifiedTime;   /* 12-22 G4: 이 기기가 마지막으로 올린 파일 시각(구글 서버 시계) */

@@ -135,6 +135,9 @@ input[type=number]{width:100%;padding:9px 12px;border:1px solid var(--line2);bor
 .viewer{position:fixed;inset:0;z-index:100;background:#15181f;display:flex;flex-direction:column;color:#e6e9f2}
 .vh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1d2130;border-bottom:1px solid #2a2f40}.vh .sp{flex:1}.vh b{font-size:14px}
 .vh .seg{background:#2a2f40}.vh .seg button{color:#eaf4f5}.vh .seg button.on{background:#fff;color:#0c737d}
+.vh .seg button:not(.on){color:#14202b}
+.toast{width:max-content;box-sizing:border-box}.toast .tundo{margin-left:12px;background:#fff;color:var(--brand-ink);border:0;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+.lockask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:12px 14px;border:1.5px solid var(--danger);border-radius:10px;background:#fff;font-size:14px;line-height:1.55;color:var(--ink)}.lockask span{flex:1;min-width:220px;overflow-wrap:anywhere}
 .btn.dark{color:#e6e9f2;border-color:#3a4155;background:transparent}
 .viewer .x,.modal .x{border:0;background:none;color:inherit;font-size:26px;line-height:1;cursor:pointer;padding:0 6px}
 .vbody{flex:1;display:flex;min-height:0}.vstage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:12px;min-width:0}
@@ -600,7 +603,10 @@ const BJ_GATE = (() => {
     const q = new URLSearchParams(params || {}); q.delete("embed"); q.set("bjt", t);
     const path = file ? location.pathname.replace(/[^/]*$/, file) : location.pathname;
     const url = path + "?" + q.toString();
-    const w = window.open(url, "bj_" + key + "_" + (q.get("tab") || "all"), "popup,width=1320,height=920");
+    /* 이미 열린 도구 창에서 다른 화면을 열 때: 새 창은 이 창의 확인 표시를 물려받으므로, 여는 동안만 새 화면 이름으로 바꿔 둠(안 그러면 원래 화면으로 되돌아감) */
+    let had = null; try { had = inFrame ? null : sessionStorage.getItem(S + key); if (had) sessionStorage.setItem(S + key, q.get("tab") || "all"); } catch (e) {}
+    const w = window.open(url, "bj_" + key + "_" + (q.get("tab") || "all") + (inFrame ? "" : "_" + t), "popup,width=1320,height=920");
+    try { if (had) sessionStorage.setItem(S + key, had); } catch (e) {}
     if (!w) return false;
     tokens.set(t, { at: Date.now(), win: w });
     return true;
@@ -787,6 +793,7 @@ const fmtSize = n => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " KB"
 const baseName = n => n.replace(/\.[^.]+$/, "");
 const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
 function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+const saveFile = download;
 /* zip(무압축, UTF-8 파일 이름) */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
@@ -858,41 +865,59 @@ function wmImage(txt, color) {   /* 워터마크 글자를 그림으로(한글 �
   x.font = `800 ${fs}px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif`; x.fillStyle = color; x.textBaseline = "middle"; x.fillText(txt, 20, c.height / 2);
   return c;
 }
+/* 얹는 것의 모양 · 자리 계산 — PDF(decorate)와 그림 저장(paintDeco)이 같이 씀 */
+function wmRotated(wm) {
+  const c = wmImage(wm.text.trim(), wm.color), ang = wm.angle * Math.PI / 180;
+  const cw = Math.abs(c.width * Math.cos(ang)) + Math.abs(c.height * Math.sin(ang)), ch = Math.abs(c.width * Math.sin(ang)) + Math.abs(c.height * Math.cos(ang));
+  const o = document.createElement("canvas"); o.width = Math.ceil(cw); o.height = Math.ceil(ch); const x = o.getContext("2d"); x.translate(o.width / 2, o.height / 2); x.rotate(-ang); x.drawImage(c, -c.width / 2, -c.height / 2);
+  return o;
+}
+function wmSpots(wm, ar, VW, VH) { const spots = [], size = wm.size;
+  if (wm.layout === "tile") { const w = 0.34 * size, hN = w * ar * VW / VH; for (let gy = 0.06; gy < 0.98; gy += hN + 0.12) for (let gx = 0.04; gx < 0.98; gx += w + 0.1) spots.push({ x: gx, y: gy, w, h: hN }); }
+  else { const w = 0.7 * size, hN = w * ar * VW / VH; spots.push({ x: (1 - w) / 2, y: (1 - hN) / 2, w, h: hN }); }
+  return spots; }
+function pnText(pn, n, total) { if (!pn || !pn.on || (pn.skipFirst && n === 1)) return null;
+  const num = n + (pn.start - 1) - (pn.skipFirst ? 1 : 0), tot = total - (pn.skipFirst ? 1 : 0) + (pn.start - 1);
+  return pn.fmt === "of" ? `${num} / ${tot}` : pn.fmt === "dash" ? `- ${num} -` : `${num}`; }
+function pnSpot(pn, tw, VW, VH) { const mg = 26, wN = tw / VW, hN = pn.size / VH, [vert, hor] = pn.pos.split("-");
+  return { x: hor === "left" ? mg / VW : hor === "right" ? 1 - mg / VW - wN : (1 - wN) / 2, y: vert === "top" ? mg / VH : 1 - mg / VH - hN, w: wN, h: hN }; }
 async function decorate(doc, page, E, p, n, total, deco, cache) {
   const { degrees, rgb, StandardFonts } = PDFLib;
   const [VW, VH] = viewSize(page, E);
   /* 워터마크 */
   if (deco.wm && deco.wm.on && deco.wm.text.trim()) {
     const key = "wm:" + deco.wm.text + deco.wm.color + deco.wm.angle;
-    if (!cache[key]) { const c = wmImage(deco.wm.text.trim(), deco.wm.color), r = rotateCanvas(c, 0);
-      const ang = deco.wm.angle * Math.PI / 180, cw = Math.abs(c.width * Math.cos(ang)) + Math.abs(c.height * Math.sin(ang)), ch = Math.abs(c.width * Math.sin(ang)) + Math.abs(c.height * Math.cos(ang));
-      const o = document.createElement("canvas"); o.width = Math.ceil(cw); o.height = Math.ceil(ch); const x = o.getContext("2d"); x.translate(o.width / 2, o.height / 2); x.rotate(-ang); x.drawImage(r, -c.width / 2, -c.height / 2);
-      cache[key] = { img: await doc.embedPng(new Uint8Array(await (await toBlob(o, "image/png")).arrayBuffer())), ar: o.height / o.width }; }
-    const { img, ar } = cache[key], size = deco.wm.size;
-    const spots = [];
-    if (deco.wm.layout === "tile") { const w = 0.34 * size, hN = w * ar * VW / VH; for (let gy = 0.06; gy < 0.98; gy += hN + 0.12) for (let gx = 0.04; gx < 0.98; gx += w + 0.1) spots.push({ x: gx, y: gy, w, h: hN }); }
-    else { const w = 0.7 * size, hN = w * ar * VW / VH; spots.push({ x: (1 - w) / 2, y: (1 - hN) / 2, w, h: hN }); }
-    for (const s of spots) { const r = placeRect(page, E, s); page.drawImage(img, { x: r.x, y: r.y, width: r.w, height: r.h, rotate: degrees(r.rot), opacity: deco.wm.opacity }); }
+    if (!cache[key]) { const o = wmRotated(deco.wm); cache[key] = { img: await doc.embedPng(new Uint8Array(await (await toBlob(o, "image/png")).arrayBuffer())), ar: o.height / o.width }; }
+    const { img, ar } = cache[key];
+    for (const s of wmSpots(deco.wm, ar, VW, VH)) { const r = placeRect(page, E, s); page.drawImage(img, { x: r.x, y: r.y, width: r.w, height: r.h, rotate: degrees(r.rot), opacity: deco.wm.opacity }); }
   }
   /* 도장·서명 */
   for (const st of p.stamps || []) { const S = deco.stamps[st.sid]; if (!S) continue;
     const key = "st:" + st.sid; if (!cache[key]) cache[key] = await doc.embedPng(S.bytes);
     const v = baseToView(st, p.rot), r = placeRect(page, E, v); page.drawImage(cache[key], { x: r.x, y: r.y, width: r.w, height: r.h, rotate: degrees(r.rot) }); }
   /* 쪽 번호 */
-  if (deco.pn && deco.pn.on && !(deco.pn.skipFirst && n === 1)) {
-    const num = n + (deco.pn.start - 1) - (deco.pn.skipFirst ? 1 : 0), tot = total - (deco.pn.skipFirst ? 1 : 0) + (deco.pn.start - 1);
-    const txt = deco.pn.fmt === "of" ? `${num} / ${tot}` : deco.pn.fmt === "dash" ? `- ${num} -` : `${num}`;
+  const txt = pnText(deco.pn, n, total);
+  if (txt) {
     if (!cache.font) cache.font = await doc.embedFont(StandardFonts.Helvetica);
-    const sz = deco.pn.size, tw = cache.font.widthOfTextAtSize(txt, sz), mg = 26;
-    const wN = tw / VW, hN = sz / VH, [vert, hor] = deco.pn.pos.split("-");
-    const x = hor === "left" ? mg / VW : hor === "right" ? 1 - mg / VW - wN : (1 - wN) / 2, y = vert === "top" ? mg / VH : 1 - mg / VH - hN;
-    const r = placeRect(page, E, { x, y, w: wN, h: hN });
+    const sz = deco.pn.size, r = placeRect(page, E, pnSpot(deco.pn, cache.font.widthOfTextAtSize(txt, sz), VW, VH));
     page.drawText(txt, { x: r.x, y: r.y, size: sz, font: cache.font, color: rgb(0.27, 0.29, 0.33), rotate: degrees(r.rot) });
   }
 }
+/* 그림으로 저장할 때: 보이는 모습 그대로의 캔버스 위에 얹음 (워터마크 → 도장 → 쪽 번호, PDF와 같은 차례) */
+async function paintDeco(c, p, n, total, deco, dpi, cache) {
+  const x = c.getContext("2d"), W = c.width, H = c.height, k = dpi / 72; x.save(); x.imageSmoothingQuality = "high";
+  if (deco.wm && deco.wm.on && deco.wm.text.trim()) { const o = cache.wm || (cache.wm = wmRotated(deco.wm));
+    x.globalAlpha = deco.wm.opacity; for (const s of wmSpots(deco.wm, o.height / o.width, W, H)) x.drawImage(o, s.x * W, s.y * H, s.w * W, s.h * H); x.globalAlpha = 1; }
+  for (const st of p.stamps || []) { const S = deco.stamps[st.sid]; if (!S) continue; const key = "st:" + st.sid, im = cache[key] || (cache[key] = await loadImg(S.url)), v = baseToView(st, p.rot);
+    x.drawImage(im, v.x * W, v.y * H, v.w * W, v.h * H); }
+  const txt = pnText(deco.pn, n, total);
+  if (txt) { x.font = `${deco.pn.size * k}px Helvetica,Arial,sans-serif`; x.fillStyle = "rgb(69,74,84)"; x.textAlign = "left"; x.textBaseline = "alphabetic";
+    const v = pnSpot(deco.pn, x.measureText(txt).width / k, W / k, H / k); x.fillText(txt, v.x * W, (v.y + v.h) * H); }
+  x.restore();
+}
 
 /* PDF 만들기: raster = 그림으로 다시 그릴지(가리기·보안·용량), q/dpi = 그림 화질 */
-async function buildPdf(pages, files, opt, deco, onStep, comp) {
+async function buildPdf(pages, files, opt, deco, onStep, comp, num) {   /* num = {off, total}: 나눠 저장할 때 쪽 번호를 이어서 */
   const { PDFDocument, degrees } = PDFLib, out = await PDFDocument.create(), src = {}, cache = {}; let i = 0, rasterized = 0;
   /* 같은 PDF의 쪽은 한 번에 복사해야 글꼴 등 공통 자료가 쪽마다 중복되지 않음(나누기·합치기 용량 부풀림 방지) */
   const pre = {}, copied = new Map();
@@ -920,7 +945,7 @@ async function buildPdf(pages, files, opt, deco, onStep, comp) {
       const L = imgLayout(f, opt); page = out.addPage([L.W, L.H]); page.drawImage(raw, { x: L.ix, y: L.H - L.iy - L.ih, width: L.iw, height: L.ih }); page.setRotation(degrees(p.rot)); E = p.rot;
     }
     /* 그림으로 다시 그린 쪽은 회전이 이미 들어가 있으므로, 도장 위치는 회전된 모습 기준 → base 그대로 쓰려면 rot 보정 */
-    await decorate(out, page, E, raster ? { ...p, stamps: (p.stamps || []).map(s => ({ ...s, ...baseToView(s, p.rot) })), rot: 0 } : p, ++i, pages.length, deco, cache);
+    await decorate(out, page, E, raster ? { ...p, stamps: (p.stamps || []).map(s => ({ ...s, ...baseToView(s, p.rot) })), rot: 0 } : p, ++i + (num ? num.off : 0), num ? num.total : pages.length, deco, cache);
     onStep && onStep(i, pages.length);
   }
   return { blob: new Blob([await out.save()], { type: "application/pdf" }), rasterized };
@@ -997,6 +1022,8 @@ function Viewer({ pages, files, opt, startKey, mode0, stamps, setPages, onClose,
       const c = await renderView(p, files, opt, Math.min(220, Math.max(60, k))); if (dead) return;
       setImg({ url: c.toDataURL("image/jpeg", 0.9), ar: c.width / c.height }); setBusy(false); })();
     return () => { dead = true; }; }, [key, p && p.rot, opt.fit, opt.margin]);
+  const esc = useRef(); esc.current = () => { if (drawing) { setDrawing(null); return; } onClose(); };
+  useEffect(() => { const f = e => { if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); esc.current(); } }; document.addEventListener("keydown", f); return () => document.removeEventListener("keydown", f); }, []);
   const upd = fn => setPages(ps => ps.map(q => q.key === key ? fn(q) : q));
   const at = e => { const r = lay.current.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; };
   const down = e => { if (mode !== "redact" || e.target !== lay.current) return; e.preventDefault(); lay.current.setPointerCapture(e.pointerId); const a = at(e); setDrawing({ a, b: a }); };
@@ -1053,12 +1080,15 @@ function App() {
   const [pn, setPn] = useState({ on: TAB === "pagenum", pos: "bottom-center", fmt: "num", start: 1, size: 10, skipFirst: false });
   const [wm, setWm] = useState({ on: TAB === "watermark", text: "사본", color: "#9aa0ae", opacity: 0.28, angle: 35, size: 1, layout: "center" });
   const [stamps, setStamps] = useState({}), [pad, setPad] = useState(false), [viewer, setViewer] = useState(null), [rangeIn, setRangeIn] = useState(""), [rmWhite, setRmWhite] = useState(true);
+  const [undo, setUndo] = useState([]), [lockAsk, setLockAsk] = useState([]), [tundo, setTundo] = useState(false);
   const inp = useRef(), sinp = useRef();
   const up = (k, v) => setOpt(o => ({ ...o, [k]: v }));
   const toastT = useRef(null);
-  const flash = m => { setToast(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(""), 4200); };
+  const flash = (m, u) => { setToast(m); setTundo(!!u); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(""), u ? 8000 : 4200); };
   useEffect(() => { document.title = T.title + " | Blog J"; }, []);
   const DECO = T.deco;
+  const workSig = () => { const L = live.current; return JSON.stringify([L.pages.map(({ thumb, ...p }) => p), L.pn, L.wm]); }, savedSig = useRef("");
+  useEffect(() => { if (EMBED) return; const f = e => { if (live.current.pages.length && workSig() !== savedSig.current) { e.preventDefault(); e.returnValue = ""; } }; window.addEventListener("beforeunload", f); return () => window.removeEventListener("beforeunload", f); }, []);
   /* 글 속 도구 → 새 창으로 작업 넘기기 */
   const live = useRef({}); live.current = { files, pages, opt, pn, wm, stamps };
   useEffect(() => { if (!EMBED) return; BJ_GATE.setProvider(() => { const L = live.current; if (!L.pages.length && !Object.keys(L.stamps).length) return null;
@@ -1080,12 +1110,13 @@ function App() {
   async function addFiles(list) {
     const arr = [...list].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || /^image\/(jpeg|png|webp|gif|bmp)/.test(f.type));
     if (!arr.length) { flash("PDF나 사진(JPG·PNG·WEBP·GIF·BMP)을 넣어 주세요"); return; }
+    setLockAsk([]);
     if (TAB === "img2pdf") arr.sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
     let count = pages.length;
     for (const f of arr) {
       const id = uidS(), isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name); setBusy(`${f.name} 여는 중…`);
       try { const bytes = await f.arrayBuffer();
-        if (isPdf) { let pjs; try { pjs = await openPdf(bytes); } catch (e) { flash(/password/i.test(e.name + e.message) ? `"${f.name}"은 열 때 암호가 필요한 PDF라 열 수 없어요` : `"${f.name}"을 열 수 없어요`); continue; }
+        if (isPdf) { let pjs; try { pjs = await openPdf(bytes); } catch (e) { if (/password/i.test(e.name + e.message)) setLockAsk(a => a.includes(f.name) ? a : [...a, f.name]); else flash(`"${f.name}"을 열 수 없어요`); continue; }
           if (count + pjs.numPages > MAX_PAGES) { flash(`한 번에 ${MAX_PAGES}쪽까지 넣을 수 있어요`); continue; } count += pjs.numPages;
           const file = { id, name: f.name, type: "pdf", bytes, pjs }; setFiles(s => ({ ...s, [id]: file }));
           const np = Array.from({ length: pjs.numPages }, (_, i) => ({ key: uidS(), fid: id, idx: i, rot: 0, thumb: null, masks: [], stamps: [] }));
@@ -1108,14 +1139,20 @@ function App() {
     if (e && e.shiftKey && lastSel) { const a = pages.findIndex(p => p.key === lastSel), b = pages.findIndex(p => p.key === k); const [x, y] = a < b ? [a, b] : [b, a]; for (let i = x; i <= y; i++) n.add(pages[i].key); }
     else n.has(k) ? n.delete(k) : n.add(k); setLastSel(k); return n; });
   const rotate = (keys, d) => setPages(ps => ps.map(p => keys.includes(p.key) ? { ...p, rot: ((p.rot + d) % 360 + 360) % 360 } : p));
-  const remove = keys => { setPages(ps => ps.filter(p => !keys.includes(p.key))); setSel(s => { const n = new Set(s); keys.forEach(k => n.delete(k)); return n; }); };
+  const keepUndo = (gone, fs) => setUndo(u => [...u, { gone, files: fs }].slice(-30));
+  const doUndo = () => { const u = undo[undo.length - 1]; if (!u) return; setUndo(a => a.slice(0, -1)); setToast("");
+    const F = { ...u.files, ...files }, back = u.gone.map(g => ({ i: g.i, p: { ...g.p, stamps: g.p.stamps.filter(t => stamps[t.sid]) } }));
+    setFiles(F); setPages(ps => { const a = ps.slice(); back.forEach(g => a.splice(Math.min(g.i, a.length), 0, g.p)); return a; });
+    for (const fid of new Set(back.filter(g => !g.p.thumb).map(g => g.p.fid))) if (F[fid] && F[fid].type === "pdf") renderThumbs(F[fid], back.filter(g => !g.p.thumb && g.p.fid === fid).map(g => g.p));
+    flash(`${back.length}쪽을 되돌렸어요`); };
+  const remove = keys => { const gone = pages.map((p, i) => ({ p, i })).filter(g => keys.includes(g.p.key)); if (!gone.length) return; keepUndo(gone, files); flash(`${gone.length}쪽을 지웠어요`, 1); setPages(ps => ps.filter(p => !keys.includes(p.key))); setSel(s => { const n = new Set(s); keys.forEach(k => n.delete(k)); return n; }); };
   const move = (k, d) => setPages(ps => { const i = ps.findIndex(p => p.key === k), j = i + d; if (j < 0 || j >= ps.length) return ps; const a = ps.slice(); [a[i], a[j]] = [a[j], a[i]]; return a; });
   const dropOn = k => { if (!drag || drag === k) return; setPages(ps => { const a = ps.slice(), from = a.findIndex(p => p.key === drag), item = a.splice(from, 1)[0], to = a.findIndex(p => p.key === k); a.splice(to, 0, item); return a; }); setDrag(null); };
   const sortByName = () => setPages(ps => ps.slice().sort((a, b) => ((files[a.fid] || {}).name || "~").localeCompare((files[b.fid] || {}).name || "~", "ko", { numeric: true }) || a.idx - b.idx));
   const addBlank = () => { const bl = { key: uidS(), fid: "_blank", kind: "blank", idx: 0, rot: 0, thumb: BLANK_THUMB, masks: [], stamps: [] };
     setPages(ps => { const last = Math.max(-1, ...ps.map((p, i) => sel.has(p.key) ? i : -1)); const a = ps.slice(); a.splice(last >= 0 ? last + 1 : a.length, 0, bl); return a; }); flash(selN ? "선택한 쪽 뒤에 빈 페이지를 넣었어요" : "맨 뒤에 빈 페이지를 넣었어요"); };
   const pickRange = () => { const r = parseRange(rangeIn, total); if (!r || !r.length) { flash("쪽 번호는 '1-3, 5, 8-'처럼 넣어 주세요"); return; } setSel(new Set(r.map(i => pages[i].key))); flash(`${r.length}쪽을 선택했어요`); };
-  const clearAll = () => { setPages([]); setSel(new Set()); setFiles({}); };
+  const clearAll = () => { if (!pages.length) return; keepUndo(pages.map((p, i) => ({ p, i })), files); flash(`${pages.length}쪽을 모두 지웠어요`, 1); setPages([]); setSel(new Set()); setFiles({}); };
   const target = opt.range === "sel" ? pages.filter(p => sel.has(p.key)) : pages;
   const defName = () => opt.name.trim() || (fileN === 1 ? baseName(Object.values(files)[0].name) + "_정리" : TAB === "img2pdf" ? "사진_모음" : "합친문서");
   const hasImg = pages.some(p => files[p.fid] && files[p.fid].type === "img");
@@ -1128,10 +1165,11 @@ function App() {
 
   async function save() {
     if (!target.length) { flash(opt.range === "sel" ? "저장할 페이지를 먼저 선택해 주세요" : "먼저 파일을 넣어 주세요"); return; }
-    const name = defName();
+    const name = defName(), sig0 = workSig();
+    const download = (b, n) => { saveFile(b, n); savedSig.current = sig0; };
     try {
-      if (opt.save === "img") { const out = [], ext = opt.fmt === "image/png" ? "png" : "jpg";
-        for (let i = 0; i < target.length; i++) { setBusy(`그림으로 바꾸는 중… ${i + 1} / ${target.length}쪽`); const c = await renderView(target[i], files, opt, opt.dpi); paintMasks(c, target[i]);
+      if (opt.save === "img") { const dc = {}, out = [], ext = opt.fmt === "image/png" ? "png" : "jpg";
+        for (let i = 0; i < target.length; i++) { setBusy(`그림으로 바꾸는 중… ${i + 1} / ${target.length}쪽`); const c = await renderView(target[i], files, opt, opt.dpi); paintMasks(c, target[i]); await paintDeco(c, target[i], i + 1, target.length, deco, opt.dpi, dc);
           out.push({ name: `${name}_${String(i + 1).padStart(3, "0")}.${ext}`, blob: await toBlob(c, opt.fmt, 0.92) }); }
         download(out.length === 1 ? out[0].blob : await makeZip(out), out.length === 1 ? out[0].name : name + "_그림.zip"); flash(`${out.length}장의 그림으로 저장했어요`);
       } else if (opt.save === "one") {
@@ -1150,7 +1188,7 @@ function App() {
         setFiles(f => ({ ...f }));
       } else { const n = opt.save === "every" ? Math.max(1, +opt.nEvery || 1) : 1, groups = [];
         for (let i = 0; i < target.length; i += n) groups.push(target.slice(i, i + n));
-        const out = []; for (let i = 0; i < groups.length; i++) { setBusy(`나누는 중… ${i + 1} / ${groups.length}`); const r = await buildPdf(groups[i], files, opt, deco); out.push({ name: `${name}_${String(i + 1).padStart(3, "0")}.pdf`, blob: r.blob }); }
+        const out = []; for (let i = 0; i < groups.length; i++) { setBusy(`나누는 중… ${i + 1} / ${groups.length}`); const r = await buildPdf(groups[i], files, opt, deco, null, null, { off: i * n, total: target.length }); out.push({ name: `${name}_${String(i + 1).padStart(3, "0")}.pdf`, blob: r.blob }); }
         download(out.length === 1 ? out[0].blob : await makeZip(out), out.length === 1 ? out[0].name : name + "_나눔.zip"); flash(`${out.length}개 PDF로 나눴어요`); setFiles(f => ({ ...f })); }
     } catch (e) { flash("저장 중 문제가 생겼어요: " + (e.message || e)); }
     setBusy("");
@@ -1175,7 +1213,10 @@ function App() {
         onDragOver=${e => { e.preventDefault(); if (!drag) setOver(true); }} onDragLeave=${() => setOver(false)} onDrop=${e => { e.preventDefault(); setOver(false); if (!drag && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); }}>
         ${h(Icon, { name: "upload", size: total ? 20 : 30, color: "#5c6259" })}<b>${total ? "파일 더 넣기" : "파일을 끌어다 놓거나 눌러서 고르세요"}</b>${!total && html`<span>여러 개를 한 번에 · 한 번에 ${MAX_PAGES}쪽까지</span>`}
         <input ref=${inp} type="file" multiple accept=${ACCEPT} style="display:none" onChange=${e => { addFiles(e.target.files); e.target.value = ""; }} /></div>
+      ${lockAsk.length ? html`<div class="lockask" role="alert"><span><b>${lockAsk.map(n => `「${n}」`).join(" ")}</b> 열 때 암호가 필요한 PDF라 넣지 못했어요. 암호를 먼저 푼 뒤, 새로 저장된 파일을 넣어 주세요.</span>
+        <button type="button" class="btn s p" onClick=${() => { if (!BJ_GATE.openWindow("pdf", { tab: "lock" })) flash("새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 풀어 주세요"); }}>암호 풀기 열기</button><button type="button" class="btn s ghost" onClick=${() => setLockAsk([])}>닫기</button></div>` : null}
     </${Step}>
+    ${!total && undo.length ? html`<p class="startnote">지운 쪽이 있어요 <button type="button" class="lkln" onClick=${doUndo}>지운 쪽 되돌리기</button></p>` : null}
     ${!total && TAB === "all" && html`<p class="startnote">${h(Icon, { name: "lock", size: 15, color: "#5f6b7a" })} PDF에 암호를 걸거나 풀려면 <button type="button" class="lkln" onClick=${() => { if (!BJ_GATE.openWindow("pdf", { tab: "lock" })) flash("새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 풀어 주세요"); }}>PDF 암호 설정 · 해제</button></p>`}
     ${!total && html`<p class="startnote">${h(Icon, { name: "info", size: 15, color: "#5f6b7a" })} 파일을 넣으면 페이지 정리${DECO.length ? " · " + DECO.map(d => ({ redact: "가리기", sign: "도장·서명", pagenum: "쪽 번호", watermark: "워터마크" })[d]).join(" · ") : ""} · 저장 단계가 나타나요</p>`}
     ${total ? html`<${Step} n=${2} title="페이지 정리" sub=${T.hint} right=${total ? html`<span class="cnt">${fileN}개 파일 · ${total}쪽${selN ? html` · <b>${selN}쪽 선택</b>` : ""}</span>` : null}>
@@ -1188,7 +1229,7 @@ function App() {
           <button class="btn s ghost danger" disabled=${!selN} onClick=${() => remove([...sel])}>${h(Icon, { name: "trash", size: 15 })} 삭제</button>
           <button class="btn s ghost" onClick=${addBlank}>${h(Icon, { name: "plus", size: 15 })} 빈 페이지</button>
           <button class="btn s ghost" onClick=${e => openViewer(null, undefined, e)}>${h(Icon, { name: "eye", size: 15 })} 크게 보기</button>
-          <span class="sp"></span><button class="btn s ghost" onClick=${sortByName}>파일 이름순</button><button class="btn s ghost" onClick=${clearAll}>모두 지우기</button>
+          <span class="sp"></span><button class="btn s ghost" onClick=${sortByName}>파일 이름순</button>${undo.length ? html`<button class="btn s ghost" onClick=${doUndo}>지운 쪽 되돌리기</button>` : null}<button class="btn s ghost" onClick=${clearAll}>모두 지우기</button>
         </div>
         <p class="tip">페이지를 <b>누르면 선택</b>(Shift로 범위) · <b>끌어서</b> 순서 바꾸기(휴대폰은 ‹ ›) · <b>두 번 누르거나 돋보기</b>로 크게 보기</p>
         <div class="grid">${pages.map((p, i) => { const f = files[p.fid]; return html`<div key=${p.key} class=${"pc" + (sel.has(p.key) ? " sel" : "") + (drag === p.key ? " dragging" : "")} draggable="true"
@@ -1249,7 +1290,7 @@ function App() {
     </${Step}>` : null}
     ${viewer && html`<${Viewer} pages=${pages} files=${files} opt=${opt} startKey=${viewer.key} mode0=${viewer.mode} stamps=${stamps} setPages=${setPages} onClose=${() => { setViewer(null); if (!pad) leaveFs(); }} allowModes=${DECO} float=${floatStyle(viewer.y, 880)} />`}
     ${pad && html`<${SignPad} onDone=${c => { addStampCanvas(c, "서명"); if (!viewer) leaveFs(); }} onClose=${() => { setPad(false); if (!viewer) leaveFs(); }} float=${floatStyle(pad.y, 560, 300)} />`}
-    ${toast && html`<div class="toast">${toast}</div>`}
+    ${toast && html`<div class="toast">${toast}${tundo && undo.length ? html`<button type="button" class="tundo" onClick=${doUndo}>되돌리기</button>` : null}</div>`}
     ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved</div>`}
   </div>`;
 }

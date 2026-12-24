@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[##_page_title_##]</title>
+<link rel="alternate" type="application/rss+xml" title="[##_title_##]" href="[##_rss_url_##]">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<!-- 티스토리 플러그인 스크립트가 $(jQuery)를 씀 — 공식 스킨과 같은 티스토리 서버 파일 (2026-12-21 j-blog2 확인) -->
+<script src="https://t1.daumcdn.net/tistory_admin/lib/jquery/jquery-1.12.4.min.js"></script>
+</head>
+<body id="[##_body_id_##]">
+<s_t3>
+<script type="text/plain" id="nbcfg">
+color=[##_var_nb-color_##]
+font=[##_var_nb-font_##]
+band=[##_var_nb-band_##]
+date1=[##_var_nb-date1_##]
+date2=[##_var_nb-date2_##]
+date3=[##_var_nb-date3_##]
+date4=[##_var_nb-date4_##]
+date5=[##_var_nb-date5_##]
+<s_if_var_nb-blocks>blocks=1</s_if_var_nb-blocks>
+<s_if_var_nb-sticky>sticky=1</s_if_var_nb-sticky>
+<s_if_var_nb-related>related=1</s_if_var_nb-related>
+</script>
+<script>(function(){var t=(document.getElementById('nbcfg')||{}).textContent||'',C={color:'',font:'noto',band:'on',blocks:'',sticky:'',related:''},D=[];
+t.split('\n').forEach(function(l){var i=l.indexOf('=');if(i<1)return;var k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(!v||v.indexOf('[##')>=0)return;if(/^date\d$/.test(k))D.push(v);else C[k]=v;});
+var d=document.documentElement;if(!/^(noto|pretendard|system)$/.test(C.font))C.font='noto';d.classList.add('nb-font-'+C.font);
+if(C.band!=='off')d.classList.add('nb-f-band');['blocks','sticky','related'].forEach(function(k){if(C[k])d.classList.add('nb-f-'+k);});
+if(/^#[0-9a-f]{6}$/i.test(C.color)){var h=C.color,r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),16)/255,b=parseInt(h.substr(5,2),16)/255;
+ function L(c){return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}var lum=.2126*L(r)+.7152*L(g)+.0722*L(b),cw=1.05/(lum+.05);
+ d.style.setProperty('--accent',h);if(cw<4.5)d.classList.add('nb-acc-light');}
+window.NB_DATES=D;
+if(C.font==='pretendard'){var l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';document.head.appendChild(l);}
+else if(C.font==='noto'){var n=document.createElement('link');n.rel='stylesheet';n.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap';document.head.appendChild(n);}})();</script>
+<a class="nb-skip" href="#nbMain">본문으로 건너뛰기</a>
+<div class="nb-today"><div class="nb-wrap nb-today-in"><p>오늘 <b class="nb-today-d"></b><span class="nb-today-msg"> · 숫자는 글의 기준일(없으면 발행일) 기준입니다</span></p><button type="button" class="nb-stale-btn" hidden></button></div></div>
+<header class="nb-hd">
+  <div class="nb-wrap nb-hd-in">
+    <a class="nb-logo" href="[##_blog_link_##]"><s_if_var_nb-logo-img><img class="nb-logo-img" src="[##_var_nb-logo-img_##]" alt=""></s_if_var_nb-logo-img><span>[##_title_##]</span></a>
+    <nav class="nb-nav" id="nbNav" aria-label="블로그 메뉴">[##_blog_menu_##]</nav>
+    <s_search>
+    <div class="nb-search"><svg class="nb-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="text" name="[##_search_name_##]" value="[##_search_text_##]" onkeypress="if (event.keyCode == 13) { [##_search_onclick_submit_##] }" placeholder="예: 연말정산 카드" aria-label="블로그 검색">
+    </div>
+    </s_search>
+    <button class="nb-menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nbNav"><svg class="nb-i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<div class="nb-band" hidden><div class="nb-wrap nb-band-in"></div></div>
+
+<div class="nb-wrap nb-body">
+  <main class="nb-main" id="nbMain">
+
+    <s_cover_group><h1 class="nb-sr">[##_title_##]</h1><div class="nb-cvg"><s_cover_rep><s_cover name='key-numbers'><section class="nb-cv nb-cv-key"><header class="nb-sh"><h2 class="nb-hl">[##_cover_title_##]</h2><p class="nb-sh-r">숫자를 누르면 근거 글로 갑니다</p></header><div class="nb-keys"><s_cover_item><s_cover_item_article_info><a class="nb-kc" href="[##_cover_item_url_##]"><span class="nb-kc-l">[##_cover_item_title_##]</span><b class="nb-kc-n">—</b><span class="nb-kc-s"></span><span class="nb-sum" hidden>[##_cover_item_summary_##]</span><span class="nb-d" hidden>[##_cover_item_simple_date_##]</span></a></s_cover_item_article_info><s_cover_item_not_article_info><a class="nb-kc" href="[##_cover_item_url_##]"><span class="nb-kc-l">[##_cover_item_title_##]</span><b class="nb-kc-n">—</b><span class="nb-kc-s"></span></a></s_cover_item_not_article_info></s_cover_item></div></section></s_cover><s_cover name='briefing'><section class="nb-cv nb-cv-brief"><header class="nb-sh"><h2>[##_cover_title_##]</h2><p class="nb-sh-r">날짜 · 제목 · 핵심 숫자 · 기준일</p></header><div class="nb-rows"><s_cover_item><s_cover_item_article_info><article class="nb-row"><span class="nb-d">[##_cover_item_simple_date_##]</span><div class="nb-rt"><h3><a href="[##_cover_item_url_##]">[##_cover_item_title_##]</a></h3><a class="nb-cat" href="[##_cover_item_category_url_##]">[##_cover_item_category_##]</a></div><a class="nb-key" href="[##_cover_item_url_##]" tabindex="-1">—</a><span class="nb-base nb-base-none">기준일 없음</span><span class="nb-sum" hidden>[##_cover_item_summary_##]</span></article></s_cover_item_article_info><s_cover_item_not_article_info><article class="nb-row nb-row-plain"><span class="nb-d"></span><div class="nb-rt"><h3><a href="[##_cover_item_url_##]">[##_cover_item_title_##]</a></h3></div></article></s_cover_item_not_article_info></s_cover_item></div><s_cover_url><p class="nb-more-w"><a class="nb-more" href="[##_cover_url_##]">브리핑 더 보기 ›</a></p></s_cover_url></section></s_cover></s_cover_rep></div></s_cover_group>
+
+    <s_list>
+    <section class="nb-list" data-style="[##_list_style_##]">
+      <header class="nb-sh nb-lh"><div><h1 class="nb-lt">[##_list_conform_##]</h1><p class="nb-lc">글 <b>[##_list_count_##]</b>편</p></div><p class="nb-sh-r">날짜 · 제목 · 핵심 숫자 · 기준일</p></header>
+      [##_revenue_list_upper_##]
+      <div class="nb-rows" id="nbRows">
+        <s_list_rep>
+        <article class="nb-row"><span class="nb-d">[##_list_rep_regdate_##]</span><div class="nb-rt"><h2><a href="[##_list_rep_link_##]">[##_list_rep_title_##]</a></h2><a class="nb-cat" href="[##_list_rep_category_link_##]">[##_list_rep_category_##]</a></div><a class="nb-key" href="[##_list_rep_link_##]" tabindex="-1">—</a><span class="nb-base nb-base-none">기준일 없음</span><span class="nb-sum" hidden>[##_list_rep_summary_##]</span></article>
+        </s_list_rep>
+      </div>
+      <p class="nb-empty" hidden>이 분류에는 아직 글이 없습니다. <a href="/category">전체 글 보기 ›</a></p>
+      [##_revenue_list_lower_##]
+    </section>
+    </s_list>
+
+    <s_tag>
+    <section class="nb-box"><h1 class="nb-pt">태그</h1><div class="nb-tags nb-tags-big">
+      <s_tag_rep><a href="[##_tag_link_##]" class="[##_tag_class_##]">[##_tag_name_##]</a></s_tag_rep>
+    </div></section>
+    </s_tag>
+
+    <s_guest>
+    <section class="nb-box"><h1 class="nb-pt">방명록</h1>[##_guestbook_group_##]</section>
+    </s_guest>
+
+    <s_notice_rep>
+      <s_index_article_rep>
+      <article class="nb-notice"><span class="nb-badge">공지</span><a href="[##_notice_rep_link_##]">[##_notice_rep_title_##]</a><span class="nb-d">[##_notice_rep_date_##]</span></article>
+      </s_index_article_rep>
+      <s_permalink_article_rep>
+      <article class="nb-post nb-post-simple">
+        <header class="nb-ph"><p class="nb-pmeta"><span class="nb-badge">공지</span> <span class="nb-d">[##_notice_rep_date_##]</span></p><h1>[##_notice_rep_title_##]</h1></header>
+        <div class="nb-content tt_article_useless_p_margin contents_style">[##_notice_rep_desc_##]</div>
+      </article>
+      </s_permalink_article_rep>
+    </s_notice_rep>
+
+    <s_page_rep>
+      <s_permalink_article_rep>
+      <article class="nb-post nb-post-simple">
+        <header class="nb-ph"><h1>[##_article_rep_title_##]</h1></header>
+        <div class="nb-content tt_article_useless_p_margin contents_style">[##_article_rep_desc_##]</div>
+      </article>
+      </s_permalink_article_rep>
+    </s_page_rep>
+
+    <s_article_protected>
+      <s_permalink_article_rep>
+      <article class="nb-post nb-post-simple">
+        <header class="nb-ph"><p class="nb-pmeta"><a class="nb-cat" href="[##_article_rep_category_link_##]">[##_article_rep_category_##]</a> · <span class="nb-d">[##_article_rep_date_##]</span></p><h1>[##_article_rep_title_##]</h1></header>
+        <div class="nb-protect"><svg class="nb-i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><p>보호된 글입니다. 비밀번호를 넣어 주세요.</p>
+          <div><input type="password" maxlength="16" id="[##_article_password_##]" name="[##_article_password_##]" onkeydown="if (event.keyCode == 13)[##_article_dissolve_##]" aria-label="비밀번호"><button type="button" onclick="[##_article_dissolve_##]">확인</button></div></div>
+      </article>
+      </s_permalink_article_rep>
+    </s_article_protected>
+
+    <div class="nb-posts">
+    <s_article_rep>
+      <s_index_article_rep>
+      <article class="nb-row"><span class="nb-d">[##_article_rep_simple_date_##]</span><div class="nb-rt"><h2><a href="[##_article_rep_link_##]">[##_article_rep_title_##]</a></h2><a class="nb-cat" href="[##_article_rep_category_link_##]">[##_article_rep_category_##]</a></div><a class="nb-key" href="[##_article_rep_link_##]" tabindex="-1">—</a><span class="nb-base nb-base-none">기준일 없음</span><span class="nb-sum" hidden>[##_article_rep_summary_##]</span></article>
+      </s_index_article_rep>
+      <s_permalink_article_rep>
+      <div class="nb-pg3" id="nbPage">
+        <nav class="nb-toc" aria-label="차례"><h2>차례</h2><ol></ol></nav>
+        <article class="nb-post" id="nbPost">
+          <header class="nb-ph">
+            <p class="nb-pmeta"><a class="nb-cat" href="[##_article_rep_category_link_##]">[##_article_rep_category_##]</a> · <span class="nb-d">[##_article_rep_date_##]</span></p>
+            <h1>[##_article_rep_title_##]<s_ad_div><a class="nb-edit" href="[##_s_ad_m_link_##]" aria-label="이 글 고치기"><svg class="nb-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a></s_ad_div></h1>
+          </header>
+          <section class="nb-answer" id="nb-answer" hidden><b class="nb-ans-n"></b><p class="nb-ans-t"></p></section>
+          <div class="nb-numcards" hidden></div>
+          <s_sidebar><s_sidebar_element><!-- 본문 상단 --></s_sidebar_element></s_sidebar>
+          <div class="nb-content tt_article_useless_p_margin contents_style" id="nbContent">[##_article_rep_desc_##]</div>
+          <s_sidebar><s_sidebar_element><!-- 본문 하단 --></s_sidebar_element></s_sidebar>
+          <s_tag_label><p class="nb-ptags">[##_tag_label_rep_##]</p></s_tag_label>
+          <s_if_var_nb-related><s_article_related>
+          <section class="nb-rel"><h2><a href="[##_article_rep_category_link_##]">[##_article_rep_category_##]</a>의 다른 브리핑</h2><ul>
+            <s_article_related_rep><li><a href="[##_article_related_rep_link_##]">[##_article_related_rep_title_##]</a><span class="nb-d">[##_article_related_rep_date_##]</span></li></s_article_related_rep>
+          </ul></section>
+          </s_article_related></s_if_var_nb-related>
+          <s_rp><section class="nb-cm">[##_comment_group_##]</section></s_rp>
+          <s_ad_div><p class="nb-admin"><a href="[##_s_ad_m_link_##]">수정</a><span>[##_s_ad_s1_label_##]</span><a href="#" onclick="[##_s_ad_s2_onclick_##]">[##_s_ad_s2_label_##]</a><a href="#" onclick="[##_s_ad_d_onclick_##]">삭제</a></p></s_ad_div>
+        </article>
+        <aside class="nb-rail" aria-label="이 글의 숫자">
+          <div class="nb-card nb-nums" hidden><h3>이 글의 숫자</h3><dl></dl><button type="button" class="nb-copy">숫자만 복사</button></div>
+          <div class="nb-railside"><s_sidebar><s_sidebar_element><!-- 글 오른쪽(광고 HTML 등) --></s_sidebar_element></s_sidebar></div>
+        </aside>
+      </div>
+      </s_permalink_article_rep>
+    </s_article_rep>
+    </div>
+
+    <s_paging>
+    <nav class="nb-pgn" aria-label="쪽 이동"><a [##_prev_page_##] class="nb-pgn-p" aria-label="이전 쪽">‹</a><s_paging_rep><a [##_paging_rep_link_##] class="nb-pgn-n">[##_paging_rep_link_num_##]</a></s_paging_rep><a [##_next_page_##] class="nb-pgn-p" aria-label="다음 쪽">›</a></nav>
+    </s_paging>
+  </main>
+
+  <aside class="nb-side" aria-label="사이드바">
+
+      <s_sidebar>
+        <s_sidebar_element><!-- 날짜 달력(스킨 설정의 「다가오는 날짜」) -->
+          <div class="nb-card nb-dates" hidden><h3>날짜 달력</h3><ul></ul></div>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 공지사항 -->
+          <s_rct_notice><div class="nb-card"><h3>공지사항</h3><ul class="nb-ul"><s_rct_notice_rep><li><a href="[##_notice_rep_link_##]">[##_notice_rep_title_##]</a></li></s_rct_notice_rep></ul></div></s_rct_notice>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 카테고리 -->
+          <div class="nb-card nb-catbox"><h3>카테고리</h3>[##_category_list_##]</div>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 인기 글 -->
+          <div class="nb-card"><h3>많이 본 글</h3><ol class="nb-ol"><s_rctps_popular_rep><li><a href="[##_rctps_rep_link_##]">[##_rctps_rep_title_##]</a></li></s_rctps_popular_rep></ol></div>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 최근 글 -->
+          <div class="nb-card"><h3>최근 글</h3><ul class="nb-ul"><s_rctps_rep><li><a href="[##_rctps_rep_link_##]">[##_rctps_rep_title_##]</a></li></s_rctps_rep></ul></div>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 태그 -->
+          <div class="nb-card"><h3>태그</h3><div class="nb-tags"><s_random_tags><a href="[##_tag_link_##]" class="[##_tag_class_##]">[##_tag_name_##]</a></s_random_tags></div></div>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 최근 댓글 -->
+          <div class="nb-card"><h3>최근 댓글</h3><ul class="nb-ul nb-rc"><s_rctrp_rep><li><a href="[##_rctrp_rep_link_##]">[##_rctrp_rep_desc_##]</a><em>[##_rctrp_rep_name_##]</em></li></s_rctrp_rep></ul></div>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 보관함 -->
+          <div class="nb-card"><h3>보관함</h3><ul class="nb-ul"><s_archive_rep><li><a href="[##_archive_rep_link_##]">[##_archive_rep_date_##]</a> <span class="nb-c">[##_archive_rep_count_##]</span></li></s_archive_rep></ul></div>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 방문자 -->
+          <div class="nb-card"><h3>방문자</h3><p class="nb-cnt"><span>오늘 <b>[##_count_today_##]</b></span><span>어제 <b>[##_count_yesterday_##]</b></span><span>전체 <b>[##_count_total_##]</b></span></p></div>
+        </s_sidebar_element>
+        <s_sidebar_element><!-- 링크 -->
+          <div class="nb-card"><h3>링크</h3><ul class="nb-ul"><s_link_rep><li><a href="[##_link_url_##]" target="_blank" rel="noopener">[##_link_site_##]</a></li></s_link_rep></ul></div>
+        </s_sidebar_element>
+      </s_sidebar>
+  </aside>
+</div>
+
+<div class="nb-mbar" hidden><button type="button" class="nb-mb-toc"><svg class="nb-i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span>차례</span></button><button type="button" class="nb-mb-num">숫자만 보기</button></div>
+<div class="nb-sheet" role="dialog" aria-modal="true" aria-labelledby="nbSheetT" hidden><div class="nb-sheet-in"><header><h2 id="nbSheetT"></h2><button type="button" class="nb-sheet-x" aria-label="닫기"><svg class="nb-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="nb-sheet-b"></div></div></div>
+
+<footer class="nb-ft">
+  <div class="nb-wrap nb-ftside"><s_sidebar><s_sidebar_element><!-- 바닥 --></s_sidebar_element></s_sidebar></div>
+  <div class="nb-wrap nb-ft-in">
+    <a class="nb-ft-t" href="[##_blog_link_##]">[##_title_##]</a>
+    <s_if_var_nb-foot-text><p class="nb-ft-txt">[##_var_nb-foot-text_##]</p></s_if_var_nb-foot-text>
+    <p class="nb-copy-r"><a class="nb-credit" href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Skin by Blog J</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+var d=document.documentElement,doc=document;
+function $(s,r){return (r||doc).querySelector(s);}
+function $$(s,r){return [].slice.call((r||doc).querySelectorAll(s));}
+function el(t,c,x){var e=doc.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+var W='일월화수목금토',BLOCKS=d.classList.contains('nb-f-blocks');
+function pad(n){return ('0'+n).slice(-2);}
+function ymd(y,m,da){var t=new Date(y,m-1,da);if(isNaN(t)||t.getMonth()!==m-1)return null;return {t:t,s:y+'-'+pad(m)+'-'+pad(da)+'('+W[t.getDay()]+')',k:y*10000+m*100+da};}
+var now=new Date(),TODAY=ymd(now.getFullYear(),now.getMonth()+1,now.getDate());
+var DRE='(\\d{4})\\s*[.\\-\\/년]\\s*(\\d{1,2})\\s*[.\\-\\/월]\\s*(\\d{1,2})';
+function dateAt(s,re){var m=s.match(re);return m?ymd(+m[1],+m[2],+m[3]):null;}
+
+/* 1. 메뉴(휴대폰) */
+var mb=$('.nb-menu-btn');
+if(mb)mb.addEventListener('click',function(){var o=!d.classList.contains('nb-menu-open');d.classList.toggle('nb-menu-open',o);mb.setAttribute('aria-expanded',o?'true':'false');});
+
+/* 2. 날짜 = 2026-01-01(목) */
+$$('.nb-d').forEach(function(e){var t=(e.textContent||'').trim(),x=dateAt(t,new RegExp(DRE));
+  if(!x&&/^\d{1,2}:\d{2}(:\d{2})?$/.test(t))x=TODAY; /* 오늘 쓴 글은 티스토리가 시각만 줌 */
+  if(x){e.textContent=x.s;e.setAttribute('data-k',x.k);}});
+var td=$('.nb-today-d');if(td)td.textContent=TODAY.s;
+
+/* 3. 약속 줄 읽기: 기준일 · 다음 확인 · 근거 · 핵심 */
+var UNIT=/^(.{0,24}?\d[\d,.]*\s*(?:만|억|천|조)?\s*(?:원|%p|%|배|개월|년|주|일|시간|분|명|회|세|kg|g|평|㎡|건|곳|가지|번))/;
+function parse(raw,fromSum){
+  var s=(raw||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+  if(fromSum)s=s.slice(0,240);
+  var i=s.search(/기준일|핵심\s*[:：]?|다음\s*확인/);
+  if(i<0||i>40)return null;
+  s=s.slice(i);
+  var o={base:dateAt(s,new RegExp('기준일\\s*[:：]?\\s*'+DRE)),next:dateAt(s,new RegExp('다음\\s*확인\\s*[:：]?\\s*'+DRE))};
+  if(!o.base&&!o.next&&!/핵심/.test(s))return null;
+  var km=s.match(/핵심\s*[:：]?\s*([^·|]+)/);
+  if(km){var k=km[1].trim(),after=s.slice(s.indexOf(km[0])+km[0].length);
+    if(fromSum&&!/^\s*[·|]/.test(after)){var u=k.match(UNIT);k=u?u[1]:k.slice(0,16);}
+    o.key=k.replace(/[.。]$/,'').trim();}
+  var sm=s.match(/근거\s*[:：]?\s*([^·|]+)/);if(sm)o.src=sm[1].trim();
+  o.stale=!!(o.next&&TODAY.k>o.next.k);
+  return o;
+}
+/* 약속 줄이 없으면 제목 속 첫 「숫자+단위」를 핵심으로 (연도 「2027년」은 건너뜀) — 2026-12-21 제이: 약속 줄은 선택 */
+var TU='(?:원|%p|%)'; /* 2026-12-23 디자인팀: 금액 · %만 — 「10가지」「2일」처럼 뜻 없는 숫자는 뽑지 않음 */
+function titleKey(t){
+  var re=new RegExp('(\\d[\\d,.]*)\\s*(만|억|천|조)?\\s*(?:'+'(만|억|천|조)\\s*)?('+TU+')','g'),m;
+  t=(t||'').replace(/\u00a0/g,' ');
+  while((m=re.exec(t))){
+    var n=m[1].replace(/[.,]$/,'');
+    if(/^(19|20)\d{2}$/.test(n)&&!m[2]&&m[4]==='년')continue;   /* 2027년 */
+    if(/^(19|20)\d{2}$/.test(n)&&!m[2]&&!m[3])continue;
+    return m[0].replace(/\s+/g,' ').replace(/[.,]$/,'').trim();
+  }
+  return '';
+}
+function pubOf(r){var e=r&&$('.nb-d',r),k=e&&e.getAttribute('data-k');if(!k)return null;return ymd(+k.slice(0,4),+k.slice(4,6),+k.slice(6,8));}
+function fill(o,title){o=o||{};if(!o.key){var t=titleKey(title);if(t){o.key=t;o.auto=true;}}return o;}
+function baseBadge(e,o,pub){
+  e.className='nb-base';
+  if(!o||!(o.base||o.next)){if(pub){e.classList.add('nb-base-pub');e.textContent='발행 '+pub.s;}else{e.classList.add('nb-base-none');e.textContent='';}return;}
+  if(o.stale){e.classList.add('nb-base-stale');e.textContent='기준일 지남 · 확인 필요';e.title='다음 확인일 '+o.next.s+'이 지났습니다';return;}
+  e.textContent='기준 '+(o.base||o.next).s;
+}
+
+/* 7. 목록 · 빈 목록 · 겹침 */
+var rows=$('#nbRows');
+if(rows&&!$('.nb-row',rows)){var em=$('.nb-empty');if(em)em.hidden=false;}
+var posts=$('.nb-posts');
+/* 분류 · 검색 · 커버 없는 홈: 티스토리가 같은 글을 목록과 글 묶음으로 두 번 내보냄 → 목록이 있으면 글 묶음은 뺌 (2026-12-21 j-blog2 확인) */
+if(posts&&$('.nb-list .nb-row')&&!$('#nbPage',posts))posts.remove();
+else if(posts&&$(':scope > .nb-row',posts)){posts.classList.add('nb-rows','nb-rows-index');}
+
+/* 4. 브리핑 줄 */
+var stale=[];
+$$('.nb-row').forEach(function(r){
+  var sm=$('.nb-sum',r);if(!sm)return;
+  if(!BLOCKS){r.classList.add('nb-row-off');return;}
+  var ta=$('.nb-rt a',r),o=fill(parse(sm.textContent,true),ta&&ta.textContent),k=$('.nb-key',r),b=$('.nb-base',r);
+  if(k){if(o.key)k.textContent=o.key;else{var ca=$('.nb-cat',r);k.textContent='';k.classList.add('nb-key-none');k.setAttribute('aria-hidden','true');k.tabIndex=-1; /* 빈 링크는 읽기 · Tab에서 뺌 */}}
+  if(b)baseBadge(b,o,null); /* 줄에는 왼쪽에 날짜가 이미 있어 발행일을 다시 쓰지 않음 */
+  if(o&&o.stale){r.classList.add('nb-row-stale');stale.push(r);}
+});
+var sb=$('.nb-stale-btn');
+if(sb&&stale.length){sb.hidden=false;sb.textContent='기준일 지난 글 '+stale.length+'편 ›';sb.setAttribute('aria-pressed','false');
+  sb.addEventListener('click',function(){var on=sb.getAttribute('aria-pressed')!=='true';sb.setAttribute('aria-pressed',on?'true':'false');
+    d.classList.toggle('nb-only-stale',on);sb.textContent=on?'모든 글 다시 보기 ›':'기준일 지난 글 '+stale.length+'편 ›';
+    if(on){var f=stale[0];var y=f.getBoundingClientRect().top+window.pageYOffset-80;window.scrollTo(0,Math.max(0,y));}});}
+
+/* 5. 다가오는 날짜 */
+var DATES=(window.NB_DATES||[]).map(function(v){var x=dateAt(v,new RegExp('^\\s*'+DRE));if(!x)return null;
+  x.text=v.replace(new RegExp('^\\s*'+DRE+'(\\([^)]*\\))?\\s*'),'').trim();x.dd=Math.round((x.t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);return x;})
+  .filter(function(x){return x&&x.dd>=0;}).sort(function(a,b){return a.k-b.k;});
+var dc=$('.nb-dates');
+if(dc&&DATES.length){dc.hidden=false;var ul=$('ul',dc);DATES.forEach(function(x){var li=el('li');li.appendChild(el('b','',x.s));li.appendChild(el('span','',x.text));ul.appendChild(li);});}
+else if(dc){var se=dc.parentNode;if(se&&se.children.length===1)se.remove();else dc.remove();}
+
+/* 6. 꼭 아는 숫자 칸 */
+$$('.nb-cv-key').forEach(function(cv){
+  var h=$('.nb-hl',cv);if(h&&!h.textContent.trim())h.textContent='꼭 아는 숫자';
+  var cards=$$('.nb-kc',cv),box=$('.nb-keys',cv);
+  cards.forEach(function(c){var sm=$('.nb-sum',c),lb=$('.nb-kc-l',c),o=BLOCKS&&sm?fill(parse(sm.textContent,true),lb&&lb.textContent):null,pub=pubOf(c);
+    var sub=o&&o.stale?'기준일 지남 · 확인 필요':(o&&o.base?'기준 '+o.base.s:(pub?'발행 '+pub.s:''));
+    if(o&&o.key){$('.nb-kc-n',c).textContent=o.key;$('.nb-kc-s',c).textContent=sub;if(o.stale)c.classList.add('nb-kc-stale');}
+    else{c.classList.add('nb-kc-nokey');$('.nb-kc-n',c).textContent='';$('.nb-kc-s',c).textContent=sub;}});
+  if(DATES.length&&box){
+    if(cards.length>=4)cards[cards.length-1].remove();
+    var x=DATES[0],a=el('div','nb-kc nb-kc-day');a.appendChild(el('span','nb-kc-l','다가오는 날짜'));
+    a.appendChild(el('b','nb-kc-n',x.dd===0?'D-DAY':'D-'+x.dd));a.appendChild(el('span','nb-kc-s',x.s+' '+x.text));box.appendChild(a);}
+  if(!$('.nb-kc',cv))cv.remove();
+});
+$$('.nb-cv-brief .nb-sh h2').forEach(function(h){if(!h.textContent.trim())h.textContent='최근 브리핑';});
+
+/* 8. 글 화면 */
+var ct=$('#nbContent'),page=$('#nbPage');
+var mbar=$('.nb-mbar'),sheet=$('.nb-sheet'),numsCard=$('.nb-nums');
+if(ct&&page){
+  var info=null,line=null;
+  /* 티스토리는 본문을 div.contents_style로 한 번 더 감쌈 (2026-12-21 j-blog2 확인) */
+  /* 같은 칸 안에 공감 단추 · 「카테고리 다른 글」도 함께 들어옴 → 본문 div를 직접 찾음 */
+  var root=ct.querySelector(':scope > .contents_style')||ct;
+  var kids=[].slice.call(root.children).slice(0,4);
+  for(var i=0;i<kids.length;i++){var tx=(kids[i].textContent||'').trim();if(!tx)continue;var p=parse(tx,false);if(p&&tx.length<300){info=p;line=kids[i];}break;}
+  var band=$('.nb-band'),bi=band&&$('.nb-band-in',band);
+  if(BLOCKS&&bi){
+    band.hidden=false;
+    if(info&&(info.base||info.next)){
+      if(info.base){var s1=el('span');s1.appendChild(doc.createTextNode('이 글의 숫자 기준일 '));s1.appendChild(el('b','',info.base.s));bi.appendChild(s1);}
+      if(info.next){var s2=el('span','nb-band-next');s2.appendChild(doc.createTextNode('다음 확인 '));s2.appendChild(el('b','',info.next.s));bi.appendChild(s2);}
+      if(info.src)bi.appendChild(el('span','nb-band-src','근거: '+info.src));
+      if(info.stale){band.classList.add('nb-band-stale');var w=el('span','nb-band-warn','기준일 지남 · 확인 필요');bi.insertBefore(w,bi.firstChild);}
+    }else{ /* 약속 줄 없는 보통 글: 발행일 + 제목 속 숫자 */
+      band.classList.add('nb-band-pub');var pm=$('.nb-pmeta'),pub=pubOf(pm),tk=titleKey(($('.nb-ph h1')||{}).textContent);
+      if(pub){var s3=el('span');s3.appendChild(doc.createTextNode('발행 '));s3.appendChild(el('b','',pub.s));bi.appendChild(s3);}
+      if(tk){var s4=el('span');s4.appendChild(doc.createTextNode('핵심 '));s4.appendChild(el('b','',tk));bi.appendChild(s4);}
+      if(!pub&&!tk)band.hidden=true;}
+  }
+  if(BLOCKS&&info&&line){
+    line.classList.add('nb-line');line.hidden=true;
+    if(info.key){var an=$('.nb-answer');an.hidden=false;$('.nb-ans-n',an).textContent=info.key;
+      var nx=line.nextElementSibling;while(nx&&!(nx.textContent||'').trim()&&!$('img',nx))nx=nx.nextElementSibling;
+      if(nx&&nx.tagName==='P'&&!$('img,table',nx)&&(nx.textContent||'').trim().length<=220){$('.nb-ans-t',an).textContent=nx.textContent.trim();nx.hidden=true;}
+      else $('.nb-ans-t',an).remove();}
+  }
+  /* 이 글의 숫자: 첫 칸이 「이 글의 숫자」인 2칸 표 */
+  var nums=[];
+  if(BLOCKS)$$('table',root).some(function(t){var c=t.querySelector('tr');if(!c)return false;var f=c.cells&&c.cells[0];
+    if(!f||!/^이\s*글의\s*숫자$/.test((f.textContent||'').trim()))return false;
+    [].slice.call(t.rows).slice(1).forEach(function(r){if(r.cells.length>=2){var a=r.cells[0].textContent.trim(),b=r.cells[1].textContent.trim();if(a&&b)nums.push([a,b]);}});
+    var host=t.closest('figure,.table-wrap')||t;host.hidden=true;host.classList.add('nb-numsrc');return true;});
+  if(nums.length&&numsCard){
+    var dl=$('dl',numsCard);nums.forEach(function(n){dl.appendChild(el('dt','',n[0]));dl.appendChild(el('dd','',n[1]));});numsCard.hidden=false;
+    var nc=$('.nb-numcards');if(nc){nums.slice(0,3).forEach(function(n){var c=el('div','nb-nc');c.appendChild(el('span','',n[0]));c.appendChild(el('b','',n[1]));nc.appendChild(c);});nc.hidden=false;}
+    var cp=$('.nb-copy',numsCard);
+    cp.addEventListener('click',function(){var txt=nums.map(function(n){return n[0]+' '+n[1];}).join('\n')+(info&&info.base?'\n(기준일 '+info.base.s+')':'')+'\n'+location.href.split('#')[0];
+      function ok(){cp.textContent='복사했습니다';setTimeout(function(){cp.textContent='숫자만 복사';},1800);}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb();});else fb();
+      function fb(){var ta=el('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();try{doc.execCommand('copy');ok();}catch(e){}ta.remove();}});
+  }
+  /* 바뀐 기록 */
+  $$('h2,h3,h4',root).forEach(function(h){if(!/^바뀐\s*기록$/.test((h.textContent||'').trim()))return;
+    var sec=el('section','nb-log');h.parentNode.insertBefore(sec,h);sec.appendChild(h);
+    var n=sec.nextElementSibling;while(n&&!/^H[1-4]$/.test(n.tagName)){var nn=n.nextElementSibling;sec.appendChild(n);n=nn;}
+    $$('li,p',sec).forEach(function(li){if($('li',li))return;var m=(li.textContent||'').match(new RegExp('^\\s*'+DRE+'(?:\\([^)]*\\))?\\s*[·:\\-–]?\\s*'));
+      if(!m)return;var x=ymd(+m[1],+m[2],+m[3]);if(!x)return;var rest=li.textContent.slice(m[0].length);li.textContent='';li.appendChild(el('b','nb-log-d',x.s));li.appendChild(doc.createTextNode(rest));li.classList.add('nb-log-i');});});
+  /* 차례 */
+  var toc=$('.nb-toc'),ol=toc&&$('ol',toc),heads=$$('h2,h3',root).filter(function(h){return !h.closest('.nb-numsrc')&&(h.textContent||'').trim();});
+  var T=[];
+  if(!$('.nb-answer').hidden)T.push({id:'nb-answer',t:'답부터',lv:2,el:$('.nb-answer')});
+  heads.forEach(function(h,k){if(!h.id)h.id='nb-h'+(k+1);T.push({id:h.id,t:h.textContent.trim(),lv:h.tagName==='H3'?3:2,el:h});});
+  if(ol&&T.length>1){T.forEach(function(x){var li=el('li',x.lv===3?'nb-t3':''),a=el('a','',x.t);a.href='#'+x.id;li.appendChild(a);ol.appendChild(li);});}
+  else if(toc){toc.classList.add('nb-toc-none');}
+  var cur=-1;
+  function spy(){var y=110,k=-1;T.forEach(function(x,i){if(x.el.getBoundingClientRect().top<y)k=i;});if(k<0)k=0;if(k===cur)return;cur=k;
+    $$('a',ol).forEach(function(a,i){if(i===k)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+    var mt=$('.nb-mb-toc span');if(mt&&T.length>1)mt.textContent='차례 · 지금 '+(k+1)+'/'+T.length;}
+  if(T.length>1){window.addEventListener('scroll',spy,{passive:true});spy();}
+  /* 휴대폰 아래 막대 · 펼침 창 */
+  var hasToc=T.length>1,hasNum=nums.length>0;
+  if(mbar&&(hasToc||hasNum)){mbar.hidden=false;d.classList.add('nb-has-mbar');
+    if(!hasToc)$('.nb-mb-toc').remove();if(!hasNum)$('.nb-mb-num').remove();}
+  var last=null;
+  function openSheet(kind,btn){last=btn;var b=$('.nb-sheet-b',sheet);b.textContent='';
+    $('#nbSheetT').textContent=kind==='toc'?'차례':'이 글의 숫자';
+    if(kind==='toc'){var o2=ol.cloneNode(true);o2.className='nb-sheet-toc';b.appendChild(o2);$$('a',o2).forEach(function(a){a.addEventListener('click',function(){closeSheet(true);});});}
+    else{var c2=$('dl',numsCard).cloneNode(true);b.appendChild(c2);var cb=el('button','nb-copy','숫자만 복사');cb.type='button';cb.addEventListener('click',function(){$('.nb-copy',numsCard).click();cb.textContent='복사했습니다';});b.appendChild(cb);}
+    sheet.hidden=false;d.classList.add('nb-sheet-open');$('.nb-sheet-x',sheet).focus();}
+  function closeSheet(nofocus){if(sheet.hidden)return;sheet.hidden=true;d.classList.remove('nb-sheet-open');if(last&&!nofocus)last.focus();}
+  if(sheet){var bt=$('.nb-mb-toc'),bn=$('.nb-mb-num');
+    if(bt)bt.addEventListener('click',function(){openSheet('toc',bt);});if(bn)bn.addEventListener('click',function(){openSheet('num',bn);});
+    $('.nb-sheet-x',sheet).addEventListener('click',function(){closeSheet();});
+    sheet.addEventListener('click',function(e){if(e.target===sheet)closeSheet();});
+    doc.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();
+      if(e.key!=='Tab'||sheet.hidden)return;var f=$$('a[href],button',sheet),a=f[0],z=f[f.length-1],n=doc.activeElement;
+      if(!sheet.contains(n)){e.preventDefault();a.focus();}
+      else if(e.shiftKey&&n===a){e.preventDefault();z.focus();}
+      else if(!e.shiftKey&&n===z){e.preventDefault();a.focus();}});}
+  /* 표: 넓으면 옆으로 밀기 */
+  $$('table',root).forEach(function(t){if(t.closest('.nb-numsrc')||t.parentNode.classList.contains('nb-tw'))return;var w=el('div','nb-tw');t.parentNode.insertBefore(w,t);w.appendChild(t);});
+}
+/* 목록보다 긴 사이드바 칸은 목록 아래로 (2026-12-23 디자인팀) */
+window.addEventListener('load',function(){
+  var bd=$('.nb-body'),sd=bd&&$('.nb-side',bd);if(!sd||!sd.offsetHeight||window.innerWidth<=1100)return;
+  var end=0;$$('.nb-main>*,.nb-more-w',bd).forEach(function(e){if(!sd.contains(e)&&e.offsetHeight)end=Math.max(end,e.getBoundingClientRect().bottom);});
+  if(!end)return;var c=[].slice.call(sd.children).filter(function(e){return e.offsetHeight;}),mv=[];
+  while(c.length>1&&c[c.length-1].getBoundingClientRect().bottom>end+40)mv.unshift(c.pop());
+  if(!mv.length)return;var bt=el('div','nb-side-btm');mv.forEach(function(e){bt.appendChild(e);});bd.appendChild(bt);
+});
+d.classList.add('nb-ready');
+})();
+
+</script>
+</s_t3>
+</body>
+</html>

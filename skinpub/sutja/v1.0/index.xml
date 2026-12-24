@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<skin>
+  <information>
+    <name>Blog J 숫자 브리핑</name>
+    <version>1.0</version>
+    <description><![CDATA[Blog J 숫자 브리핑 — 재테크 · 정보 블로그용 반응형 스킨. 그냥 글만 써도 제목 속 숫자가 목록 · 홈에 나오고, 글 맨 앞에 약속 한 줄을 쓰면 기준일 띠 · 답 상자 · 이 글의 숫자, 홈은 꼭 아는 숫자 + 브리핑 줄 목록, 기준일이 지난 글 표시. 무료로 쓰고 고쳐 쓸 수 있으며, 맨 아래 「Skin by Blog J」 표시는 지우지 않아야 합니다. 그대로 다시 나눠 주거나 팔 수 없습니다.]]></description>
+    <license><![CDATA[무료 사용 · 고쳐 쓰기 가능 / 다시 배포 · 판매 금지 / 크레딧 유지]]></license>
+  </information>
+  <author>
+    <name><![CDATA[Blog J]]></name>
+    <homepage>https://luvbong.tistory.com/</homepage>
+    <email></email>
+  </author>
+  <default>
+    <recentEntries>5</recentEntries>
+    <recentComments>5</recentComments>
+    <recentTrackbacks>5</recentTrackbacks>
+    <itemsOnGuestbook>10</itemsOnGuestbook>
+    <tagsInCloud>30</tagsInCloud>
+    <sortInCloud>3</sortInCloud>
+    <expandComment>0</expandComment>
+    <lengthOfRecentNotice>30</lengthOfRecentNotice>
+    <lengthOfRecentEntry>30</lengthOfRecentEntry>
+    <lengthOfRecentComment>30</lengthOfRecentComment>
+    <lengthOfRecentTrackback>30</lengthOfRecentTrackback>
+    <lengthOfLink>30</lengthOfLink>
+    <entriesOnPage>10</entriesOnPage>
+    <entriesOnList>20</entriesOnList>
+    <expandTrackback>0</expandTrackback>
+    <showListOnCategory>1</showListOnCategory>
+    <showListOnArchive>1</showListOnArchive>
+    <commentMessage>
+      <none>댓글이 없습니다.</none>
+      <single>댓글 &lt;span class="cnt"&gt;하나&lt;/span&gt;</single>
+    </commentMessage>
+    <trackbackMessage>
+      <none>받은 트랙백이 없습니다.</none>
+      <single>트랙백 &lt;span class="cnt"&gt;하나&lt;/span&gt;</single>
+    </trackbackMessage>
+    <tree>
+      <color>10201c</color>
+      <bgColor>ffffff</bgColor>
+      <activeColor>0e5a4a</activeColor>
+      <activeBgColor>f2f6f4</activeBgColor>
+      <labelLength>27</labelLength>
+      <showValue>1</showValue>
+    </tree>
+    <contentWidth>700</contentWidth>
+    <liststyle>auto</liststyle>
+    <cover><![CDATA[[{"name": "key-numbers", "title": "이번 달 꼭 아는 숫자", "dataType": "RECENT", "data": {"category": "ALL", "size": 4}}, {"name": "briefing", "title": "최근 브리핑", "dataType": "RECENT", "data": {"category": "ALL", "size": 10}}]]]></cover>
+  </default>
+  <cover>
+    <item><name>key-numbers</name><label><![CDATA[꼭 아는 숫자(4칸)]]></label><description><![CDATA[글 3~4개를 큰 숫자 칸으로. 칸 제목 = 블로그 첫 줄 문구. 다가오는 날짜를 넣으면 마지막 칸이 D-day]]></description></item>
+    <item><name>briefing</name><label><![CDATA[최근 브리핑(줄 목록)]]></label><description><![CDATA[날짜 · 제목 · 핵심 숫자 · 기준일 줄]]></description></item>
+  </cover>
+  <liststyle>
+    <item><label><![CDATA[스킨 설정대로(브리핑 줄)]]></label><value>auto</value></item>
+    <item><label><![CDATA[브리핑 줄]]></label><value>brief</value></item>
+  </liststyle>
+  <variables>
+    <variablegroup name="기본">
+      <variable><name>nb-logo-img</name><label><![CDATA[로고 그림]]></label><description><![CDATA[블로그 제목 앞에 높이 28px로 보입니다. 비우면 제목만]]></description><type>IMAGE</type></variable>
+      <variable><name>nb-color</name><label><![CDATA[강조 색]]></label><description><![CDATA[기준일 띠 · 큰 숫자 · 고른 메뉴 색. 밝은 색을 고르면 띠 글자를 저절로 검정으로 바꿉니다]]></description><type>COLOR</type><default><![CDATA[#0e5a4a]]></default></variable>
+      <variable><name>nb-font</name><label><![CDATA[글꼴]]></label><description><![CDATA[느린 인터넷에서는 「기기 글꼴」이 가장 빠릅니다]]></description><type>SELECT</type><option><![CDATA[[{"name": "noto", "label": "본고딕(Noto Sans KR)", "value": "noto"}, {"name": "pretendard", "label": "프리텐다드", "value": "pretendard"}, {"name": "system", "label": "기기 글꼴(불러오기 없음)", "value": "system"}]]]></option><default><![CDATA[noto]]></default></variable>
+    </variablegroup>
+    <variablegroup name="숫자 브리핑">
+      <variable><name>nb-blocks</name><label><![CDATA[숫자 보이기(제목 숫자 · 약속 줄)]]></label><description><![CDATA[목록 · 홈에 제목 속 숫자를 크게 보여 줍니다. 글 맨 앞에 「기준일 · 다음 확인 · 핵심」 한 줄(선택)을 쓰면 기준일 띠 · 답 상자도 생깁니다. 끄면 평범한 글 목록]]></description><type>BOOL</type><default><![CDATA[true]]></default></variable>
+      <variable><name>nb-band</name><label><![CDATA[머리 위 「오늘 · 기준일 지난 글」 띠]]></label><description><![CDATA[]]></description><type>SELECT</type><option><![CDATA[[{"name": "on", "label": "보이기", "value": "on"}, {"name": "off", "label": "숨기기", "value": "off"}]]]></option><default><![CDATA[on]]></default></variable>
+      <variable><name>nb-sticky</name><label><![CDATA[차례 · 이 글의 숫자 따라 내려오기]]></label><description><![CDATA[넓은 화면(1,101px 이상)에서 왼쪽 차례 · 오른쪽 칸이 따라옵니다]]></description><type>BOOL</type><default><![CDATA[true]]></default></variable>
+      <variable><name>nb-related</name><label><![CDATA[글 아래 「같은 분류 다른 브리핑」]]></label><description><![CDATA[티스토리 플러그인 「카테고리 글 더 보기」를 쓰면 끄세요(두 번 나옴)]]></description><type>BOOL</type></variable>
+    </variablegroup>
+    <variablegroup name="다가오는 날짜">
+      <variable><name>nb-date1</name><label><![CDATA[날짜 1]]></label><description><![CDATA[예: 2027-01-15 연말정산 간소화 자료 열림 — 날짜 + 한 칸 띄고 설명. 지난 날짜는 저절로 숨김. 비우면 안 보임]]></description><type>STRING</type></variable>
+      <variable><name>nb-date2</name><label><![CDATA[날짜 2]]></label><description><![CDATA[]]></description><type>STRING</type></variable>
+      <variable><name>nb-date3</name><label><![CDATA[날짜 3]]></label><description><![CDATA[]]></description><type>STRING</type></variable>
+      <variable><name>nb-date4</name><label><![CDATA[날짜 4]]></label><description><![CDATA[]]></description><type>STRING</type></variable>
+      <variable><name>nb-date5</name><label><![CDATA[날짜 5]]></label><description><![CDATA[]]></description><type>STRING</type></variable>
+    </variablegroup>
+    <variablegroup name="바닥">
+      <variable><name>nb-foot-text</name><label><![CDATA[바닥 문구]]></label><description><![CDATA[예: 이 블로그의 숫자는 참고용입니다. 비우면 숨김]]></description><type>STRING</type></variable>
+    </variablegroup>
+  </variables>
+</skin>

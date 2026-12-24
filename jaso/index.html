@@ -398,6 +398,7 @@ textarea{resize:vertical;line-height:1.6}
   .cv>b{font-size:18px}.cm{display:none}
 }
 @media print{
+  body.printing>*:not(#root){display:none!important}   /* 12-24 18번: 설치 띠 · 알림 띠가 PDF에 찍히지 않게 */
   body.printing #root>*{display:none!important}
   body.printing #root>#printArea{display:block!important}
   body.printing .pg{box-shadow:none;break-after:page;page-break-after:always}
@@ -553,6 +554,8 @@ input[type=text]:not(.inp):focus,input[type=number]:not(.inp):focus{box-shadow:i
 /* 10-30 밤: 머리 막대 안 눈금자(라벨 · 김치)도 3.1 6번 — 홈 · 바탕 상자 없이 */
 .bar-in .ruler::before{display:none!important}
 
+/* bjmodalz 12-24: 설치 띠가 창의 닫기 단추를 가리지 않게 */
+#modal{z-index:10020}#toast{z-index:10055}
 </style><script>/* ══ 공통: 폴더의 정확한 전체 경로 (2026-10-31 제이 — 「글자가 작더라도 정확한 경로가 보여야 해」) ══
    웹 앱은 보안상 폴더의 전체 경로(C:\Users\…)를 알 수 없음 → 사용자가 탐색기 주소창을 한 번 복사해 붙여넣으면 그대로 기억해서 보여 줌.
    마지막 폴더 이름이 실제로 연결한 폴더와 같은지 확인.
@@ -882,20 +885,36 @@ const PAIRS = {
 /* 공고 문항 → 틀 짐작(앞에 있는 것이 먼저) */
 const GUESS = [["motive", /지원\s?동기|지원(한|하게 된|하는)\s?(이유|동기)|지원한 까닭|선택한 이유|왜\s.*지원|우리 회사|당사에/], ["growth", /성장\s?과정|가치관|성장해 ?온|살아온/], ["person", /장단점|장점|단점|성격/], ["team", /협업|갈등|팀워크|팀\s?프로젝트|공동의?\s?목표|함께 일/], ["challenge", /도전|실패|어려움|극복|좌절|한계/], ["vision", /입사\s?후|포부|이루고 싶|커리어|목표와 계획|앞으로의/], ["skill", /직무|역량|전문성|경험|노력한|강점/]];
 const guessKind = q => { const g = GUESS.find(([, re]) => re.test(q)); return g ? g[0] : ""; };
+/* 12-24 레드팀 3번: 번호 꼴 · 제한 글자 · 하위 번호를 바르게 읽음 */
+const Q_BIG = /^\s{0,1}(?:[\[(<【]?\s*(?:문항|질문|Q)\s*\.?\s*\d{1,2}\s*[\])>】]?\s*[.):：．]?\s*(?=\S)|\d{1,2}\s*[.．]\s*(?!\d)|\d{1,2}\s*[)\]]\s*|[①②③④⑤⑥⑦⑧⑨⑩]\s*|\d{1,2}\s+(?=[가-힣]))/i;
+const qLim = () => /(\d{1,3}(?:,\d{3})+|\d{2,5})\s*(bytes?|바이트|자(?![가-힣]*[격기신료])|글자)/gi;
+function readLimit(b) {
+  const pick = t => { const L = [...t.matchAll(qLim())].map(m => { const after = t.slice(m.index + m[0].length), before = t.slice(0, m.index); return { n: +m[1].replace(/,/g, ""), by: /byte|바이트/i.test(m[2]), max: /^\s*(?:이내|이하|까지|내외|미만)/.test(after) || /(?:최대|~|∼|-)\s*$/.test(before), min: /^\s*(?:이상|부터)/.test(after) || /최소\s*$/.test(before) }; });
+    const ok = L.filter(x => !x.min), top = a => a.reduce((p, c) => c.n > p.n ? c : p); const ko = t.match(/(?:한글|국문)\s*(?:기준\s*)?(\d{1,3}(?:,\d{3})+|\d{2,5})\s*자/); if (ko && !ok.some(x => x.by)) return { n: +ko[1].replace(/,/g, ""), by: false };
+    return ok.length ? top(ok.some(x => x.max) ? ok.filter(x => x.max) : ok) : L.length ? { n: 0, by: false } : null; };   /* 「최소 300자 이상」만 있으면 제한 없음 */
+  const par = [...b.matchAll(/[(\[（［][^()\[\]（）［］]*[)\]）］]/g)].filter(m => qLim().test(m[0]));
+  if (par.length) return { ...pick(par.map(m => m[0]).join(" ")), cut: par.map(m => [m.index, m.index + m[0].length]) };
+  const tail = b.match(/[\s,.·:-]*(?:최소\s*\d[\d,]*\s*자?\s*(?:이상)?\s*[,~∼]?\s*)?(?:최대\s*)?(?:\d[\d,]*\s*(?:자\s*(?:이상)?)?\s*[~∼,-]?\s*)?(?:\d{1,3}(?:,\d{3})+|\d{2,5})\s*(?:bytes?|바이트|자|글자)\s*(?:이내|이하|내외|까지|미만)?(?:로)?\s*(?:작성|기술|서술)?[^가-힣A-Za-z0-9]*$/i);
+  if (tail) { const p = pick(tail[0]); if (p) return { ...p, cut: [[tail.index, b.length]] }; }
+  const m = [...b.matchAll(qLim())].find(x => /^\s*(?:이내|이하|까지|내외|미만)/.test(b.slice(x.index + x[0].length)));
+  return m ? { n: +m[1].replace(/,/g, ""), by: /byte|바이트/i.test(m[2]), cut: [] } : null;
+}
 function parseQs(raw) {
-  const t = raw.replace(/\r/g, "").trim(); if (!t) return [];
-  const lines = t.split("\n"), start = /^\s*(?:(?:문항|Q|질문)\s*\d+|\d{1,2}|[①②③④⑤⑥⑦⑧⑨⑩])\s*[.)\]:．]?\s+/i;
+  const t = String(raw).replace(/\r/g, "").replace(/\t/g, "  ").trim(); if (!t) return [];
+  const lines = t.split("\n"), big = lines.map(l => Q_BIG.test(l)), dot = lines.some((l, i) => big[i] && /^\s?\d{1,2}\s*[.．]|문항|질문|^\s?Q/i.test(l));
+  /* 「1.」 꼴이 있으면 「1)」 · 들여 쓴 번호 · 「가.」는 그 문항에 딸린 것 */
+  const start = lines.map((l, i) => big[i] && !(dot && /^\s*(?:\d{1,2}\s*[)\]]|[①-⑩])/.test(l)));
   let blocks = [];
-  if (lines.filter(l => start.test(l)).length >= 2) { let cur = null; lines.forEach(l => { if (start.test(l)) { if (cur) blocks.push(cur); cur = l; } else if (cur) cur += " " + l; else cur = l; }); if (cur) blocks.push(cur); }
-  else blocks = t.split(/\n\s*\n/);
-  return blocks.map(b => b.replace(/\s+/g, " ").trim()).filter(b => b.length > 1).slice(0, 10).map(b => {
-    let q = b.replace(start, ""), limit = 0, basis = "sp";
-    const m = q.match(/[(\[]?\s*(?:최대|최소)?\s*(\d{1,2},\d{3}|\d{2,5})\s*(자|byte|bytes|바이트|Byte)\s*(?:이내|이하|내외|까지)?\s*[)\]]?/i);
-    if (m) { limit = +m[1].replace(/,/g, ""); if (/byte|바이트/i.test(m[2])) basis = "b2"; q = (q.slice(0, m.index) + q.slice(m.index + m[0].length)).replace(/\s{2,}/g, " ").trim(); }
-    if (/공백\s?(제외|미포함)/.test(b)) { basis = basis === "b2" ? basis : "nosp"; q = q.replace(/[(\[]?\s*공백\s?(제외|미포함|포함)\s*[)\]]?/g, "").trim(); } else q = q.replace(/[(\[]?\s*공백\s?포함\s*[)\]]?/g, "").trim();
-    q = q.replace(/[(\[]\s*[)\]]/g, "").replace(/\s{2,}/g, " ").trim();
-    return { q, limit, basis, kind: guessKind(q) };
-  });
+  if (start.filter(Boolean).length >= 2) { let cur = null; lines.forEach((l, i) => { if (start[i]) { if (cur) blocks.push(cur); cur = l; } else if (cur !== null) cur += " " + l.trim(); }); if (cur) blocks.push(cur); }   /* 첫 번호 앞의 머리말은 문항이 아님 */
+  else if (/\n\s*\n/.test(t)) blocks = t.split(/\n\s*\n/);
+  else { const end = lines.map(l => { const r = readLimit(l.trim()); return !!(r && r.cut.length && r.cut[r.cut.length - 1][1] >= l.trim().replace(/[\s.]+$/, "").length); }); if (end.filter(Boolean).length >= 2) { let cur = ""; lines.forEach((l, i) => { cur += (cur ? " " : "") + l; if (end[i]) { blocks.push(cur); cur = ""; } }); if (cur.trim()) blocks.push(cur); } else blocks = [t]; }
+  return blocks.map(b => b.replace(/\s+/g, " ").trim()).filter(b => b.length > 1).map(b => {
+    const nt = b.search(/\s※/), SP = /[(\[（]?\s*(?:공백|띄어쓰기|빈칸)\s*(?:제외|미포함|불포함|포함)\s*[)\]）]?/g; let q = (nt > 0 ? b.slice(0, nt) : b).replace(Q_BIG, "").replace(/^\s*(?:\d{1,2}-\d{1,2}\s*[.)]?|[가-하]\s*[.)]|[-–·•○●□■▶◦*]+)\s+/, ""), basis = "sp"; if (/(?:자|byte|bytes|바이트)[^가-힣]{0,3}(?:이내|이하|내외|까지)?\s*[(\[（]\s*(?:공백|띄어쓰기|빈칸)[^)\]）]*[)\]）]\s*\.?$/i.test(q)) q = q.replace(SP, " ").trim(); let r = readLimit(q); if (!r && nt > 0) { r = readLimit(b.slice(nt)); if (r) r = { ...r, cut: [] }; }
+    if (r) { [...r.cut].reverse().forEach(([x, y]) => { q = q.slice(0, x) + " " + q.slice(y); }); if (r.by) basis = "b2"; }
+    if (basis === "sp" && /(?:공백|띄어쓰기|빈칸)\s*(?:은|는|을|를)?\s*(?:제외|미포함|불포함|빼고)/.test(b)) basis = "nosp";
+    q = q.replace(/[(\[（]?\s*(?:공백|띄어쓰기|빈칸)\s*(?:제외|미포함|불포함|포함)\s*[)\]）]?/g, " ").replace(/[(\[（]\s*[)\]）]/g, " ").replace(/\s{2,}/g, " ").replace(/\s+([.,?!])/g, "$1").trim();
+    return { q, limit: r ? r.n : 0, basis, kind: guessKind(q) };
+  }).filter(x => x.q);
 }
 const shortName = (q, kind) => { const K = KINDS.find(x => x.k === kind); if (K) return K.n; const a = Array.from(q); return a.length > 22 ? a.slice(0, 21).join("") + "…" : q; };
 
@@ -916,9 +935,9 @@ function count(text, nl) {
 const valOf = (c, b) => c[b];
 
 /* 제한을 넘기 시작하는 글자 위치 */
-function overAt(text, limit, basis, nl) {
-  if (!limit) return -1; let n = 0, i = 0;
-  for (const c of text) { const w = c === "\n" ? (nl ? (basis === "b2" ? 2 : 1) : 0) : basis === "nosp" ? (/\s/.test(c) ? 0 : 1) : basis === "b3" ? new TextEncoder().encode(c).length : basis === "b2" ? (c.codePointAt(0) < 128 ? 1 : 2) : 1;
+function overAt(text, limit, basis, nl, used = 0) {
+  if (!limit) return -1; let n = used, i = 0;
+  for (const c of text) { const w = c === "\n" ? (nl && basis !== "nosp" ? (basis === "b2" ? 2 : 1) : 0) : basis === "nosp" ? (/\s/.test(c) ? 0 : 1) : basis === "b3" ? new TextEncoder().encode(c).length : basis === "b2" ? (c.codePointAt(0) < 128 ? 1 : 2) : 1;
     if (w && n + w > limit) return i; n += w; i += c.length; }
   return -1;
 }
@@ -971,15 +990,46 @@ function dlBlob(parts, type, name) { const u = URL.createObjectURL(new Blob(part
 /* ══════════ 자기소개서 쓰기 v1.0 — 한 페이지 (2026-10-22 다시 설계) — Blog J ══════════
    처음 쓰는 사람 기준: ① 어디에 낼지 고르고 ② 질문에 답하면 초안 ③ 맞춤법 단추 하나 ④ 미리보기에서 내보내기.
    글은 이 브라우저(localStorage)에만 저장하고, 어디에도 보내지 않아요. */
-const APP_VER = "1.0", KEY = "bj-jaso-v2", OLDKEY = "bj-text-v1";
+const APP_VER = "1.0", BUILD = "2026-12-24(목) 22:05", KEY = "bj-jaso-v2", OLDKEY = "bj-text-v1";
 const $ = (s, el = document) => el.querySelector(s);
 Object.assign(P, { bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>', note: '<path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>', more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' });
 
 /* ── 저장 ── */
-let uidN = 0; const uid = () => Date.now().toString(36) + (++uidN);
+let uidN = 0; const uid = () => Date.now().toString(36) + (++uidN) + Math.random().toString(36).slice(2, 7);
 const newItem = (o = {}) => ({ id: uid(), name: "문항", q: "", kind: "", limit: 1000, basis: "sp", title: "", text: "", ans: [], ignore: {}, ...o });
 const newDoc = co => ({ id: uid(), co: co || "", items: [], item: 0, updated: Date.now() });
-let S = (() => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && Array.isArray(v.docs) && v.docs.length) return v; } catch (e) {} return null; })();
+/* 12-24 레드팀 6 · 7번: 저장소 · 백업에서 읽은 것은 모두 여기서 거름(꼴이 틀린 칸은 기본값, id · 제한은 안전한 값만) */
+const okId = v => typeof v === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(v), str = v => typeof v === "string" ? v : typeof v === "number" ? String(v) : "", num = v => Number.isFinite(+v) && +v > 0 ? +v : 0, isO = v => !!v && typeof v === "object" && !Array.isArray(v);
+const times = o => { const r = {}; if (isO(o)) for (const [k, t] of Object.entries(o)) if (okId(k) && num(t)) r[k] = num(t); return r; };
+let BADN = 0;
+const hid = (p, o) => { const s = JSON.stringify(o) || ""; let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { a = (a * 33 ^ s.charCodeAt(i)) >>> 0; b = (b * 31 + s.charCodeAt(i)) >>> 0; } return p + a.toString(36) + b.toString(36); };
+const uniq = L => { const seen = new Set(); L.forEach(x => { const id = x.id; let n = 2; while (seen.has(x.id)) x.id = id.slice(0, 34) + "-" + n++; seen.add(x.id); }); return L; };
+function cleanItem(x) {
+  if (!isO(x)) { BADN++; return null; }
+  const o = newItem({ id: okId(x.id) ? x.id : hid("i", x), name: str(x.name).slice(0, 40) || "문항", q: str(x.q), kind: KINDS.some(k => k.k === x.kind) ? x.kind : "", limit: x.limit === undefined ? 1000 : Math.min(100000, Math.round(num(x.limit))), basis: BASIS.some(([k]) => k === x.basis) ? x.basis : "sp", title: str(x.title), text: str(x.text), ans: Array.isArray(x.ans) ? x.ans.slice(0, 10).map(str) : [], ignore: {}, at: num(x.at) });
+  if (isO(x.ignore)) for (const k of Object.keys(x.ignore)) o.ignore[k] = 1;
+  if (isO(x.ansBy)) { o.ansBy = {}; for (const [k, a] of Object.entries(x.ansBy)) if (/^[a-z]{0,20}$/.test(k) && Array.isArray(a)) o.ansBy[k] = a.slice(0, 10).map(str); }
+  if (isO(x.alt) && str(x.alt.text)) o.alt = { text: str(x.alt.text), title: str(x.alt.title), at: num(x.alt.at) };
+  if (isO(x.coCk)) o.coCk = { n: num(x.coCk.n), skip: num(x.coCk.skip) };
+  return o;
+}
+function cleanDoc(d) {
+  if (!isO(d)) { BADN++; return null; }
+  if (!Array.isArray(d.items)) BADN++;
+  const items = (Array.isArray(d.items) ? d.items : []).map(cleanItem).filter(Boolean); uniq(items);
+  const o = { id: okId(d.id) ? d.id : hid("d", d), co: str(d.co), items, item: Math.max(0, Math.min(items.length - 1, Math.round(num(d.item)))), updated: num(d.updated), cat: num(d.cat), oat: num(d.oat), gone: times(d.gone) }; if (str(d.tag)) o.tag = str(d.tag).slice(0, 60); return o;
+}
+const cleanExp = x => { if (!isO(x)) { BADN++; return null; } const o = { id: okId(x.id) ? x.id : hid("e", x), at: num(x.at) }; for (const f of ["title", "when", "act", "res", "learn"]) o[f] = str(x[f]); return o; };
+const cleanS = v => ({ docs: uniq(v.docs.map(cleanDoc).filter(Boolean)), cur: okId(v.cur) ? v.cur : "", exps: uniq((Array.isArray(v.exps) ? v.exps : []).map(cleanExp).filter(Boolean)), wt: num(v.wt), nl: v.nl === true, nlAt: num(v.nlAt), gone: times(v.gone), egone: times(v.egone) });
+/* 읽기 — 깨진 자료는 덮어쓰기 전에 다른 이름으로 남김(10번) */
+let RAW = null, BADRAW = "";
+function readStore() {
+  let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {} if (!raw) return null;
+  try { const v = JSON.parse(raw); if (isO(v) && Array.isArray(v.docs)) { const c = cleanS(v); RAW = raw; return c; } } catch (e) {}
+  if (BADRAW !== raw) { BADRAW = raw; try { Object.keys(localStorage).filter(k => k.startsWith(KEY + "-bad-")).forEach(k => localStorage.removeItem(k)); localStorage.setItem(KEY + "-bad-" + new Date().toISOString().slice(0, 19).replace(/\D/g, ""), raw); } catch (e) {} }
+  return null;
+}
+let S = readStore(); if (S && !S.docs.length) S = null;
 if (!S) {   /* 처음 — 예전 시험판에 쓴 글이 있으면 가져옴 */
   S = { docs: [], cur: "", exps: [], nl: false };
   try { const o = JSON.parse(localStorage.getItem(OLDKEY) || "null");
@@ -993,22 +1043,112 @@ if (!Array.isArray(S.exps)) S.exps = [];
 const D = () => S.docs.find(d => d.id === S.cur) || S.docs[0];
 const IT = () => D().items[D().item] || D().items[0];
 const CO = () => (D().co || "").trim();
-let saveT = 0; function save() { D().updated = Date.now(); clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); $("#saved").innerHTML = ic("check", 15) + "<span>자동 저장됨</span>"; $("#saved").classList.remove("err"); } catch (e) { $("#saved").textContent = "저장 공간이 부족해요"; $("#saved").classList.add("err"); } }, 300); }
+if (!S.gone) S.gone = {}; if (!S.egone) S.egone = {};
+/* ── 창이 여러 개여도 서로 지우지 않게(12-24 레드팀 1번) ──
+   stamp(): 지난 저장 뒤 바뀐 문항 · 회사 · 순서 · 경험에만 고친 시각을 찍음(보기만 한 것은 안 찍힘 → 「최근 고친 순」도 그대로)
+   merge(): 쓰기 바로 전 · 다른 창이 썼을 때, 저장소의 것과 문항마다 나중 것을 남김. 둘 다 고쳤으면 진 글은 alt로 남겨 알림 */
+const SIG = new Map(), BASE = new Map();
+const iSig = x => JSON.stringify([x.name, x.q, x.kind, x.limit, x.basis, x.title, x.text, x.ans, x.ansBy || 0, x.ignore, x.alt || 0, x.coCk || 0]), eSig = x => JSON.stringify([x.title, x.when, x.act, x.res, x.learn]);
+let KNOW = { d: new Map(), e: new Set() }, NLS = S.nl;
+/* 옛 판 창(고친 시각을 안 찍음)이 쓴 것 가리기: 본 적 있는 「시각 → 내용」을 적어 두고, 같은 시각인데 처음 보는 내용이면 방금 고친 것으로 봄. 본 내용이면 옛 사본이라 무시 */
+const PAST = new Map(), WTS = new Set(); let OLDWIN = false;
+const seenV = (k, at, sig) => { let m = PAST.get(k); if (!m) PAST.set(k, m = new Map()); let s = m.get(at); if (!s) m.set(at, s = new Set()); s.add(sig); };
+const lateAt = (k, at, sig) => { const s = PAST.get(k) && PAST.get(k).get(at); if (!s || s.has(sig)) return at; s.add(sig); OLDWIN = true; return Date.now(); };
+const core = o => JSON.stringify([o.docs.filter(d => d.items.length || d.co).map(d => [d.id, d.co, d.tag || "", d.items.map(x => [x.id, iSig(x)])]).sort((a, b) => a[0] < b[0] ? -1 : 1), o.exps.map(x => [x.id, eSig(x)]).sort((a, b) => a[0] < b[0] ? -1 : 1), !!o.nl]);
+function remember() { SIG.clear(); BASE.clear(); KNOW = { d: new Map(), e: new Set() }; NLS = S.nl;
+  for (const d of S.docs) { KNOW.d.set(d.id, d.items.map(x => x.id)); SIG.set("c" + d.id, d.co || ""); seenV("c" + d.id, d.cat || 0, d.co || ""); for (const x of d.items) { const g = iSig(x); SIG.set(x.id, g); BASE.set(x.id, x.at || 0); seenV(x.id, x.at || 0, g); } }
+  for (const x of S.exps) { KNOW.e.add(x.id); SIG.set("e" + x.id, eSig(x)); seenV("e" + x.id, x.at || 0, eSig(x)); } }
+function stamp() { const t = Date.now(); let ch = false;
+  for (const d of S.docs) { let c = false; const was = KNOW.d.get(d.id); d.gone = d.gone || {};
+    for (const x of d.items) if (SIG.get(x.id) !== iSig(x)) { x.at = Math.max(t, (x.at || 0) + 1); SIG.set(x.id, iSig(x)); c = true; }
+    if ((SIG.get("c" + d.id) || "") !== (d.co || "")) { d.cat = t; SIG.set("c" + d.id, d.co || ""); c = true; }
+    const now = d.items.map(x => x.id); if (was) { for (const id of was) if (!now.includes(id)) { d.gone[id] = t; c = true; } const a = was.filter(id => now.includes(id)), b = now.filter(id => was.includes(id)); if (a.join() !== b.join()) { d.oat = t; c = true; } } else if (now.length) { d.oat = d.oat || t; c = true; }
+    KNOW.d.set(d.id, now); if (c) { d.updated = t; ch = true; } }
+  for (const id of [...KNOW.d.keys()]) if (!S.docs.some(d => d.id === id)) { S.gone[id] = t; KNOW.d.delete(id); ch = true; }
+  for (const x of S.exps) if (SIG.get("e" + x.id) !== eSig(x)) { x.at = t; SIG.set("e" + x.id, eSig(x)); KNOW.e.add(x.id); ch = true; }
+  for (const id of [...KNOW.e]) if (!S.exps.some(x => x.id === id)) { S.egone[id] = t; KNOW.e.delete(id); ch = true; }
+  if (S.nl !== NLS) { S.nlAt = t; NLS = S.nl; ch = true; } return ch; }
+const maxT = (a, b) => { const r = { ...a }; for (const [k, t] of Object.entries(b || {})) if ((r[k] || 0) < t) r[k] = t; return r; };
+function mergeItem(m, o) { if (iSig(m) === iSig(o)) { m.at = Math.max(m.at || 0, o.at || 0); return m; }
+  const b = BASE.get(m.id) || 0, both = ((m.at || 0) > b && (o.at || 0) > b) || (m.at || 0) === (o.at || 0), w = (o.at || 0) > (m.at || 0) ? o : m, l = w === m ? o : m;
+  if (both && l.text.trim() && (l.text !== w.text || l.title !== w.title) && !w.text.startsWith(l.text)) w.alt = { text: l.text, title: l.title, at: l.at || 0 };
+  return w; }
+let BACK = [];
+function mergeDoc(m, o) { const gone = maxT(m.gone, o.gone), by = new Map(m.items.map(x => [x.id, x])); for (const x of o.items) by.set(x.id, by.has(x.id) ? mergeItem(by.get(x.id), x) : x);
+  const [p, q] = (o.oat || 0) > (m.oat || 0) ? [o, m] : [m, o], ids = [...new Set([...p.items, ...q.items].map(x => x.id))], cur = m.items[m.item];
+  for (const x of m.items) if ((o.gone[x.id] || 0) > (m.gone[x.id] || 0) && (x.at || 0) > gone[x.id]) BACK.push(x.name);
+  const items = ids.map(id => by.get(id)).filter(x => !(gone[x.id] && gone[x.id] >= (x.at || 0))), at = cur ? items.findIndex(x => x.id === cur.id) : 0;
+  return { ...m, co: (o.cat || 0) > (m.cat || 0) ? o.co : m.co, cat: Math.max(m.cat || 0, o.cat || 0), oat: Math.max(m.oat || 0, o.oat || 0), items, item: at >= 0 ? at : Math.max(0, Math.min(m.item, items.length - 1)), updated: Math.max(m.updated || 0, o.updated || 0), gone }; }
+function mergeS(o) { const gone = maxT(S.gone, o.gone), egone = maxT(S.egone, o.egone), od = new Map(o.docs.map(d => [d.id, d]));
+  for (const d of S.docs) if ((o.gone[d.id] || 0) > (S.gone[d.id] || 0) && (d.updated || 0) > gone[d.id]) BACK.push(coName(d));
+  let docs = S.docs.map(d => { const x = od.get(d.id); od.delete(d.id); return x ? mergeDoc(d, x) : d; }); docs = [...[...od.values()].filter(d => d.items.length || d.co), ...docs].filter(d => !(gone[d.id] && gone[d.id] >= (d.updated || 0)));
+  const oe = new Map(o.exps.map(x => [x.id, x])), exps = S.exps.map(x => { const y = oe.get(x.id); oe.delete(x.id); return y && (y.at || 0) > (x.at || 0) ? y : x; }).concat([...oe.values()]).filter(x => !(egone[x.id] && egone[x.id] >= (x.at || 0)));
+  if (!docs.length) docs.push(newDoc("")); if (!docs.some(d => d.id === S.cur)) S.cur = docs[0].id;
+  if ((o.nlAt || 0) > (S.nlAt || 0)) { S.nl = o.nl; S.nlAt = o.nlAt; } Object.assign(S, { docs, exps, gone, egone }); }
+/* 다른 창이 쓴 것이 있으면 합침 → 화면이 달라졌으면 true */
+let NEEDW = false;
+function pullStore() { let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {} if (!raw || raw === RAW) return false; const o = readStore(); if (!o) return false; const k = JSON.stringify([S.docs, S.exps, S.nl]);
+  if (!o.wt || WTS.has(o.wt)) OLDWIN = true; WTS.add(o.wt); const their = core(o);
+  o.docs.forEach(d => { d.cat = lateAt("c" + d.id, d.cat, d.co); let c = false; d.items.forEach(x => { const t = lateAt(x.id, x.at, iSig(x)); if (t !== x.at) { x.at = t; c = true; } }); if (c) d.updated = Date.now(); }); o.exps.forEach(x => { x.at = lateAt("e" + x.id, x.at, eSig(x)); });
+  stamp(); BACK = []; mergeS(o); remember(); NEEDW = core(S) !== their;   /* 저장소에 빠진 것이 있으면(옛 판 창이 통째로 덮은 때) 한 번 다시 씀 — 내용이 같으면 쓰지 않아 되풀이되지 않음 */
+  if (BACK.length) toast(`다른 창에서 지운 「${BACK[0]}」${BACK.length > 1 ? ` 외 ${BACK.length - 1}개` : ""}, 이 창에서 방금 고쳐서 남겨 두었어요.`);
+  if (OLDWIN) band("oldw", "<b>다른 창이 옛 판이에요.</b> 이 앱을 연 다른 창을 새로 고침(F5)해 주세요. 그대로 두면 그 창에서 지운 것이 되돌아올 수 있어요.");
+  return k !== JSON.stringify([S.docs, S.exps, S.nl]); }
+/* 한글을 조합하는 동안에는 받기 · 쓰기를 미룸(A-1) — 글자가 끊기거나 두 번 들어가지 않게 */
+let comp = false, later = "";
+addEventListener("compositionstart", () => { comp = true; }, true);
+addEventListener("compositionend", () => { comp = false; if (later) setTimeout(() => { if (comp) return; const k = later; later = ""; k === "save" ? flushSave() : onStore(); }, 0); }, true);
+function onStore() { if (comp) { later = later || "pull"; return; } const ch = pullStore(); if (NEEDW && !dirty) save(); if (ch) refresh(); }
+let saveT = 0, saveAt = 0, dirty = false;
+function flushSave(force) { if (!dirty) return; if (comp && force !== true) { later = "save"; return; } dirty = false; clearTimeout(saveT); saveAt = 0; stamp(); const ch = pullStore();
+  try { const wt0 = S.wt; if (JSON.stringify(S) !== RAW) { let t = Date.now(); while (WTS.has(t)) t++; S.wt = t; const j = JSON.stringify(S); try { localStorage.setItem(KEY, j); } catch (e) { S.wt = wt0; throw e; } WTS.add(t); RAW = j; } NEEDW = false; remember(); $("#saved").innerHTML = ic("check", 15) + "<span>자동 저장됨</span>"; $("#saved").classList.remove("err"); band("full", ""); }
+  catch (e) { dirty = true; $("#saved").textContent = "저장 공간이 부족해요"; $("#saved").classList.add("err"); band("full", "<b>저장 공간이 꽉 차서 지금 쓴 글이 저장되지 않아요.</b> 창을 닫기 전에 백업을 받아 두세요.", "지금 백업 받기", saveJson); }
+  if (ch) refresh(); }
+/* 0.3초 쉬면 저장 · 쉬지 않고 쳐도 2초에 한 번(8번) */
+function save() { dirty = true; clearTimeout(saveT); const t = Date.now(); if (!saveAt) saveAt = t; saveT = setTimeout(flushSave, Math.max(0, Math.min(300, saveAt + 2000 - t))); }
+addEventListener("pagehide", () => flushSave(true)); document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(true); });
+addEventListener("storage", e => { if (e.key === KEY && e.newValue) onStore(); });
+/* 합친 것 다시 그리기 — 쓰던 칸의 커서 · 스크롤은 그대로 */
+function refresh() { const a = document.activeElement, y = scrollY, mine = a && (a === ta || a === tt), p = mine ? [a.selectionStart, a.selectionEnd] : null, q = a && !mine && a.closest && a.closest("#qcard,#help,#coMenu,#modal") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  if (!modal.hidden && modal.querySelector(".pv")) updPreview();
+  if (!D().items.length) { main.innerHTML = ""; render(); return; }
+  if ($("#ta") && IT().id !== SHOWN) { if (a && a.blur) a.blur(); ui.editQ = false; drawTop(); loadItem(); if (!BACK.length) toast("보고 있던 문항이나 글을 다른 창에서 지워서 다른 것을 열었어요."); return; }
+  if (!$("#ta")) { if (!q && !(a && a.id === "qIn")) render(); return; }
+  if (q) { if (!ui.coMenu) drawTop(); drawList(); drawBar(); drawMbar(); if (ta.value !== IT().text) ta.value = IT().text; tt.value = IT().title || ""; drawMir(); fit(); } else { drawTop(); loadItem(); }
+  if (p) a.setSelectionRange(Math.min(p[0], a.value.length), Math.min(p[1], a.value.length)); scrollTo(0, y); }
+/* 닫을 때까지 남는 알림 띠 */
+function band(k, html, btn, fn) { let b = document.getElementById("bd-" + k); if (!html) { if (b) b.remove(); return; } if (b) return; b = document.createElement("div"); b.id = "bd-" + k; b.className = "updbar"; b.setAttribute("role", "alert"); b.innerHTML = `${ic("info", 18)}<span>${html}</span>${btn ? `<button class="btn s p" data-k="go">${btn}</button>` : ""}<button class="btn s" data-k="x">닫기</button>`;
+  b.addEventListener("click", e => { const x = e.target.closest("[data-k]"); if (!x) return; if (x.dataset.k === "go") fn(); else b.remove(); }); const a = $(".app"); a.insertBefore(b, a.children[1]); }
 const ui = { check: false, help: "steps", sheet: false, editQ: false, coMenu: false, recMenu: false, limEdit: false, openExp: "" };
 
 /* ── 세기 ── */
 const hasT = it => !!(it.title && it.title.trim());
 const full = it => hasT(it) ? it.title.trim() + "\n" + it.text : it.text;
-const cnt = it => count(it.text, S.nl);
+const cnt = it => count(full(it), S.nl);   /* 12-24 2번: 화면 숫자 = 「이 문항 복사」로 나가는 글(소제목 포함) */
+const ttlN = it => hasT(it) ? count(it.title.trim() + "\n", S.nl)[it.basis] : 0;
 const unit = b => b.startsWith("b") ? "바이트" : "자";
 const qOf = x => (x.q || "").trim() || x.name;
 const kindOf = it => KINDS.find(x => x.k === it.kind);
 const toast = m => { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2800); };
 const pad2 = n => String(n).padStart(2, "0");
 /* 받침에 따라 조사 고르기: jo("지원 동기","을","를") */
-const jo = (w, a, b) => { const c = String(w).trim().slice(-1), n = c.charCodeAt(0); if (n >= 0xAC00 && n <= 0xD7A3) { const j = (n - 0xAC00) % 28; if (a === "으로") return j && j !== 8 ? "으로" : "로"; return j ? a : b; } return a + "(" + b + ")"; };
-const fmtD = ms => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
-const coName = d => (d.co || "").trim() || "회사 이름 없음";
+const jo = (w, a, b) => { const c = String(w).trim().slice(-1), n = c.charCodeAt(0); if (n >= 0xAC00 && n <= 0xD7A3) { const j = (n - 0xAC00) % 28; if (a === "으로") return j && j !== 8 ? "으로" : "로"; return j ? a : b; } const f = finalOf(w); return f < 0 ? a + "(" + b + ")" : a === "으로" ? (f === 1 ? a : b) : f ? a : b; };
+/* 끝소리: 0 없음 · 1 있음 · 2 ㄹ · -1 모름(영어 낱말) — 대문자 줄임말은 글자 이름으로 읽음 */
+function finalOf(w) { w = String(w).trim(); const c = w.slice(-1), n = c.charCodeAt(0); if (n >= 0xAC00 && n <= 0xD7A3) { const j = (n - 0xAC00) % 28; return j === 8 ? 2 : j ? 1 : 0; } if (/\d/.test(c)) return [1, 2, 0, 1, 0, 0, 1, 2, 2, 0][+c]; if (/(^|[^A-Za-z])[A-Z]{1,5}$/.test(w)) return "LR".includes(c) ? 2 : "MN".includes(c) ? 1 : 0; return -1; }
+/* 회사 이름 바꾸기(4번) — 뒤 조사를 새 이름에 맞추고, 다른 낱말에 붙은 자리(SKT · 현대자동차)는 두고 셈 */
+const JOSA = [["이었", "였"], ["이에요", "예요"], ["으로서", "로서"], ["으로써", "로써"], ["이라는", "라는"], ["이라면", "라면"], ["이라고", "라고"], ["으로", "로"], ["이나", "나"], ["이란", "란"], ["이랑", "랑"], ["은", "는"], ["이", "가"], ["을", "를"], ["과", "와"]];
+const JO_ANY = new RegExp("^(?:" + JOSA.flat().sort((a, b) => b.length - a.length).join("|") + ")(?:의|는|도|만|부터)?(?![가-힣A-Za-z0-9])|^(?:이었|였)(?=[가-힣])"), JO_FIX = /^(?:에서|에게|께서|에|의|도|만|까지|부터|처럼|보다|같은|뿐|마다|조차|하고|답게|입니다|이다|이며|이고|이기에|이기|이지만|이라|측|다운)(?:은|는|의|도|만|이|가|을|를|서)?(?![가-힣A-Za-z0-9])/;
+function swapCo(t, old, nw) { let out = "", i = 0, n = 0, skip = 0; const f = finalOf(nw);
+  for (;;) { const k = t.indexOf(old, i); if (k < 0) break; const inc = nw.indexOf(old); if (inc >= 0 && nw !== old && t.startsWith(nw, k - inc)) { const e = k - inc + nw.length; out += t.slice(i, e); i = e; continue; }   /* 이미 새 이름(삼성 → 삼성전자인데 본문이 삼성전자) */
+    const pre = t[k - 1] || "", par = (t.slice(k + old.length).match(/^(?:\([^()\n]{1,30}\))?["'」』”’)\]》〉]{0,2}/) || [""])[0], raw = t.slice(k + old.length), rest = par && JO_ANY.test(raw.slice(par.length)) ? raw.slice(par.length) : raw, mid = rest === raw ? "" : par, ja = rest.match(JO_ANY), W = /[가-힣A-Za-z0-9]/;
+    if (W.test(pre) || (rest && W.test(rest[0]) && !ja && !JO_FIX.test(rest))) { skip++; out += t.slice(i, k + old.length); i = k + old.length; continue; }
+    out += t.slice(i, k) + nw + mid; i = k + old.length + mid.length; n++; if (/^\(/.test(raw)) skip++;
+    if (ja) { const p = JOSA.find(([a, b]) => rest.startsWith(a) || rest.startsWith(b)), had = rest.startsWith(p[0]) ? p[0] : p[1]; if (f >= 0) out += p[0].startsWith("으로") ? (f === 1 ? p[0] : p[1]) : f ? p[0] : p[1]; else { out += had; skip++; } i += had.length; } }
+  return { t: out + t.slice(i), n, skip }; }
+function swapAll(items, old, nw) { let n = 0, skip = 0; items.forEach(x => { const a = swapCo(x.text, old, nw), b = swapCo(x.title || "", old, nw); x.text = a.t; x.title = b.t; if (a.n + b.n + a.skip + b.skip) x.coCk = { n: a.n + b.n, skip: a.skip + b.skip }; n += a.n + b.n; skip += a.skip + b.skip; }); return { n, skip }; }
+const swapMsg = r => r.n || r.skip ? ` 본문 속 이름 ${r.n}곳을 바꿨어요${r.skip ? ` · 확인할 곳 ${r.skip}곳` : ""} — 미리보기의 「제출 전 점검」에서 볼 수 있어요.` : "";
+const fmtD = ms => { if (!ms) return "날짜 모름"; const d = new Date(ms); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}(${"일월화수목금토"[d.getDay()]}) ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const coName = d => ((d.co || "").trim() || "회사 이름 없음") + (d.tag ? ` (${d.tag})` : "");
 
 /* 쓰는 순서 — 문항 틀마다 질문(예시는 Blog J가 가상 인물로 지은 문장) */
 const GENERIC = [["문항에 한 문장으로 답하면", "예: 저는 숫자로 문제를 찾아 고치는 사람입니다.", "문항이 묻는 것에 대한 내 답을 먼저 한 문장으로"], ["그렇게 말할 수 있는 경험", "예: 편의점 발주표를 고쳐 품절을 주 5건에서 1건으로 줄였습니다.", "언제 · 무엇을 · 결과(숫자)를 넣어서"], ["지원 직무와 이어지는 점", "예: 이 습관을 판매 자료를 다루는 영업관리 일에서도 이어 가겠습니다.", "그 경험이 이 일에 어떻게 쓰일지"]];
@@ -1050,7 +1190,7 @@ document.getElementById("root").innerHTML = `<div class="app">
   </header>
   <main id="main"></main>
   <p class="priv">${ic("shield", 15)} 쓴 글은 이 브라우저에만 저장되고 어디에도 보내지 않아요. 맞춤법은 네이버 · 바른한글 같은 전문 검사기로 연결해 드려요(복사해 붙여 넣은 글만 그 사이트로 가요).</p>
-  <div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved</div>
+  <div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved · v${APP_VER} · ${BUILD} 판</div>
 </div>
 <div class="mbar" id="mbar" hidden></div>
 <div class="modal" id="modal" hidden></div>
@@ -1077,13 +1217,14 @@ function render() {
       <aside class="help" id="help" aria-label="쓰기 도움"></aside>
     </div>`;
     ta = $("#ta"); mir = $("#mir"); tt = $("#tTitle");
-    ta.addEventListener("input", onType); tt.addEventListener("input", () => { IT().title = tt.value; save(); drawBar(); drawList(); });
+    ta.addEventListener("input", onType); tt.addEventListener("input", () => { IT().title = tt.value; save(); drawBar(); drawList(); drawMir(); drawMbar(); });
     ta.addEventListener("paste", e => { const t = (e.clipboardData || window.clipboardData).getData("text"); if (!t) return; const c = t.replace(/\r/g, "").replace(/[  - 　]/g, " ").replace(/[​-‍﻿]/g, ""); if (c !== t) { e.preventDefault(); insertText(c); } });
     ta.addEventListener("click", caretFind); ta.addEventListener("keyup", caretFind);
   }
   loadItem();
 }
-function loadItem() { const it = IT(); if (ta.value !== it.text) ta.value = it.text; tt.value = it.title || ""; recheck(); drawList(); drawQ(); drawBar(); drawHelp(); drawMir(); drawMbar(); fit(); }
+let SHOWN = "";
+function loadItem() { const it = IT(); SHOWN = it.id; if (ta.value !== it.text) ta.value = it.text; tt.value = it.title || ""; recheck(); drawList(); drawQ(); drawBar(); drawHelp(); drawMir(); drawMbar(); fit(); }
 function onType() { const it = IT(); it.text = ta.value; save(); fit(); drawBar(); drawList(); clearTimeout(onType.t); onType.t = setTimeout(() => { recheck(); drawMir(); if (ui.check) { drawHelp(); drawList(); } }, ui.check ? 250 : 0); if (!ui.check) drawMir(); drawMbar(); }
 function fit() { if (!ta) return; ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight, innerWidth < 980 ? 300 : 420) + "px"; mir.style.height = ta.style.height; }
 addEventListener("resize", () => { clearTimeout(fit.t); fit.t = setTimeout(() => { fit(); drawMir(); }, 120); });
@@ -1116,9 +1257,9 @@ $("#coMenu").addEventListener("change", e => { if (e.target.id !== "coIn") retur
 $("#coMenu").addEventListener("keydown", e => { if (e.target.id === "coIn" && e.key === "Enter") { e.target.blur(); ui.coMenu = false; drawTop(); } });
 function renameCo(nw) {
   const d = D(), old = (d.co || "").trim(); if (nw === old) return;
-  if (old && nw) { const n = d.items.reduce((a, x) => a + x.text.split(old).length - 1 + (x.title || "").split(old).length - 1, 0);
-    if (n && confirm(`본문 속 「${old}」 ${n}곳도 「${nw}」${jo(nw, "으로", "로")} 바꿀까요?`)) d.items.forEach(x => { x.text = x.text.split(old).join(nw); x.title = (x.title || "").split(old).join(nw); }); }
-  d.co = nw; save(); render(); toast(nw ? `지원 회사를 「${nw}」${jo(nw, "으로", "로")} 정했어요.` : "회사 이름을 비웠어요.");
+  let sw = { n: 0, skip: 0 }; if (old && nw) { const n = d.items.reduce((a, x) => a + swapCo(x.text, old, nw).n + swapCo(x.title || "", old, nw).n, 0);
+    if (n && confirm(`본문 속 「${old}」 ${n}곳도 「${nw}」${jo(nw, "으로", "로")} 바꿀까요?`)) sw = swapAll(d.items, old, nw); }
+  d.co = nw; save(); render(); toast(nw ? `지원 회사를 「${nw}」${jo(nw, "으로", "로")} 정했어요.${swapMsg(sw)}` : "회사 이름을 비웠어요.");
 }
 const menuClick = e => { e.stopPropagation(); const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.doc) { if (b.dataset.doc === S.cur) { ui.recMenu = false; drawTop(); return; } S.cur = b.dataset.doc; ui.coMenu = false; ui.recMenu = false; ui.check = false; ui.editQ = false; save(); main.innerHTML = ""; render(); return toast(`「${coName(D())}」 자기소개서를 열었어요.`); }
@@ -1175,7 +1316,7 @@ function makeFromPaste(raw) {
   const first = d.items.length, add = qs.slice(0, room);
   add.forEach(o => d.items.push(newItem({ q: o.q, kind: o.kind, limit: o.limit || 1000, basis: o.basis, name: shortName(o.q, o.kind) })));
   d.item = first; save(); closeModal(); main.innerHTML = d.items.length === add.length ? "" : main.innerHTML; render();
-  toast(`문항 ${add.length}개를 만들었어요.${add.some(o => !o.limit) ? " 제한 글자를 못 찾은 문항은 1,000자로 두었어요." : ""}${add.some(o => o.basis === "b2") ? " 바이트 문항은 한글 2바이트로 셌어요." : ""}`);
+  toast(`문항 ${add.length}개 · 제한 ${add.map(o => o.limit ? fmt(o.limit) + (o.basis === "b2" ? "바이트" : "") : "없음").join(" / ")} — 이렇게 읽었어요. 다르면 「문항 고치기」에서 바꾸세요.${qs.length > add.length ? ` 문항은 10개까지라 ${qs.length - add.length}개는 넣지 못했어요.` : ""}${add.some(o => !o.limit) ? " 제한 글자를 못 찾은 문항은 1,000자로 두었어요." : ""}${add.some(o => o.basis === "b2") ? " 바이트 문항은 한글 2바이트로 셌어요." : ""}`);
 }
 function addKinds(ks) {
   const d = D(), want = ks.filter(k => !d.items.some(y => y.kind === k)); if (!want.length) return toast("이미 모두 있어요.");
@@ -1187,8 +1328,9 @@ function addKinds(ks) {
 /* ══════════ ② 쓰는 화면 ══════════ */
 function itemState(x) {
   const v = cnt(x)[x.basis], u = unit(x.basis);
-  if (ui.check) { const n = findsOf(x).length; return n ? { t: `다듬을 곳 ${n}`, c: "bad" } : x.text.trim() ? { t: "다듬을 곳 없음", c: "ok" } : { t: "아직 안 씀", c: "" }; }
-  if (!x.text.trim()) return { t: `아직 안 씀 · ${fmt(x.limit)}${u}`, c: "" };
+  if (ui.check) { const n = findsOf(x).length; return n ? { t: `다듬을 곳 ${n}`, c: "bad" } : x.text.trim() ? { t: "긴 문장 · 흔한 표현 없음", c: "" } : { t: "아직 안 씀", c: "" }; }
+  if (!x.text.trim()) return { t: `아직 안 씀 · ${x.limit ? fmt(x.limit) + u : "제한 없음"}`, c: "" };
+  const hole = (full(x).match(/○○+/g) || []).length; if (hole) return { t: `채울 곳 ${hole} · ${fmt(v)}${x.limit ? " / " + fmt(x.limit) : ""}${u}`, c: "bad" };
   if (x.limit && v > x.limit) return { t: `${fmt(v)} / ${fmt(x.limit)}${u} · ${fmt(v - x.limit)} 넘음`, c: "bad" };
   return { t: `${fmt(v)}${x.limit ? " / " + fmt(x.limit) : ""}${u}`, c: "" };
 }
@@ -1212,12 +1354,16 @@ $("#main").addEventListener("click", e => {
   if (b.id === "jsonLoadL") return BKUP.restore();
   if (b.id === "qCopy") { const t = full(IT()); if (!t.trim()) return toast("복사할 글이 없어요."); return copyStr(t).then(ok => toast(ok ? `「${IT().name}」${jo(IT().name, "을", "를")} 복사했어요. 채용 사이트 칸에 붙여 넣으세요.` : "복사하지 못했어요.")); }
   if (b.id === "qEdit") { ui.editQ = !ui.editQ; drawQ(); if (ui.editQ) { const f = $("#eQ"); if (f) f.focus(); } return; }
+  if (b.id === "nlBtn") { S.nl = !S.nl; save(); drawBar(); drawList(); drawMir(); drawMbar(); return; }
+  if (b.id === "altSwap") { const x = IT(), a = x.alt; x.alt = { text: x.text, title: x.title, at: Date.now() }; x.text = a.text; x.title = a.title; save(); loadItem(); return toast("다른 창의 글로 바꿨어요. 다시 누르면 돌아와요."); }
+  if (b.id === "altCopy") return copyStr(full(IT().alt)).then(ok => toast(ok ? "복사했어요." : "복사하지 못했어요."));
+  if (b.id === "altDel") { if (!confirm("다른 창에서 쓴 글을 지울까요? 지금 보이는 글은 그대로예요.")) return; delete IT().alt; save(); drawBar(); return; }
   if (b.id === "limBtn") { ui.limEdit = true; drawBar(); const f = $("#limIn"); f.focus(); f.select(); return; }
   if (b.dataset.tab) { ui.help = b.dataset.tab; drawHelp(); return; }
   if (b.dataset.stuck) { const k = b.dataset.stuck; if (k === "all") return openSample(IT().kind); ui.help = k; if (innerWidth < 980) openSheet(); drawHelp(); return; }
   if (b.id === "chkEnd") return toggleCheck(false);
   if (b.id === "draft") return makeDraft();
-  if (b.id === "exAdd") { const x = { id: uid(), title: "", when: "", act: "", res: "", learn: "" }; S.exps.unshift(x); ui.openExp = x.id; save(); drawHelp(); const f = $(`[data-ex="${x.id}"][data-ef="title"]`); if (f) f.focus(); return; }
+  if (b.id === "exAdd") { const x = { id: uid(), title: "", when: "", act: "", res: "", learn: "" }; S.exps.unshift(x); ui.openExp = x.id; save(); drawHelp(); const f = $(`[data-ex="${esc(x.id)}"][data-ef="title"]`); if (f) f.focus(); return; }
   if (b.dataset.exo) { ui.openExp = ui.openExp === b.dataset.exo ? "" : b.dataset.exo; drawHelp(); return; }
   if (b.dataset.exd) { const x = S.exps.find(y => y.id === b.dataset.exd); if (x && (x.title || x.act) && !confirm(`「${x.title || "제목 없는 경험"}」${jo(x.title || "경험", "을", "를")} 지울까요?`)) return; S.exps = S.exps.filter(y => y.id !== b.dataset.exd); save(); drawHelp(); return; }
   if (b.dataset.fi !== undefined) { selectFind(+b.dataset.fi); return; }
@@ -1238,7 +1384,7 @@ $("#main").addEventListener("input", e => { const t = e.target, it = IT(); if (!
   if (t.id === "eName") { it.name = t.value || "문항"; save(); drawList(); if (!it.q.trim()) $("#qText").textContent = it.name; return; }
 });
 $("#main").addEventListener("change", e => { const t = e.target, it = IT(); if (!it) return;
-  if (t.id === "eKind") { it.kind = t.value; const K = kindOf(it); if (K && (it.name === "문항" || KINDS.some(x => x.n === it.name))) it.name = K.n; it.ans = []; save(); drawQ(); drawList(); drawHelp(); return; }
+  if (t.id === "eKind") { it.ansBy = it.ansBy || {}; it.ansBy[it.kind] = it.ans || []; it.kind = t.value; const K = kindOf(it); if (K && (it.name === "문항" || KINDS.some(x => x.n === it.name))) it.name = K.n; it.ans = (it.ansBy[it.kind] || []).slice(); save(); drawQ(); drawList(); drawHelp(); return; }
   if (t.id === "eLim") { it.limit = Math.max(0, Math.round(+t.value || 0)); save(); drawBar(); drawList(); drawMir(); drawMbar(); return; }
   if (t.id === "eBasis") { it.basis = t.value; save(); drawBar(); drawList(); drawMir(); drawMbar(); return; }
   if (t.id === "limIn") { it.limit = Math.max(0, Math.round(+t.value || 0)); ui.limEdit = false; save(); drawBar(); drawList(); drawMir(); return; }
@@ -1256,16 +1402,18 @@ function drawQ() {
       <label class="f" for="eQ">공고 문항 <span>최종본 · 파일에 이 문장이 들어가요</span></label><textarea id="eQ" rows="2" maxlength="600" placeholder="공고의 문항 문장 (자유 양식이면 비워 두세요)">${esc(it.q || "")}</textarea>
       <div class="qe2"><div><label class="f" for="eName">짧은 이름 <span>목록에 보이는 이름</span></label><input type="text" id="eName" maxlength="40" value="${esc(it.name)}"></div>
       <div><label class="f" for="eKind">유형 <span>「쓰는 순서」가 바뀌어요</span></label><select id="eKind">${KINDS.map(x => `<option value="${x.k}" ${it.kind === x.k ? "selected" : ""}>${x.n}</option>`).join("")}<option value="" ${!it.kind ? "selected" : ""}>직접 쓰기 (틀 없음)</option></select></div>
-      <div><label class="f" for="eLim">제한</label><input type="number" id="eLim" min="0" max="100000" value="${it.limit || ""}" placeholder="비우면 제한 없음"></div>
+      <div><label class="f" for="eLim">제한</label><input type="number" id="eLim" min="0" max="100000" value="${+it.limit || ""}" placeholder="비우면 제한 없음"></div>
       <div><label class="f" for="eBasis">세는 방법</label><select id="eBasis">${BASIS.map(([k, l]) => `<option value="${k}" ${it.basis === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
       <div class="qe3"><button class="btn s" data-mv="-1" ${i === 0 ? "disabled" : ""}>${ic("chevU", 15)} 위로</button><button class="btn s" data-mv="1" ${i === d.items.length - 1 ? "disabled" : ""}>${ic("chevD", 15)} 아래로</button><span class="sp"></span><button class="btn s del" data-idel="${i}">${ic("trash", 15)} 이 문항 지우기</button></div></div>` : ""}`;
 }
 function drawBar() {
   const it = IT(), c = cnt(it), v = c[it.basis], u = unit(it.basis), lim = it.limit, pct = lim ? Math.min(100, v / lim * 100) : 0, over = lim && v > lim;
   const msg = !lim ? "제한 없음" : over ? `<b class="bad">${fmt(v - lim)}${u} 넘어요</b>` : v >= lim * .8 ? `<b class="ok">${ic("check", 14)} 권장 분량을 채웠어요</b>` : `권장(80%)까지 ${fmt(Math.ceil(lim * .8) - v)}${u}`;
-  $("#cbar").innerHTML = `<span class="cv"><b class="${over ? "bad" : ""}">${fmt(v)}</b> / ${ui.limEdit ? `<input type="number" id="limIn" min="0" max="100000" value="${lim || ""}" aria-label="제한 글자">` : `<button class="lim" id="limBtn" title="제한 바꾸기">${lim ? fmt(lim) + u : "제한 넣기"}</button>`}</span>
+  $("#cbar").innerHTML = `<span class="cv"><b class="${over ? "bad" : ""}">${fmt(v)}</b> / ${ui.limEdit ? `<input type="number" id="limIn" min="0" max="100000" value="${+lim || ""}" aria-label="제한 글자">` : `<button class="lim" id="limBtn" title="제한 바꾸기">${lim ? fmt(lim) + u : "제한 넣기"}</button>`}</span>
     <span class="bar ${over ? "over" : ""}"><i style="width:${pct}%"></i>${lim ? '<em title="권장 80%"></em>' : ""}</span>
     <span class="cm">${msg}</span>
+    ${hasT(it) ? `<span class="cm">본문 ${fmt(v - ttlN(it))} + 소제목 ${fmt(ttlN(it))}</span>` : ""}${c.nlN && it.basis !== "nosp" ? `<button class="lnk" id="nlBtn" title="눌러서 바꾸기">줄바꿈 ${fmt(c.nlN)}개 ${S.nl ? "포함" : "제외"}</button>` : ""}
+    ${it.alt ? `<span class="cm altb"><b class="bad">다른 창에서 쓴 글이 있어요 (${fmt(Array.from(it.alt.text).length)}자)</b> <button class="lnk" id="altSwap">바꿔 보기</button> <button class="lnk" id="altCopy">복사</button> <button class="lnk" id="altDel">지우기</button></span>` : ""}
     <select id="basis" aria-label="세는 방법">${BASIS.map(([k, l]) => `<option value="${k}" ${it.basis === k ? "selected" : ""}>${l}</option>`).join("")}<option value="nl">${S.nl ? "✓ " : ""}줄바꿈도 한 글자로</option></select>`;
 }
 
@@ -1293,8 +1441,8 @@ function drawHelp() {
   } else {
     body = `<div class="hh"><b>내 경험 메모</b><p>쓸 만한 경험을 짧게 적어 두면 어느 문항에서든 꺼내 볼 수 있어요. 모든 회사 자기소개서에서 같이 써요.</p></div>
       <button class="btn s w" id="exAdd">${ic("plus", 16)} 경험 추가</button>
-      ${S.exps.length ? S.exps.map(x => `<div class="exc ${ui.openExp === x.id ? "on" : ""}"><button class="exh" data-exo="${x.id}"><b>${esc(x.title || "제목 없는 경험")}</b>${ic(ui.openExp === x.id ? "chevU" : "chevD", 15)}</button>
-        ${ui.openExp === x.id ? `<div class="exf">${[["title", "경험 이름", "예: 동아리 카페 SNS 운영"], ["when", "언제 · 얼마나", "예: 2025년 3~5월, 8주"], ["act", "상황과 내가 한 일", "예: 게시물 40개 반응을 표로 정리해 올리는 시간을 바꿈"], ["res", "결과 (숫자로)", "예: 팔로워 620 → 1,450명"], ["learn", "배운 점 · 직무 연결", "예: 숫자로 확인하고 바로 고치는 습관"]].map(([f, l, ph]) => `<label class="f">${l}</label>${f === "title" || f === "when" ? `<input type="text" data-ex="${x.id}" data-ef="${f}" maxlength="80" value="${esc(x[f] || "")}" placeholder="${ph}">` : `<textarea data-ex="${x.id}" data-ef="${f}" rows="2" placeholder="${ph}">${esc(x[f] || "")}</textarea>`}`).join("")}<button class="lnk" data-exd="${x.id}">이 경험 지우기</button></div>`
+      ${S.exps.length ? S.exps.map(x => `<div class="exc ${ui.openExp === x.id ? "on" : ""}"><button class="exh" data-exo="${esc(x.id)}"><b>${esc(x.title || "제목 없는 경험")}</b>${ic(ui.openExp === x.id ? "chevU" : "chevD", 15)}</button>
+        ${ui.openExp === x.id ? `<div class="exf">${[["title", "경험 이름", "예: 동아리 카페 SNS 운영"], ["when", "언제 · 얼마나", "예: 2025년 3~5월, 8주"], ["act", "상황과 내가 한 일", "예: 게시물 40개 반응을 표로 정리해 올리는 시간을 바꿈"], ["res", "결과 (숫자로)", "예: 팔로워 620 → 1,450명"], ["learn", "배운 점 · 직무 연결", "예: 숫자로 확인하고 바로 고치는 습관"]].map(([f, l, ph]) => `<label class="f">${l}</label>${f === "title" || f === "when" ? `<input type="text" data-ex="${esc(x.id)}" data-ef="${f}" maxlength="80" value="${esc(x[f] || "")}" placeholder="${ph}">` : `<textarea data-ex="${esc(x.id)}" data-ef="${f}" rows="2" placeholder="${ph}">${esc(x[f] || "")}</textarea>`}`).join("")}<button class="lnk" data-exd="${esc(x.id)}">이 경험 지우기</button></div>`
         : `<p class="exp">${esc([x.when, x.act, x.res].filter(v => v && v.trim()).join(" · ") || "눌러서 채우기")}</p>`}</div>`).join("") : `<p class="hint">아직 적은 경험이 없어요. 아르바이트 · 동아리 · 과제 · 봉사처럼 작은 일도 좋아요.</p>`}`;
   }
   h.innerHTML = close + tabs + `<div class="hb">${body}</div>`;
@@ -1327,7 +1475,7 @@ function insertText(s) { let ok = false; try { ok = document.execCommand("insert
 function drawMir() {
   if (!mir) return; const it = IT(), t = ta.value, rg = [];
   if (ui.check) FIND.forEach((f, i) => rg.push({ s: f.s, e: f.e, c: `m t-${f.type}${f.rid === "long" ? " lng" : ""}${i === selF ? " on" : ""}` }));
-  const o = overAt(t, it.limit, it.basis, S.nl); if (o >= 0) rg.push({ s: o, e: t.length, c: "ov" });
+  const o = overAt(t, it.limit, it.basis, S.nl, ttlN(it)); if (o >= 0) rg.push({ s: o, e: t.length, c: "ov" });
   rg.sort((a, b) => a.s - b.s);
   let h = "", p = 0; for (const r of rg) { if (r.s < p) { if (r.c === "ov") { h += `<span class="ov">${esc(t.slice(p, r.e))}</span>`; p = r.e; } continue; } h += esc(t.slice(p, r.s)) + `<span class="${r.c}">${esc(t.slice(r.s, r.e))}</span>`; p = r.e; }
   mir.innerHTML = h + esc(t.slice(p)) + "\n";
@@ -1368,7 +1516,7 @@ modal.addEventListener("click", e => { if (e.target === modal || e.target.closes
   if (b.dataset.akind !== undefined) { const k = b.dataset.akind; if (k) { const at = D().items.findIndex(y => y.kind === k); if (at >= 0) { closeModal(); D().item = at; save(); loadItem(); return toast(`「${KINDS.find(x => x.k === k).n}」 문항은 이미 있어요 (${at + 1}번).`); } return addKinds([k]); }
     const d = D(); if (d.items.length >= 10) return toast("문항은 10개까지 만들 수 있어요."); d.items.push(newItem({ name: "문항 " + (d.items.length + 1) })); d.item = d.items.length - 1; ui.editQ = true; save(); closeModal(); render(); const f = $("#eQ"); if (f) f.focus(); return; }
   if (b.id === "aBasic") return addKinds(["growth", "person", "motive", "vision"]);
-  if (b.dataset.pgo !== undefined) { closeModal(); D().item = +b.dataset.pgo; save(); if (b.dataset.chk) ui.check = true; loadItem(); drawTop(); return; }
+  if (b.dataset.pgo !== undefined) { closeModal(); D().item = +b.dataset.pgo; if (/회사 이름을 \d+곳 바꿨/.test(b.textContent)) delete IT().coCk; save(); if (b.dataset.chk) ui.check = true; loadItem(); drawTop(); return; }
   if (b.dataset.dl) return exportAs(b.dataset.dl);
   if (b.id === "cloneGo") return cloneDoc($("#cloneIn").value.trim());
   if (b.id === "jsonSave2") return saveJson();
@@ -1393,7 +1541,11 @@ function preChecks() {
   d.items.forEach((x, i) => { const v = cnt(x)[x.basis];
     if (!x.text.trim()) out.push(["w", i, `${pad2(i + 1)} ${x.name} — 아직 비어 있어요`]);
     else if (x.limit && v > x.limit) out.push(["b", i, `${pad2(i + 1)} ${x.name} — ${fmt(v - x.limit)}${unit(x.basis)} 넘어요`]);
-    others.forEach(n => { if (x.text.includes(n) || (x.title || "").includes(n)) out.push(["b", i, `${pad2(i + 1)} ${x.name} — 다른 회사 이름 「${n}」${jo(n, "이", "가")} 남아 있어요`]); });
+    const hole = (full(x).match(/○○+/g) || []).length; if (hole) out.push(["b", i, `${pad2(i + 1)} ${x.name} — ○○ 틀이 ${hole}곳 남아 있어요. 내 내용으로 채우세요`]);
+    if (x.coCk) out.push(["w", i, `${pad2(i + 1)} ${x.name} — 회사 이름을 ${x.coCk.n}곳 바꿨어요${x.coCk.skip ? ` · 그대로 둔 곳 · 조사 확인할 곳 ${x.coCk.skip}곳` : ""}. 앞뒤를 읽어 보세요`]);
+    if (x.alt) out.push(["w", i, `${pad2(i + 1)} ${x.name} — 다른 창에서 쓴 글이 따로 남아 있어요`]);
+    const body = CO() ? full(x).split(CO()).join(" ") : full(x);
+    others.forEach(n => { if (body.includes(n)) out.push(["b", i, `${pad2(i + 1)} ${x.name} — 다른 회사 이름 「${n}」${jo(n, "이", "가")} 남아 있어요`]); });
     if (/귀사/.test(x.text) && CO()) out.push(["w", i, `${pad2(i + 1)} ${x.name} — 「귀사」 대신 「${CO()}」${jo(CO(), "으로", "로")} 쓰면 자연스러워요`]); });
   return out;
 }
@@ -1425,12 +1577,16 @@ function a4Pages() {
 }
 function fitPages() { const w = $(".pv-p"), g = $(".pgs"); if (!w || !g) return; const pw = g.firstElementChild ? g.firstElementChild.offsetWidth : 794; const ph = g.firstElementChild ? g.firstElementChild.offsetHeight : 1123, zw = (w.clientWidth - 24) / pw; g.style.zoom = Math.min(1, innerWidth >= 980 ? Math.min(zw, (w.clientHeight - 16) / ph) : zw); }
 addEventListener("resize", fitPages);
+const pcHTML = pc => `<p class="mh">제출 전 점검</p>${pc.length ? `<ul class="pc">${pc.map(([k, i, t, chk]) => `<li class="${k}"><span>${k === "b" ? "!" : "·"}</span><button class="lnk" data-pgo="${i}" ${chk ? 'data-chk="1"' : ""}>${esc(t)}</button></li>`).join("")}</ul>` : `<p class="okline">${ic("check", 16)} 걸리는 것이 없어요. 내보내도 돼요.</p>`}`;
+const pvHead = n => `<b>A4로 보기 · ${n}쪽</b><span>문항 ${D().items.length}개 · 공백 포함 ${fmt(D().items.reduce((a, x) => a + cnt(x).sp, 0))}자 · PDF로 받으면 이 모습 그대로</span>`;
+/* 다른 창에서 글이 바뀌면 열려 있는 미리보기도 새 글로(새 회사 이름 칸은 그대로) */
+function updPreview() { const pg = a4Pages(), w = $(".pv-p"), y = w.scrollTop; $(".pgs").innerHTML = pg.join(""); $(".pv-h").innerHTML = pvHead(pg.length); $("#pcBox").innerHTML = pcHTML(preChecks()); fitPages(); w.scrollTop = y; }
 function openPreview() {
-  const d = D(), pc = preChecks(), sp = d.items.reduce((a, x) => a + cnt(x).sp, 0);
+  const pc = preChecks();
   const pg = a4Pages();
-  openModal(`<div class="pv"><div class="pv-l"><div class="pv-h"><b>A4로 보기 · ${pg.length}쪽</b><span>문항 ${d.items.length}개 · 공백 포함 ${fmt(sp)}자 · PDF로 받으면 이 모습 그대로</span></div><div class="pv-p"><div class="pgs">${pg.join("")}</div></div></div>
+  openModal(`<div class="pv"><div class="pv-l"><div class="pv-h">${pvHead(pg.length)}</div><div class="pv-p"><div class="pgs">${pg.join("")}</div></div></div>
     <div class="pv-r"><div class="m-h"><b>내기 전에</b><button class="ib" data-close aria-label="닫기">${ic("x", 18)}</button></div>
-      <div class="box"><p class="mh">제출 전 점검</p>${pc.length ? `<ul class="pc">${pc.map(([k, i, t, chk]) => `<li class="${k}"><span>${k === "b" ? "!" : "·"}</span><button class="lnk" data-pgo="${i}" ${chk ? 'data-chk="1"' : ""}>${esc(t)}</button></li>`).join("")}</ul>` : `<p class="okline">${ic("check", 16)} 걸리는 것이 없어요. 내보내도 돼요.</p>`}</div>
+      <div class="box" id="pcBox">${pcHTML(pc)}</div>
       <div class="box"><p class="mh">내 PC로 받기</p><div class="g2"><button class="btn" data-dl="doc">${ic("doc", 16)} Word (.doc)</button><button class="btn" data-dl="pdf">${ic("download", 16)} PDF</button><button class="btn" data-dl="txt">${ic("download", 16)} 텍스트</button><button class="btn" data-dl="copy">${ic("copy", 16)} 모두 복사</button></div>
         <p class="hint">채용 사이트 칸에는 문항마다 「이 문항 복사」로 붙여 넣으면 돼요. PDF는 인쇄 창에서 「PDF로 저장」을 고르세요.</p></div>
       <div class="box"><p class="mh">다른 회사에도 낼 거예요</p><p class="hint">이 글을 복사해 새 회사용으로 시작해요.${CO() ? ` 본문 속 「${esc(CO())}」도 새 이름으로 바뀌어요.` : ""} 지금 글은 그대로 남아요.</p>
@@ -1440,8 +1596,8 @@ function openPreview() {
 function cloneDoc(nw) {
   if (!nw) return toast("새 회사 이름을 넣어 주세요."); const d = D(), old = CO();
   if (S.docs.some(x => (x.co || "").trim() === nw)) return toast(`「${nw}」 자기소개서가 이미 있어요. 맨 위 회사 목록에서 열어 보세요.`);
-  const c = JSON.parse(JSON.stringify(d)); c.id = uid(); c.co = nw; c.updated = Date.now(); c.items.forEach(x => { x.id = uid(); if (old) { x.text = x.text.split(old).join(nw); x.title = (x.title || "").split(old).join(nw); } x.ignore = {}; });
-  S.docs.unshift(c); S.cur = c.id; save(); closeModal(); main.innerHTML = ""; render(); toast(`「${nw}」용으로 복사했어요. 회사에 맞게 지원 동기부터 고쳐 보세요.`);
+  const c = JSON.parse(JSON.stringify(d)); c.id = uid(); c.co = nw; c.updated = Date.now(); delete c.tag; c.gone = {}; c.cat = 0; c.oat = 0; c.items.forEach(x => { x.id = uid(); x.ignore = {}; delete x.alt; delete x.coCk; }); const sw = old ? swapAll(c.items, old, nw) : { n: 0, skip: 0 };
+  S.docs.unshift(c); S.cur = c.id; save(); closeModal(); main.innerHTML = ""; render(); toast(`「${nw}」용으로 복사했어요.${swapMsg(sw) || " 회사에 맞게 지원 동기부터 고쳐 보세요."}`);
 }
 const allText = () => D().items.map((x, i) => `${i + 1}. ${qOf(x)}\n\n${full(x)}`).join("\n\n\n");
 const fileName = ext => { const co = CO().replace(/[\\/:*?"<>|]/g, ""), d = new Date(); return `자기소개서${co ? "_" + co : ""}_${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}.${ext}`; };
@@ -1464,12 +1620,20 @@ BKUP.setup({ app: "jaso", name: "자기소개서", prefix: "자기소개서_백�
 fileIn.addEventListener("change", () => { const f = fileIn.files && fileIn.files[0]; if (!f) return; const r = new FileReader();
   r.onload = () => { loadJsonText(r.result); fileIn.value = ""; };
   r.readAsText(f, "utf-8"); });
-function loadJsonText(txt) { try { const v = JSON.parse(txt); if (!v || v.app !== "blogj-jaso") throw 0;
-      let docs = Array.isArray(v.docs) ? v.docs : Array.isArray(v.items) ? [{ ...newDoc(v.co || ""), items: v.items.map(x => newItem({ name: x.name, q: x.q || "", kind: x.kind || "", limit: x.limit || 1000, basis: x.basis || "sp", title: x.title || "", text: x.text || "" })) }] : [];
-      if (!docs.length) throw 0; let n = 0; docs.forEach(x => { const c = { ...newDoc(x.co), ...x, id: uid() }; S.docs.unshift(c); n++; }); if (Array.isArray(v.exps)) v.exps.forEach(x => { if (!S.exps.some(y => y.id === x.id)) S.exps.push(x); });
-      S.cur = S.docs[0].id; ui.coMenu = false; save(); main.innerHTML = ""; render(); toast(`백업에서 자기소개서 ${n}개를 불러왔어요.`);
-    } catch (e) { toast("Blog J 자기소개서 백업 파일이 아니에요."); } }
+function loadJsonText(txt) {
+  let v = null; try { v = JSON.parse(txt); } catch (e) {} if (!isO(v) || v.app !== "blogj-jaso" || !(Array.isArray(v.docs) || Array.isArray(v.items))) return toast("Blog J 자기소개서 백업 파일이 아니에요.");
+  BADN = 0; const docs = (Array.isArray(v.docs) ? v.docs : [{ co: v.co, items: v.items }]).map(cleanDoc).filter(d => d && (d.items.length || d.co)), exps = (Array.isArray(v.exps) ? v.exps : []).map(cleanExp).filter(Boolean), bad = BADN;
+  /* 11번: 내용이 같은 글은 건너뛰고, 다르면 사본으로(지금 글은 지우지 않음) */
+  const sig = d => JSON.stringify([d.co.trim(), d.items.map(x => [x.q, x.title, x.text])]), have = new Set(S.docs.map(sig)), blank = !D().items.length && !D().co, tm = Date.parse(v.saved) || 0; let n = 0, same = 0, first = null;
+  docs.reverse().forEach(d => { if (have.has(sig(d))) { same++; return; } have.add(sig(d)); d.id = uid(); d.gone = {}; d.items.forEach(x => { x.id = uid(); }); if (S.docs.some(x => x.co.trim() === d.co.trim() && (x.items.length || x.co))) d.tag = "백업" + (tm ? " " + fmtD(tm) : ""); S.docs.unshift(d); first = d; n++; });
+  const eq = (y, x) => eSig({ ...y, title: y.title.replace(/ \(백업\)$/, "") }) === eSig({ ...x, title: x.title.replace(/ \(백업\)$/, "") || "경험" }) || eSig(y) === eSig(x);
+  exps.forEach(x => { if (S.exps.some(y => eq(y, x))) { same++; return; } if (S.exps.some(y => y.id === x.id)) { x.id = uid(); x.title = (x.title || "경험") + " (백업)"; } delete S.egone[x.id]; x.at = Date.now(); S.exps.push(x); n++; });
+  if (blank && first) S.cur = first.id; ui.coMenu = false; const keep = new Map(S.docs.map(d => [d.id, d.updated])); save(); stamp(); S.docs.forEach(d => { if (keep.get(d.id)) d.updated = keep.get(d.id); }); flushSave(); main.innerHTML = ""; render();
+  toast(`${n ? `새로 들어온 것 ${n}개` : "새로 들어온 것이 없어요"}${same ? ` · 이미 있던 것 ${same}개` : ""}${bad ? ` · ${bad}개는 읽지 못했어요` : ""}.${n && !blank ? " 「최근 작성글」에서 열어 보세요." : ""}`);
+}
 
+remember(); if (S.wt) WTS.add(S.wt);
+if (BADRAW) band("bad", "<b>저장된 글을 읽지 못했어요.</b> 읽지 못한 원본은 지우지 않고 따로 남겨 두었어요. 받아 둔 백업이 있으면 「백업 불러오기」를 눌러 주세요.", "원본 파일 받기", () => dlBlob([BADRAW], "text/plain;charset=utf-8", "자기소개서_읽지못한원본.txt"));
 render();
 
 /* 새 버전 알림 (내 PC용) — 블로그의 versions.json만 읽음, 보내는 것 없음 */

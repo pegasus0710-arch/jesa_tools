@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<skin>
+  <information>
+    <name>Blog J 판정표</name>
+    <version>1.0</version>
+    <description><![CDATA[Blog J 판정표 — 리뷰 · IT 블로그용 반응형 스킨. 글 맨 앞에 2칸 표(점수 · 판정 · 가격 등)를 쓰면 검은 판정 상자가 되고, 홈 · 목록은 점수 막대 · 한 줄 판정 · 가격이 나란한 비교표가 됩니다. 분야별 지금 1위, 오른쪽 사양 요약, 휴대폰 아래 막대(차례 · 판정 · 비교 표). 무료로 쓰고 고쳐 쓸 수 있으며, 맨 아래 「Skin by Blog J」 표시는 지우지 않아야 합니다. 그대로 다시 나눠 주거나 팔 수 없습니다.]]></description>
+    <license><![CDATA[무료 사용 · 고쳐 쓰기 가능 / 다시 배포 · 판매 금지 / 크레딧 유지]]></license>
+  </information>
+  <author>
+    <name><![CDATA[Blog J]]></name>
+    <homepage>https://luvbong.tistory.com/</homepage>
+    <email></email>
+  </author>
+  <default>
+    <recentEntries>5</recentEntries>
+    <recentComments>5</recentComments>
+    <recentTrackbacks>5</recentTrackbacks>
+    <itemsOnGuestbook>10</itemsOnGuestbook>
+    <tagsInCloud>30</tagsInCloud>
+    <sortInCloud>3</sortInCloud>
+    <expandComment>0</expandComment>
+    <lengthOfRecentNotice>30</lengthOfRecentNotice>
+    <lengthOfRecentEntry>30</lengthOfRecentEntry>
+    <lengthOfRecentComment>30</lengthOfRecentComment>
+    <lengthOfRecentTrackback>30</lengthOfRecentTrackback>
+    <lengthOfLink>30</lengthOfLink>
+    <entriesOnPage>10</entriesOnPage>
+    <entriesOnList>20</entriesOnList>
+    <expandTrackback>0</expandTrackback>
+    <showListOnCategory>1</showListOnCategory>
+    <showListOnArchive>1</showListOnArchive>
+    <commentMessage>
+      <none>댓글이 없습니다.</none>
+      <single>댓글 &lt;span class="cnt"&gt;하나&lt;/span&gt;</single>
+    </commentMessage>
+    <trackbackMessage>
+      <none>받은 트랙백이 없습니다.</none>
+      <single>트랙백 &lt;span class="cnt"&gt;하나&lt;/span&gt;</single>
+    </trackbackMessage>
+    <tree>
+      <color>16181c</color>
+      <bgColor>ffffff</bgColor>
+      <activeColor>111111</activeColor>
+      <activeBgColor>ffd84d</activeBgColor>
+      <labelLength>27</labelLength>
+      <showValue>1</showValue>
+    </tree>
+    <contentWidth>880</contentWidth>
+    <liststyle>table</liststyle>
+    <cover><![CDATA[[{"name": "verdict-table", "title": "판정 목록", "dataType": "RECENT", "data": {"category": "ALL", "size": 10}}, {"name": "category-best", "title": "분야별 지금 1위", "dataType": "RECENT", "data": {"category": "ALL", "size": 30}}]]]></cover>
+  </default>
+  <cover>
+    <item><name>verdict-table</name><label><![CDATA[판정 목록(비교표)]]></label><description><![CDATA[썸네일 · 제목 · 분야 · 점수 막대 · 한 줄 판정 · 가격 줄. 분야 탭 · 최신순/점수순]]></description></item>
+    <item><name>category-best</name><label><![CDATA[분야별 지금 1위]]></label><description><![CDATA[고른 글 가운데 분야마다 점수가 가장 높은 글 하나씩]]></description></item>
+  </cover>
+  <liststyle>
+    <item><label><![CDATA[비교표 줄]]></label><value>table</value></item>
+    <item><label><![CDATA[사진 칸]]></label><value>grid</value></item>
+  </liststyle>
+  <variables>
+    <variablegroup name="기본">
+      <variable><name>pj-logo-img</name><label><![CDATA[로고 그림]]></label><description><![CDATA[블로그 제목 앞에 높이 28px로 보입니다. 비우면 제목만]]></description><type>IMAGE</type></variable>
+      <variable><name>pj-badge</name><label><![CDATA[로고 앞 작은 네모 글자]]></label><description><![CDATA[예: 8.4 — 4글자까지. 비우면 안 보임]]></description><type>STRING</type></variable>
+      <variable><name>pj-color</name><label><![CDATA[형광펜 색]]></label><description><![CDATA[한 줄 판정 형광펜 · 고른 메뉴 · 판정 낱말 · 머리 띠 무늬 색. 어두운 색을 고르면 형광펜 대신 굵은 밑줄 · 흰 글자로 바꿉니다]]></description><type>COLOR</type><default><![CDATA[#ffd84d]]></default></variable>
+      <variable><name>pj-font</name><label><![CDATA[글꼴]]></label><description><![CDATA[느린 인터넷에서는 「기기 글꼴」이 가장 빠릅니다]]></description><type>SELECT</type><option><![CDATA[[{"name": "plex", "label": "IBM Plex Sans KR", "value": "plex"}, {"name": "noto", "label": "본고딕(Noto Sans KR)", "value": "noto"}, {"name": "system", "label": "기기 글꼴(불러오기 없음)", "value": "system"}]]]></option><default><![CDATA[plex]]></default></variable>
+    </variablegroup>
+    <variablegroup name="판정표">
+      <variable><name>pj-blocks</name><label><![CDATA[판정 보이기(판정 표 · 점수)]]></label><description><![CDATA[글 맨 앞 2칸 표(첫 칸 「점수」)를 검은 판정 상자로 바꾸고, 목록에 점수 막대 · 한 줄 판정 · 가격을 보여 줍니다. 표가 없는 글은 평범하게. 끄면 평범한 글 목록]]></description><type>BOOL</type><default><![CDATA[true]]></default></variable>
+      <variable><name>pj-note</name><label><![CDATA[목록 위 작은 줄]]></label><description><![CDATA[가장 최근 글 날짜(「○○ 기준」)가 뒤에 붙습니다. 비우면 날짜만]]></description><type>STRING</type><default><![CDATA[직접 써 보고 매긴 점수]]></default></variable>
+      <variable><name>pj-sticky</name><label><![CDATA[글 오른쪽 칸 따라 내려오기]]></label><description><![CDATA[넓은 화면(1,101px 이상)에서 차례 · 사양 요약 칸이 따라옵니다]]></description><type>BOOL</type><default><![CDATA[true]]></default></variable>
+      <variable><name>pj-related</name><label><![CDATA[글 아래 「같은 분야 다른 판정」]]></label><description><![CDATA[티스토리 플러그인 「카테고리 글 더 보기」를 쓰면 끄세요(두 번 나옴)]]></description><type>BOOL</type></variable>
+    </variablegroup>
+    <variablegroup name="바닥">
+      <variable><name>pj-foot-text</name><label><![CDATA[바닥 문구]]></label><description><![CDATA[예: 협찬 받은 제품은 글 맨 위에 밝힙니다. 비우면 숨김]]></description><type>STRING</type></variable>
+      <variable><name>pj-scale-url</name><label><![CDATA[「점수 기준 보기」 주소]]></label><description><![CDATA[점수 매기는 기준을 적은 글 · 페이지 주소(예: https://내블로그.tistory.com/pages/점수기준). 비우면 숨김]]></description><type>STRING</type></variable>
+    </variablegroup>
+  </variables>
+</skin>

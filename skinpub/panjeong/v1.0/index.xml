@@ -3,7 +3,7 @@
   <information>
     <name>Blog J 판정표</name>
     <version>1.0</version>
-    <description><![CDATA[Blog J 판정표 — 리뷰 · IT 블로그용 반응형 스킨. 글 맨 앞에 2칸 표(점수 · 판정 · 가격 등)를 쓰면 검은 판정 상자가 되고, 홈 · 목록은 점수 막대 · 한 줄 판정 · 가격이 나란한 비교표가 됩니다. 분야별 지금 1위, 오른쪽 사양 요약, 휴대폰 아래 막대(차례 · 판정 · 비교 표). 무료로 쓰고 고쳐 쓸 수 있으며, 맨 아래 「Skin by Blog J」 표시는 지우지 않아야 합니다. 그대로 다시 나눠 주거나 팔 수 없습니다.]]></description>
+    <description><![CDATA[Blog J 판정표 — 리뷰 · IT 블로그용 반응형 스킨. 글 맨 앞에 2칸 표(점수 · 판정 · 가격 등)를 쓰면 판정 상자가 되고, 홈 · 목록은 점수 네모 · 한 줄 판정 · 가격이 나란한 비교표가 됩니다. 분야별 지금 1위, 오른쪽 사양 요약, 휴대폰 아래 막대(차례 · 판정 · 비교 표). 무료로 쓰고 고쳐 쓸 수 있으며, 맨 아래 「Skin by Blog J」 표시는 지우지 않아야 합니다. 그대로 다시 나눠 주거나 팔 수 없습니다.]]></description>
     <license><![CDATA[무료 사용 · 고쳐 쓰기 가능 / 다시 배포 · 판매 금지 / 크레딧 유지]]></license>
   </information>
   <author>
@@ -50,7 +50,7 @@
     <cover><![CDATA[[{"name": "verdict-table", "title": "판정 목록", "dataType": "RECENT", "data": {"category": "ALL", "size": 10}}, {"name": "category-best", "title": "분야별 지금 1위", "dataType": "RECENT", "data": {"category": "ALL", "size": 30}}]]]></cover>
   </default>
   <cover>
-    <item><name>verdict-table</name><label><![CDATA[판정 목록(비교표)]]></label><description><![CDATA[썸네일 · 제목 · 분야 · 점수 막대 · 한 줄 판정 · 가격 줄. 분야 탭 · 최신순/점수순]]></description></item>
+    <item><name>verdict-table</name><label><![CDATA[판정 목록(비교표)]]></label><description><![CDATA[썸네일 · 제목 · 분야 · 점수 네모 · 한 줄 판정 · 가격 줄. 분야 탭 · 최신순/점수순]]></description></item>
     <item><name>category-best</name><label><![CDATA[분야별 지금 1위]]></label><description><![CDATA[고른 글 가운데 분야마다 점수가 가장 높은 글 하나씩]]></description></item>
   </cover>
   <liststyle>
@@ -65,7 +65,7 @@
       <variable><name>pj-font</name><label><![CDATA[글꼴]]></label><description><![CDATA[느린 인터넷에서는 「기기 글꼴」이 가장 빠릅니다]]></description><type>SELECT</type><option><![CDATA[[{"name": "plex", "label": "IBM Plex Sans KR", "value": "plex"}, {"name": "noto", "label": "본고딕(Noto Sans KR)", "value": "noto"}, {"name": "system", "label": "기기 글꼴(불러오기 없음)", "value": "system"}]]]></option><default><![CDATA[plex]]></default></variable>
     </variablegroup>
     <variablegroup name="판정표">
-      <variable><name>pj-blocks</name><label><![CDATA[판정 보이기(판정 표 · 점수)]]></label><description><![CDATA[글 맨 앞 2칸 표(첫 칸 「점수」)를 검은 판정 상자로 바꾸고, 목록에 점수 막대 · 한 줄 판정 · 가격을 보여 줍니다. 표가 없는 글은 평범하게. 끄면 평범한 글 목록]]></description><type>BOOL</type><default><![CDATA[true]]></default></variable>
+      <variable><name>pj-blocks</name><label><![CDATA[판정 보이기(판정 표 · 점수)]]></label><description><![CDATA[글 맨 앞 2칸 표(첫 칸 「점수」)를 판정 상자로 바꾸고, 목록에 점수 네모 · 한 줄 판정 · 가격을 보여 줍니다. 표가 없는 글은 평범하게. 끄면 평범한 글 목록]]></description><type>BOOL</type><default><![CDATA[true]]></default></variable>
       <variable><name>pj-note</name><label><![CDATA[목록 위 작은 줄]]></label><description><![CDATA[가장 최근 글 날짜(「○○ 기준」)가 뒤에 붙습니다. 비우면 날짜만]]></description><type>STRING</type><default><![CDATA[직접 써 보고 매긴 점수]]></default></variable>
       <variable><name>pj-sticky</name><label><![CDATA[글 오른쪽 칸 따라 내려오기]]></label><description><![CDATA[넓은 화면(1,101px 이상)에서 차례 · 사양 요약 칸이 따라옵니다]]></description><type>BOOL</type><default><![CDATA[true]]></default></variable>
       <variable><name>pj-related</name><label><![CDATA[글 아래 「같은 분야 다른 판정」]]></label><description><![CDATA[티스토리 플러그인 「카테고리 글 더 보기」를 쓰면 끄세요(두 번 나옴)]]></description><type>BOOL</type></variable>

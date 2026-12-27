@@ -242,7 +242,8 @@ function fit(){var W=view.clientWidth,Hh=view.clientHeight;view.classList.toggle
 window.addEventListener('resize',fit);
 function load(keep){try{keepY=keep&&fr.contentWindow?fr.contentWindow.scrollY:null;}catch(e){keepY=null;}
   window.__bjDemoCfg=cfg();var src='pages/'+realFile();
-  if(keep&&fr.getAttribute('src')===src){try{fr.contentWindow.location.reload();return;}catch(e){}}
+  if(keep&&fr.contentWindow.location.pathname.split('/').pop()===src.split('/').pop()){try{fr.contentWindow.location.reload();return;}catch(e){}}
+  if(document.body.classList.contains('sheet')&&fr.getAttribute('src')){try{fr.contentWindow.location.replace(src);return;}catch(e){}}
   fr.setAttribute('src',src);}
 fr.addEventListener('load',function(){try{var w=fr.contentWindow,f=w.location.pathname.split('/').pop();
   if(/^home/.test(f)){if(f==='home.html'&&homeFile()!=='home.html'){page='home.html';markTab();syncURL();fr.setAttribute('src','pages/'+homeFile());return;}f='home.html';}

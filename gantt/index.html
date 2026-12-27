@@ -525,7 +525,7 @@ const SYNC = BJSync.create({
 */
 </script>
 <script>/* 일정표 노트 v1.0 — Blog J (설치형 · 자료는 이 기기 + 내 구글 드라이브에만) */
-const APP_VER = "1.0", BUILD = "2026-12-24(목) 23:15", BLDN = 20261224, SFMIN = 20261222;   /* 12-21 N3: BLDN = 판 번호(표시 · 파일 기록용) · 12-22 G4: SFMIN = 지금 합치기 방식(작업 묶음 fa)을 쓰기 시작한 판 — 합치기 방식이 바뀌는 판에서만 올린다(BLDN과 같이 올리면 판마다 「옛 판 기기」 안내가 뜸) */
+const APP_VER = "1.0", BUILD = "2026-12-27(일) 19:34", BLDN = 20261227, SFMIN = 20261222;   /* 12-21 N3: BLDN = 판 번호(표시 · 파일 기록용) · 12-22 G4: SFMIN = 지금 합치기 방식(작업 묶음 fa)을 쓰기 시작한 판 — 합치기 방식이 바뀌는 판에서만 올린다(BLDN과 같이 올리면 판마다 「옛 판 기기」 안내가 뜸) */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WD = "일월화수목금토";
@@ -583,11 +583,13 @@ function parsePaste(text, biz) {
     start = 1;
   }
   const out = []; let bad = 0, ref = "", txtPct = 0;
+  const stI = map && h.includes("처음보다") ? h.indexOf("상태") : -1;   /* 12-27: 우리가 만든 엑셀을 다시 붙여넣으면 묶음 줄(상태 빈칸)은 건너뜀 */
   for (const r of rows.slice(start)) {
     const c = i => i == null || i < 0 ? "" : String(r[i] == null ? "" : r[i]).trim();
     let t = { g: "", n: "", s: "", e: "", who: "", pct: 0 };
     if (map) {
       t.n = c(map.n); t.g = c(map.g); t.who = c(map.who);
+      if (stI >= 0 && t.n && t.n === t.g && !c(stI)) continue;
       t.s = pDate(c(map.s), ref); t.e = pDate(c(map.e), t.s || ref);
       const pv = c(map.pct), p = pNum(pv); if (!isNaN(p)) t.pct = p <= 1 && /\./.test(pv) ? Math.round(p * 100) : Math.round(p);
       else if (/^(완료|끝|다\s*함|done|complete[d]?)$/i.test(pv)) t.pct = 100; else if (pv) txtPct++;   /* 12-18 검토 9 */
@@ -823,50 +825,135 @@ function zipStore(files) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
   return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
-function outXlsx() {
-  const all = validTasks(); if (!all.length) return toast("그릴 일정이 없어요");
-  const { a, b } = rangeOf(all), span = b - a + 1, wk = span > 130;
-  const cols = []; if (wk) { let n = a - ((wdi(a) + 6) % 7); for (; n <= b; n += 7) cols.push([n, n + 6]); } else for (let n = a; n <= b; n++) cols.push([n, n]);
-  const cm = colorMap(all), keys = [...cm.keys()];
-  /* 채우기: 0 없음 · 1 gray125 · 2 머리 · 3 주말 · 4 공휴일 · 5 오늘 · 그 뒤 색마다 (진한 · 연한) */
-  const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c.slice(1).toUpperCase()}"/><bgColor indexed="64"/></patternFill></fill>`;
-  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>', fill("#EFEBE3"), fill("#F3F1EC"), fill("#FBEEEE"), fill("#F6C7B3")];
-  keys.forEach(k => { const c = cm.get(k); fills.push(fill(c), fill(mix(c, .62))); });
-  /* 칸 모양: 0 기본 · 1 머리(굵게 · 머리 색) · 2 주말 · 3 공휴일 · 4 오늘 머리 · 5 구분 굵게 · 6+ 색 */
-  const xf = (f, font, al) => `<xf numFmtId="0" fontId="${font}" fillId="${f}" borderId="1" xfId="0" applyFill="1" applyBorder="1"${al ? ` applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` : "/>"}`;
-  const xfs = [xf(0, 0), xf(2, 1, 1), xf(3, 0), xf(4, 0), xf(5, 1, 1), xf(0, 1)];
-  keys.forEach((k, i) => { xfs.push(xf(6 + i * 2, 0), xf(7 + i * 2, 0)); });
-  const XD = xfs.length, XP = XD + 1;   /* 12-18 검토 11: 날짜 · 진행률 숫자 칸 */
-  xfs.push(`<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>`, `<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>`);
-  const xdn = v => dn(v) + 25569;
-  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="[$-ko-KR]yyyy\-mm\-dd(aaa)"/><numFmt numFmtId="165" formatCode="0%"/></numFmts><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font></fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFE0DAD0"/></left><right style="thin"><color rgb="FFE0DAD0"/></right><top style="thin"><color rgb="FFE0DAD0"/></top><bottom style="thin"><color rgb="FFE0DAD0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+/* 12-27 제이: 엑셀 = 서식 · 수식이 살아 있는 간트차트 — 날짜 · 진행률을 고치거나 아래 빈 줄에 작업을 더하면 막대 · 일수 · 상태 · 묶음 줄이 따라 바뀜.
+   막대는 조건부 서식(칸 규칙). 다른 프로그램에서는 겹친 규칙 가운데 하나만 먹으므로 「막대 × 오늘 × 처음 계획」을 한 규칙씩 따로 둠.
+   수식마다 계산값(v)도 같이 넣음 — 엑셀 「제한된 보기」 · 미리보기는 저장된 값만 보여 줌. */
+async function zipX(files) {   /* 줄여 담기(deflate) — 안 되는 브라우저는 그대로 담기 */
+  if (typeof CompressionStream === "undefined") return zipStore(files);
+  try { new CompressionStream("deflate-raw"); } catch (e) { return zipStore(files); }
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const [name, text] of files) {
+    const nm = enc.encode(name), d = enc.encode(text), c = crc32(d), z = new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 8, true); h.setUint16(12, 0x21, true); h.setUint32(14, c, true); h.setUint32(18, z.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, z);
+    const ce = new DataView(new ArrayBuffer(46)); ce.setUint32(0, 0x02014b50, true); ce.setUint16(4, 20, true); ce.setUint16(6, 20, true); ce.setUint16(8, 0x0800, true); ce.setUint16(10, 8, true); ce.setUint16(14, 0x21, true); ce.setUint32(16, c, true); ce.setUint32(20, z.length, true); ce.setUint32(24, d.length, true); ce.setUint16(28, nm.length, true); ce.setUint32(42, off, true);
+    cen.push(new Uint8Array(ce.buffer), nm); off += 30 + nm.length + z.length;
+  }
+  const cs = cen.reduce((s, p) => s + p.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function xlsxFiles() {
+  const all = validTasks(), rows = rowsOf(all), rg0 = rangeOf(all), tn = tdn(), X0 = 25569, set = S.rng === "set" && !isNaN(dn(S.from)) && !isNaN(dn(S.to)) && dn(S.to) >= dn(S.from);
+  const xe = s => esc(String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, ""));
+  /* 칸 하나 = 며칠: 화면 눈금을 따르되 칸이 너무 많아지지 않게 */
+  const span0 = rg0.b - rg0.a + 1; let step = S.scale === "day" ? (span0 <= 400 ? 1 : 7) : S.scale === "auto" ? (span0 <= 130 ? 1 : 7) : 7; if (step === 7 && span0 > 1400) step = 28;
+  const minS = Math.min(...all.map(t => dn(t.s))), c1 = set ? rg0.a : minS - (wdi(minS) + 6) % 7;
+  const N = set ? Math.max(4, Math.ceil((rg0.b - c1 + 1) / step)) : Math.max(28, Math.ceil((rg0.b - c1 + 1) / step) + (step === 1 ? 21 : step === 7 ? 8 : 3));
   const colL = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-  const cell = (r, c, v, st, num) => v === "" || v == null ? `<c r="${colL(c)}${r}" s="${st || 0}"/>` : num ? `<c r="${colL(c)}${r}" s="${st || 0}"><v>${v}</v></c>` : `<c r="${colL(c)}${r}" s="${st || 0}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
-  const H = ["구분", "작업", "담당", "시작일", "종료일", "일수", "진행률"], NC = H.length, tn = dn(todayS());
-  let rowsX = [];
-  /* 1행: 제목 · 2행: 머리 · 3행~: 작업 */
-  let r1x = `<row r="1">${cell(1, 0, S.title || "간트 차트", 5)}`; cols.forEach(([x], j) => { const prev = j ? cols[j - 1][0] : null; if (!j || ds(x).slice(0, 7) !== ds(prev).slice(0, 7)) r1x += cell(1, NC + j, ds(x).slice(0, 7), 5); }); rowsX.push(r1x + "</row>");
-  let r2 = `<row r="2">` + H.map((h, i) => cell(2, i, h, 1)).join("");
-  cols.forEach(([x, y], j) => { const today = tn >= x && tn <= y; r2 += cell(2, NC + j, wk ? ds(x).slice(5) : +ds(x).slice(8) + "(" + WD[wdi(x)] + ")", today ? 4 : 1); });
-  rowsX.push(r2 + "</row>");
-  all.forEach((t, i) => {
-    const r = i + 3, ki = keys.indexOf(keyOf(t)), sa = dn(t.s), sb = dn(t.e), p = t.pct || 0, done = sa + Math.round((sb - sa + 1) * p / 100);
-    let row = `<row r="${r}">` + cell(r, 0, t.g || "") + cell(r, 1, t.n || "", t.ms ? 5 : 0) + cell(r, 2, t.who || "") + cell(r, 3, xdn(t.s), XD, true) + cell(r, 4, t.ms ? "" : xdn(t.e), XD, true) + cell(r, 5, t.ms ? 0 : +durTxt(t).replace("일", ""), 0, true) + cell(r, 6, p / 100, XP, true);
-    cols.forEach(([x, y], j) => { const on = sa <= y && sb >= x; let st = 0;
-      if (on) st = 6 + ki * 2 + (S.pct && (wk ? x >= done : x >= done) ? 1 : 0);
-      else if (!wk && S.hol && HOL[ds(x)]) st = 3; else if (!wk && S.wk && (wdi(x) === 0 || wdi(x) === 6)) st = 2;
-      row += cell(r, NC + j, on && t.ms ? "◆" : "", st); });
-    rowsX.push(row + "</row>");
-  });
-  const colW = `<cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="9" customWidth="1"/><col min="4" max="5" width="15" customWidth="1"/><col min="6" max="7" width="7" customWidth="1"/><col min="${NC + 1}" max="${NC + cols.length}" width="${wk ? 6.5 : 6.2}" customWidth="1"/></cols>`;
-  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="${NC}" ySplit="2" topLeftCell="${colL(NC)}3" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>${colW}<sheetData>${rowsX.join("")}</sheetData><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
-  const files = [
-    ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
-    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="간트 차트" sheetId="1" r:id="rId1"/></sheets></workbook>`],
-    ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ["xl/styles.xml", styles], ["xl/worksheets/sheet1.xml", sheet]];
-  dl(zipStore(files), fname("xlsx")); toast(wk ? "엑셀로 받았어요 — 기간이 길어 칸 하나 = 한 주" : "엑셀로 받았어요 — 칸 하나 = 하루");
+  /* 칸 자리: A~I 보이는 표 · J~S 숨긴 셈 · T~ 날짜 칸 */
+  const HC = 9, T0 = 19, [K, BS, BE, GR, MS, D0, D1, P0, P1, TE] = Array.from({ length: 10 }, (_, i) => colL(HC + i)), R0 = 7, R1 = R0 + rows.length + 14, a1 = colL(T0), z1 = colL(T0 + N - 1);
+  const cm = colorMap(all), keys = [...cm.keys()], P = PALS[S.pal] || PALS.sea, one = S.colorBy === "one", who = S.colorBy === "who", nC = one ? 1 : Math.min(8, keys.length + 2), NOK = who ? "담당 없음" : "구분 없음", GC = "#3d4a55";
+  /* 모양 목록 */
+  const fonts = [], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], bords = [], nfs = [], xfs = [];
+  const at = (L, x) => { let i = L.indexOf(x); if (i < 0) i = L.push(x) - 1; return i; }, argb = c => "FF" + c.replace("#", "").toUpperCase();
+  const fontX = o => `<font>${o.b ? "<b/>" : ""}<sz val="${o.sz || 10}"/><color rgb="${argb(o.c || "#14202B")}"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>`;
+  const side = (n, c) => c ? `<${n} style="thin"><color rgb="${argb(c)}"/></${n}>` : `<${n}/>`;
+  const st = o => { o = o || {}; const f = at(fonts, fontX(o)), fi = o.bg ? at(fills, `<fill><patternFill patternType="solid"><fgColor rgb="${argb(o.bg)}"/><bgColor indexed="64"/></patternFill></fill>`) : 0, b = at(bords, `<border><left/><right/>${side("top", o.bt)}${side("bottom", o.bb)}<diagonal/></border>`), n = o.nf ? 164 + at(nfs, o.nf) : 0;
+    return at(xfs, `<xf numFmtId="${n}" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment${o.h ? ` horizontal="${o.h}"` : ""} vertical="center"${o.ind ? ` indent="${o.ind}"` : ""}/></xf>`); };
+  st({});
+  const DF = '[$-412]yyyy\\-mm\\-dd\\(ddd\\)', LN = "#E7E1D5", HB = "#F3EEE3", HL = "#B9B09E", GB = "#FBF9F4";
+  /* 칸: v = 글자 · 숫자 · {f, v} 수식과 계산값 */
+  const cell = (r, c, v, s) => { const q = `<c r="${colL(c)}${r}" s="${s || 0}"`;
+    if (v && typeof v === "object") return typeof v.v === "number" ? `${q}><f>${xe(v.f)}</f><v>${v.v}</v></c>` : `${q} t="str"><f>${xe(v.f)}</f><v>${xe(v.v)}</v></c>`;
+    return v === "" || v == null ? q + "/>" : typeof v === "number" ? `${q}><v>${v}</v></c>` : `${q} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`; };
+  const F = (f, v) => ({ f, v }), out = [], rowX = (r, ht, cs) => out.push(`<row r="${r}" ht="${ht}" customHeight="1">${cs.join("")}</row>`), R = c => `$${c}$${R0}:$${c}$${R1}`;
+  /* 위쪽: 제목 · 요약 · 범례 · 머리 세 줄(달 · 날 · 요일) */
+  const d1 = t => t.ms ? 1 : dn(t.e) - dn(t.s) + 1, sum = f => all.reduce((s, t) => s + f(t), 0), pc = t => (t.pct || 0) / 100, big = o => st(Object.assign({ b: 1, sz: 11, h: "left" }, o));
+  rowX(1, 30, [cell(1, 0, S.title || "간트 차트", st({ b: 1, sz: 16 })), cell(1, 3, S.sub || "", st({ c: "#5F6B7A" }))]);
+  rowX(2, 24, [cell(2, 0, F(`IF(SUM(${R(D1)})=0,0,SUM(${R(P1)})/SUM(${R(D1)}))`, sum(t => d1(t) * pc(t)) / sum(d1)), big({ nf: '"전체 진행  "0%' })), cell(2, 2, F(`COUNTIF(${R("H")},"늦음")`, all.filter(isLate).length), big({ nf: '"늦음  "0"개"' })), cell(2, 3, F(`MAX(${R(TE)})`, rg0 && Math.max(...all.map(t => dn(t.e))) + X0), big({ nf: '[$-412]"끝나는 날  "yyyy\\-mm\\-dd\\(ddd\\)' })), cell(2, 4, "", big()), cell(2, 5, step, big({ nf: '"한 칸 = "0"일"', bg: "#FFF7E0" })), cell(2, 6, "", big({ bg: "#FFF7E0" }))]);
+  const lg = []; let lc = T0; const leg = (t, c, b) => { const w = Math.ceil((tw(t, 12) + 12) / 23) + 1; if (lc + w <= T0 + N) { lg.push(cell(3, lc, t, st({ sz: 9, c, b }))); lc += w; } };
+  if (!one && keys.length > 1) keys.forEach(k => leg("■ " + k, cm.get(k), 1));
+  if (S.pct) leg("진한 부분 = 진행", "#3d4a55"); if (all.some(t => t.ms)) leg("◆ 주요 날짜", "#3d4a55"); if (S.base && all.some(t => t.bs && (t.bs !== t.s || t.be !== t.e))) leg("막대 밑줄 = 처음 계획", "#5F6B7A"); if (S.today) leg("주황 = 오늘", "#B5532B");
+  rowX(3, 18, lg);
+  const HN = ["구분", "작업", "담당", "시작일", "종료일", S.biz ? "평일 일수" : "일수", "진행률", "상태", "처음보다"], day = j => c1 + j * step;
+  const hs = (r, o) => st(Object.assign({ bg: HB, h: "center", bt: r === 4 ? HL : "", bb: r === 6 ? HL : "" }, o)), mo = n => +ds(n).slice(5, 7), W7 = "월화수목금토일";
+  [4, 5, 6].forEach(r => { const cs = HN.map((h, i) => cell(r, i, r === 4 ? h : "", hs(r, { b: 1 })));
+    for (let j = 0; j < N; j++) { const a = colL(T0 + j), p = colL(T0 + j - 1), n = day(j);
+      if (r === 5) cs.push(cell(5, T0 + j, j ? F(`${p}$5+$F$2`, n + X0) : set ? c1 + X0 : F(`IF(COUNT(${R("D")})=0,TODAY(),MIN(${R("D")})-WEEKDAY(MIN(${R("D")}),2)+1)`, n + X0), hs(5, { sz: 9, nf: "d" })));
+      else if (r === 4) { const ms = !j || mo(n) !== mo(n - step), pm = j && (j === 1 || mo(day(j - 1)) !== mo(day(j - 2)));
+        cs.push(cell(4, T0 + j, F(`IF(${j ? `MONTH(${a}$5)<>MONTH(${a}$5-$F$2)` : "TRUE"},MONTH(${a}$5),${j ? `IF(ISNUMBER(${p}$4),"월","")` : '""'})`, ms ? mo(n) : pm ? "월" : ""), hs(4, { sz: 9, b: 1 }))); }
+      else cs.push(cell(6, T0 + j, F(`IF($F$2=1,MID("${W7}",WEEKDAY(${a}$5,2),1),"")`, step === 1 ? W7[(wdi(n) + 6) % 7] : ""), hs(6, { sz: 9, c: "#5F6B7A" }))); }
+    rowX(r, 16, cs); });
+  /* 작업 줄 + 아래 빈 줄 */
+  const kix = k => { const i = keys.indexOf(k); return i < 0 ? 1 : i % nC + 1; };
+  for (let r = R0; r <= R1; r++) {
+    const q = rows[r - R0], t = q && q.t, g = q && q.grp, bg = g ? GB : "", b = { bb: LN, bg }, cs = [], put = (i, v, o) => cs.push(cell(r, i, v, st(Object.assign({}, b, o)))), ca = `$A$${R0}:$A$${R1}=$A${r}`;
+    if (g) {
+      const L = q.list, w0 = L.reduce((s, x) => s + (x.ms ? 0 : d1(x)), 0), nz = `SUMPRODUCT((${ca})*${R(D1)})=0`, z0 = `SUMPRODUCT((${ca})*${R(D0)})`, sub = { b: 1, h: "center", c: "#5F6B7A" };
+      put(0, g, { b: 1, c: "#8A7F6A" }); put(1, g, { b: 1 }); put(2, "");
+      /* D 열을 그대로 쓰면 이 칸 자신도 들어가 순환 참조가 됨 → 숨긴 칸의 끝 날짜 − 일수 + 1로 구함 */
+      put(3, F(`IF(${nz},"",99999-SUMPRODUCT(MAX((${ca})*(${R(D1)}>0)*(99999-${R(TE)}+${R(D1)}-1))))`, Math.min(...L.map(x => dn(x.s))) + X0), Object.assign({ nf: DF }, sub));
+      put(4, F(`IF(${nz},"",SUMPRODUCT(MAX((${ca})*${R(TE)})))`, Math.max(...L.map(x => dn(x.e))) + X0), Object.assign({ nf: DF }, sub)); put(5, "");
+      put(6, F(`IF(${z0}=0,"",SUMPRODUCT((${ca})*${R(P0)})/${z0})`, w0 ? L.reduce((s, x) => s + (x.ms ? 0 : d1(x) * pc(x)), 0) / w0 : ""), Object.assign({ nf: "0%" }, sub)); put(7, ""); put(8, "");
+      const k = who ? 1 : kix(L[0].g || NOK);
+      [one || who ? 1 : F(kF(r), k), "", "", "G", "", "", "", "", "", ""].forEach((v, i) => cs.push(cell(r, HC + i, v)));
+    } else {
+      const ind = q && q.ind ? 1 : 0, cn = { h: "center" }, sN = t ? stOf(t) : "", dl0 = t ? delayOf(t) : 0;
+      put(0, t ? t.g || "" : "", { c: ind ? "#9C917C" : "#14202B" }); put(1, t ? t.n || "(이름 없음)" : "", { b: t && t.ms ? 1 : 0, ind }); put(2, t ? t.who || "" : "", cn);
+      put(3, t ? dn(t.s) + X0 : "", { h: "center", nf: DF }); put(4, t && !t.ms ? dn(t.e) + X0 : "", { h: "center", nf: DF });
+      put(5, F(S.biz ? `IF(OR($D${r}="",$E${r}=""),"",NETWORKDAYS($D${r},$E${r},공휴일목록))` : `IF(OR($D${r}="",$E${r}=""),"",$E${r}-$D${r}+1)`, t && !t.ms ? +durTxt(t).replace("일", "") : ""), cn);
+      put(6, t ? pc(t) : "", { h: "center", nf: "0%" });
+      put(7, F(`IF($D${r}="","",IF($G${r}>=1,"끝",IF(AND($E${r}="",$D${r}<TODAY()),"지남",IF(AND($E${r}<>"",$E${r}<TODAY()),"늦음",IF($D${r}<=TODAY(),"진행 중","시작 전")))))`, t ? ST_N[sN] : ""), cn);
+      put(8, F(`IF(OR($${BE}${r}="",$D${r}=""),"",IF($${TE}${r}=$${BE}${r},"",TEXT($${TE}${r}-$${BE}${r},"+0;-0")&"일"))`, dl0 ? (dl0 > 0 ? "+" : "") + dl0 + "일" : ""), cn);
+      const base = t && t.bs && (t.ms || t.be), d = t ? d1(t) : 0;
+      [one ? 1 : F(kF(r), t ? kix(keyOf(t)) : 1), base ? dn(t.bs) + X0 : "", base ? dn(t.ms ? t.bs : t.be) + X0 : "", "",
+        F(`IF(AND($D${r}<>"",$E${r}=""),1,0)`, t && t.ms ? 1 : 0), F(`IF(OR($D${r}="",$E${r}=""),0,MAX(0,$E${r}-$D${r}+1))`, t && !t.ms ? d : 0), F(`IF($D${r}="",0,MAX(1,$${D0}${r}))`, d),
+        F(`$${D0}${r}*$G${r}`, t && !t.ms ? d * pc(t) : 0), F(`$${D1}${r}*$G${r}`, d * (t ? pc(t) : 0)), F(`IF($D${r}="",0,$D${r}+$${D1}${r}-1)`, t ? dn(t.e) + X0 : 0)].forEach((v, i) => cs.push(cell(r, HC + i, v)));
+    }
+    const cst = st(Object.assign({}, b, { h: "center", sz: 12 }));
+    for (let j = 0; j < N; j++) { const a = colL(T0 + j), n = day(j); cs.push(cell(r, T0 + j, g ? "" : F(`IF(AND($${MS}${r}=1,${a}$5<=$D${r},${a}$5+$F$2>$D${r}),"◆","")`, t && t.ms && n <= dn(t.s) && n + step > dn(t.s) ? "◆" : ""), cst)); }
+    rowX(r, g ? 17 : 22, cs);
+  }
+  function kF(r) { return `MOD(MAX(1,SUMPRODUCT(MAX((색목록=IF($${who ? "C" : "A"}${r}="","${NOK}",$${who ? "C" : "A"}${r}))*(ROW(색목록)-1))))-1,${nC})+1`; }
+  /* 조건부 서식 */
+  const dx = [], cf = new Map(); let pr = 0;
+  const add = (rng, f, o) => { const x = `<dxf>${o.fc ? `<font>${o.b ? "<b/>" : ""}<color rgb="${argb(o.fc)}"/></font>` : ""}${o.bg ? `<fill><patternFill patternType="solid"><fgColor rgb="${argb(o.bg)}"/><bgColor rgb="${argb(o.bg)}"/></patternFill></fill>` : ""}${o.td || o.bl ? `<border>${o.td ? side("left", TODAY_C) + side("right", TODAY_C) : ""}${o.bl ? side("bottom", "#6F7C8A") : ""}</border>` : ""}</dxf>`;
+    if (!cf.has(rng)) cf.set(rng, []); cf.get(rng).push(`<cfRule type="expression" dxfId="${at(dx, x)}" priority="${++pr}" stopIfTrue="1"><formula>${xe(f)}</formula></cfRule>`); };
+  const r = R0, body = `${a1}${R0}:${z1}${R1}`, TD = `TODAY()>=${a1}$5,TODAY()<${a1}$5+$F$2`, BL = `$${BS}${r}<>"",$${MS}${r}=0,OR($${BS}${r}<>$D${r},$${BE}${r}<>$E${r}),${a1}$5+$F$2>$${BS}${r},${a1}$5<=$${BE}${r}`;
+  const useB = S.base && all.some(t => !t.ms && t.bs && t.be), four = (f, o, noB) => { const w = x => f ? f + "," + x : x; if (S.today && useB && !noB) add(body, `AND(${w(TD + "," + BL)})`, Object.assign({ td: 1, bl: 1 }, o)); if (S.today) add(body, `AND(${w(TD)})`, Object.assign({ td: 1 }, o)); if (useB && !noB) add(body, `AND(${w(BL)})`, Object.assign({ bl: 1 }, o)); if (f) add(body, `AND(${f})`, o); };
+  const bar = `$D${r}<>"",$E${r}<>"",${a1}$5<=$E${r},${a1}$5+$F$2>$D${r}`, grp = rows.some(q => q.grp), cols = Array.from({ length: nC }, (_, i) => i < keys.length ? cm.get(keys[i]) : P[i % P.length]);
+  if (grp) { if (one || who) four(`$${GR}${r}="G",${bar}`, { bg: GC }, 1); else cols.forEach((c, i) => four(`$${GR}${r}="G",$${K}${r}=${i + 1},${bar}`, { bg: c }, 1)); }
+  cols.forEach((c, i) => { const k = `$${K}${r}=${i + 1}`;
+    four(`$${MS}${r}=1,${k},${a1}$5<=$D${r},${a1}$5+$F$2>$D${r}`, { fc: c }, 1);
+    if (S.pct) four(`${k},${bar},$G${r}>0,${a1}$5<$D${r}+ROUND($${D0}${r}*$G${r},0)`, { bg: c });
+    four(`${k},${bar}`, { bg: S.pct ? mix(c, .62) : c }); });
+  if (S.hol) four(`$${GR}${r}<>"G",$F$2=1,COUNTIF(공휴일목록,${a1}$5)>0`, { bg: "#FBEEEE" }); if (S.wk) four(`$${GR}${r}<>"G",$F$2=1,WEEKDAY(${a1}$5,2)>5`, { bg: "#F3F1EC" }); four("", {});
+  const hd = `${a1}5:${z1}6`; if (S.today) add(hd, `AND(${TD})`, { bg: "#B5532B", fc: "#FFFFFF", b: 1 }); add(hd, `AND($F$2=1,OR(WEEKDAY(${a1}$5,2)=7,COUNTIF(공휴일목록,${a1}$5)>0))`, { fc: "#C23A2B" }); add(hd, `AND($F$2=1,WEEKDAY(${a1}$5,2)=6)`, { fc: "#2B5FA0" });
+  add(`H${R0}:H${R1}`, `$H${R0}="늦음"`, { fc: "#C23A2B", b: 1 }); add(`I${R0}:I${R1}`, `LEFT($I${R0},1)="+"`, { fc: "#C23A2B", b: 1 });
+  /* 둘째 시트: 쓰는 법 · 색 순서 · 공휴일 */
+  const s1 = [...out], hol = Object.keys(HOL).filter(x => x.slice(0, 4) >= ds(minS).slice(0, 4)).sort(); out.length = 0;
+  const help = ["쓰는 법", "1. 「일정표」 시트에서 시작일 · 종료일 · 진행률을 고치면 막대 · 일수 · 상태가 따라 바뀝니다.", "2. 새 작업은 아래 빈 줄에 적습니다. 구분을 똑같이 적으면 그 묶음 줄의 기간 · 진행률에도 들어갑니다.", "3. 하루짜리 주요 날짜(◆)는 종료일을 비워 둡니다.", `4. 노란 칸 「한 칸 = ${step}일」을 1 · 7 · 14 · 28로 바꾸면 차트 눈금이 바뀝니다.`, set ? "5. 차트 첫날은 날짜 칸의 맨 왼쪽 칸(5행)에서 바꿉니다." : "5. 차트는 가장 빠른 시작일이 있는 주의 월요일부터 시작합니다.", "6. 날짜 칸이 모자라면 맨 오른쪽 날짜 열을 통째로 골라 오른쪽으로 끌어 채웁니다.", "7. 우리 회사 휴무일은 왼쪽 공휴일 목록 아래에 이어 적습니다.", `${who ? "담당" : "구분"}을 새로 만들면 「색 순서」 아래에 이름을 적어 색을 정할 수 있습니다.`, `Blog J 일정표 노트에서 만든 파일 · ${ymdw(todayS())}`];
+  const nr = Math.max(hol.length + 1, one ? 1 : keys.length + 1, help.length);
+  for (let i = 0; i < nr; i++) { const h = i === 0; rowX(i + 1, 18, [cell(i + 1, 0, h ? "공휴일 · 휴무일" : hol[i - 1] ? dn(hol[i - 1]) + X0 : "", st({ b: h, nf: h ? "" : DF, h: "left" })), cell(i + 1, 1, h ? "이름" : HOL[hol[i - 1]] || "", st({ b: h })), cell(i + 1, 3, h ? "색 순서" : one ? "" : keys[i - 1] || "", st({ b: h, c: !h && keys[i - 1] && !one ? cm.get(keys[i - 1]) : "" })), cell(i + 1, 5, help[i] || "", st({ b: h }))]); }
+  const s2 = out.join(""), NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', XH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', w = (a, b, x, h) => `<col min="${a}" max="${b}" width="${x}" customWidth="1"${h ? ' hidden="1"' : ""}/>`;
+  const nmW = Math.max(18, Math.min(38, Math.max(...rows.map(q => tw(q.grp || q.t.n || "", 2))) + 4)), gW = Math.max(8, Math.min(18, Math.max(...all.map(t => tw(t.g || "", 2))) + 2)), wW = Math.max(9.5, Math.min(18, Math.max(...all.map(t => tw(t.who || "", 2))) + 2));
+  const mg = HN.map((_, i) => `<mergeCell ref="${colL(i)}4:${colL(i)}6"/>`).concat('<mergeCell ref="A2:B2"/>', '<mergeCell ref="D2:E2"/>', '<mergeCell ref="F2:G2"/>');
+  const sheet1 = `${XH}<worksheet ${NS}><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"><pane xSplit="2" ySplit="6" topLeftCell="C7" activePane="bottomRight" state="frozen"/><selection pane="bottomRight" activeCell="D${R0}" sqref="D${R0}"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${w(1, 1, gW)}${w(2, 2, nmW)}${w(3, 3, wW)}${w(4, 5, 15.5)}${w(6, 6, S.biz ? 9.5 : 7)}${w(7, 7, 8)}${w(8, 9, 9)}${w(10, 19, 6, 1)}${w(T0 + 1, T0 + N, 2.9)}</cols><sheetData>${s1.join("")}</sheetData><mergeCells count="${mg.length}">${mg.join("")}</mergeCells>${[...cf].map(([k, L]) => `<conditionalFormatting sqref="${k}">${L.join("")}</conditionalFormatting>`).join("")}<dataValidations count="3"><dataValidation type="list" allowBlank="0" showErrorMessage="1" errorTitle="한 칸 = 며칠" error="1 · 7 · 14 · 28 가운데 골라 주세요" sqref="F2"><formula1>"1,7,14,28"</formula1></dataValidation><dataValidation type="decimal" operator="between" allowBlank="1" showErrorMessage="1" errorTitle="진행률" error="0% ~ 100% 사이로 적어 주세요" sqref="G${R0}:G${R1}"><formula1>0</formula1><formula2>1</formula2></dataValidation><dataValidation type="date" operator="greaterThan" allowBlank="1" showErrorMessage="1" errorTitle="날짜" error="2026-01-01처럼 날짜로 적어 주세요" sqref="D${R0}:E${R1}"><formula1>20000</formula1></dataValidation></dataValidations><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  const sheet2 = `${XH}<worksheet ${NS}><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${w(1, 1, 17)}${w(2, 2, 16)}${w(3, 3, 3)}${w(4, 4, 18)}${w(5, 5, 3)}${w(6, 6, 90)}</cols><sheetData>${s2}</sheetData></worksheet>`;
+  const styles = `${XH}<styleSheet ${NS}><numFmts count="${nfs.length}">${nfs.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xe(f)}"/>`).join("")}</numFmts><fonts count="${fonts.length}">${fonts.join("")}</fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="${bords.length}">${bords.join("")}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="${dx.length}">${dx.join("")}</dxfs></styleSheet>`;
+  const CT = "application/vnd.openxmlformats-officedocument.spreadsheetml.", RL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", PK = "http://schemas.openxmlformats.org/package/2006/";
+  return { step, N, files: [
+    ["[Content_Types].xml", `${XH}<Types xmlns="${PK}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${CT}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/></Types>`],
+    ["_rels/.rels", `${XH}<Relationships xmlns="${PK}relationships"><Relationship Id="rId1" Type="${RL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `${XH}<workbook ${NS} xmlns:r="${RL}"><sheets><sheet name="일정표" sheetId="1" r:id="rId1"/><sheet name="설정" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">일정표!$4:$6</definedName><definedName name="공휴일목록">설정!$A$2:$A$300</definedName><definedName name="색목록">설정!$D$2:$D$100</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `${XH}<Relationships xmlns="${PK}relationships"><Relationship Id="rId1" Type="${RL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RL}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${RL}/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", styles], ["xl/worksheets/sheet1.xml", sheet1], ["xl/worksheets/sheet2.xml", sheet2]] };
+}
+async function outXlsx() {
+  if (!validTasks().length) return toast("그릴 일정이 없어요");
+  try { const x = xlsxFiles(); dl(await zipX(x.files), fname("xlsx")); toast(`엑셀로 받았어요 — 날짜를 고치면 막대도 바뀌어요 (칸 하나 = ${x.step === 1 ? "하루" : x.step === 7 ? "한 주" : x.step + "일"})`); }
+  catch (e) { toast("엑셀 파일을 만들지 못했어요: " + e.message); }
 }
 
 const QR_SVG = "<svg xmlns='http://www.w3.org/2000/svg' width='164' height='164' class='segno'><path transform='scale(4)' class='qrline' stroke='#14202b' d='M4 4.5h7m2 0h1m2 0h3m1 0h2m1 0h5m2 0h7m-33 1h1m5 0h1m4 0h2m1 0h2m1 0h1m2 0h1m5 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h2m5 0h4m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h4m2 0h2m2 0h1m5 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h3m1 0h2m1 0h2m1 0h3m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m5 0h3m1 0h5m-23 1h1m1 0h5m4 0h1m1 0h2m2 0h1m1 0h1m2 0h2m2 0h5m-30 1h5m1 0h1m2 0h1m1 0h1m3 0h5m1 0h2m2 0h2m1 0h2m1 0h1m-33 1h1m2 0h1m2 0h4m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m5 0h1m1 0h2m-30 1h4m4 0h1m3 0h3m3 0h3m1 0h2m2 0h4m-31 1h2m1 0h3m4 0h2m2 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h3m2 0h1m-30 1h3m1 0h2m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m-33 1h1m1 0h1m3 0h3m2 0h1m1 0h1m1 0h1m1 0h2m6 0h2m1 0h2m1 0h1m-25 1h1m2 0h7m3 0h4m1 0h3m2 0h1m-30 1h8m1 0h3m3 0h2m5 0h3m1 0h2m3 0h1m-32 1h3m1 0h1m1 0h1m2 0h1m5 0h4m1 0h3m1 0h3m1 0h2m1 0h1m-33 1h1m1 0h1m2 0h2m2 0h2m1 0h1m1 0h4m4 0h1m2 0h4m1 0h2m-32 1h3m1 0h1m2 0h1m2 0h3m2 0h1m2 0h1m2 0h3m1 0h6m1 0h1m-31 1h1m3 0h1m2 0h1m1 0h1m5 0h1m2 0h1m1 0h1m1 0h2m2 0h2m1 0h2m-33 1h1m1 0h1m1 0h2m5 0h2m1 0h1m1 0h2m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m1 0h3m1 0h4m3 0h1m1 0h2m1 0h1m2 0h1m7 0h1m1 0h1m-32 1h1m3 0h1m5 0h4m1 0h1m2 0h1m1 0h2m1 0h1m5 0h2m1 0h1m-33 1h1m1 0h1m2 0h2m2 0h2m3 0h2m1 0h2m1 0h1m2 0h6m2 0h2m-25 1h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m2 0h6m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h7m1 0h1m4 0h4m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m2 0h1m1 0h1m2 0h1m1 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h2m1 0h3m1 0h3m2 0h1m2 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m4 0h3m1 0h2m-28 1h1m5 0h1m3 0h2m3 0h2m1 0h5m2 0h1m2 0h3m-31 1h7m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m2 0h2m2 0h1m3 0h1'/></svg>";
@@ -1123,7 +1210,7 @@ function tabOut(p, box) {
   <h4>보이는 것</h4><div class="row">${chipT("wk", "주말")}${chipT("hol", "공휴일")}${chipT("today", "오늘 선")}${chipT("pct", "진행률")}${chipT("base", "처음 계획선")}${chipT("cDur", "일수 칸")}</div>
   <h4>색</h4><div class="row">${Object.entries(PALN).map(([k, n]) => chipK("pal", k, n)).join("")}</div><div class="row">${chipK("colorBy", "grp", "묶음별")}${chipK("colorBy", "who", "담당별")}${chipK("colorBy", "one", "한 색")}</div>
   <h4>글자 · 막대</h4><div class="row">${chipK("fs", "s", "작게")}${chipK("fs", "m", "보통")}${chipK("fs", "l", "크게")}${chipK("shape", "round", "둥근 막대")}${chipK("shape", "sq", "네모 막대")}</div>
-  <h4>내보내기</h4><div class="row"><button class="btn go" data-a="xCopy">${svg(IC.copy)}그림 복사 (PPT · 카톡)</button><button class="btn" data-a="xPng">${svg(IC.img)}그림 파일 받기</button></div><div class="row"><button class="btn" data-a="xPrint">${svg(IC.print)}A4 가로 인쇄 · PDF</button><button class="btn" data-a="xXlsx">${svg(IC.xl)}엑셀로 받기</button><button class="btn" data-a="xTsv">표 복사</button></div>
+  <h4>내보내기</h4><div class="row"><button class="btn go" data-a="xCopy">${svg(IC.copy)}그림 복사 (PPT · 카톡)</button><button class="btn" data-a="xPng">${svg(IC.img)}그림 파일 받기</button></div><div class="row"><button class="btn" data-a="xPrint">${svg(IC.print)}A4 가로 인쇄 · PDF</button><button class="btn" data-a="xXlsx">${svg(IC.xl)}엑셀로 받기</button><button class="btn" data-a="xTsv">표 복사</button></div><p class="hint">엑셀에서 날짜 · 진행률을 고치면 막대도 따라 바뀌어요. 앱에서 본 모양 그대로 보고서에 넣을 때는 「그림 복사」를 쓰세요.</p>
   <h4>일정표 관리</h4><div class="row"><button class="btn sm" data-a="dup">복사해서 새 일정표</button><button class="btn sm" data-a="finish">${p.done ? "다시 진행 중으로" : "끝난 일정표로 옮기기"}</button><button class="btn sm red" data-a="delProj">이 일정표 지우기</button></div>
   </div><div><div class="desk"><div class="paper" id="opv"></div></div><p class="hint">내보내는 그림 미리보기 — 제목 · 범례가 함께 들어가요. 인쇄는 「실제 크기(100%)」 · A4 가로로.</p></div></div>`;
   paintOut();

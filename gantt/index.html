@@ -525,7 +525,7 @@ const SYNC = BJSync.create({
 */
 </script>
 <script>/* 일정표 노트 v1.0 — Blog J (설치형 · 자료는 이 기기 + 내 구글 드라이브에만) */
-const APP_VER = "1.0", BUILD = "2026-12-27(일) 19:36", BLDN = 20261227, SFMIN = 20261222;   /* 12-21 N3: BLDN = 판 번호(표시 · 파일 기록용) · 12-22 G4: SFMIN = 지금 합치기 방식(작업 묶음 fa)을 쓰기 시작한 판 — 합치기 방식이 바뀌는 판에서만 올린다(BLDN과 같이 올리면 판마다 「옛 판 기기」 안내가 뜸) */
+const APP_VER = "1.0", BUILD = "2026-12-27(일) 21:08", BLDN = 20261227, SFMIN = 20261222;   /* 12-21 N3: BLDN = 판 번호(표시 · 파일 기록용) · 12-22 G4: SFMIN = 지금 합치기 방식(작업 묶음 fa)을 쓰기 시작한 판 — 합치기 방식이 바뀌는 판에서만 올린다(BLDN과 같이 올리면 판마다 「옛 판 기기」 안내가 뜸) */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WD = "일월화수목금토";
@@ -583,7 +583,7 @@ function parsePaste(text, biz) {
     start = 1;
   }
   const out = []; let bad = 0, ref = "", txtPct = 0;
-  const stI = map && h.includes("처음보다") ? h.indexOf("상태") : -1;   /* 12-27: 우리가 만든 엑셀을 다시 붙여넣으면 묶음 줄(상태 빈칸)은 건너뜀 */
+  const stI = map && h.includes("처음보다") && h.includes("진행률") && h.some(x => /일수$/.test(x)) ? h.indexOf("상태") : -1;   /* 12-27: 우리가 만든 엑셀을 다시 붙여넣으면 묶음 줄(상태 빈칸)은 건너뜀 */
   for (const r of rows.slice(start)) {
     const c = i => i == null || i < 0 ? "" : String(r[i] == null ? "" : r[i]).trim();
     let t = { g: "", n: "", s: "", e: "", who: "", pct: 0 };
@@ -871,11 +871,11 @@ function xlsxFiles() {
   /* 위쪽: 제목 · 요약 · 범례 · 머리 세 줄(달 · 날 · 요일) */
   const d1 = t => t.ms ? 1 : dn(t.e) - dn(t.s) + 1, sum = f => all.reduce((s, t) => s + f(t), 0), pc = t => (t.pct || 0) / 100, big = o => st(Object.assign({ b: 1, sz: 11, h: "left" }, o));
   rowX(1, 30, [cell(1, 0, S.title || "간트 차트", st({ b: 1, sz: 16 })), cell(1, 3, S.sub || "", st({ c: "#5F6B7A" }))]);
-  rowX(2, 24, [cell(2, 0, F(`IF(SUM(${R(D1)})=0,0,SUM(${R(P1)})/SUM(${R(D1)}))`, sum(t => d1(t) * pc(t)) / sum(d1)), big({ nf: '"전체 진행  "0%' })), cell(2, 2, F(`COUNTIF(${R("H")},"늦음")`, all.filter(isLate).length), big({ nf: '"늦음  "0"개"' })), cell(2, 3, F(`MAX(${R(TE)})`, rg0 && Math.max(...all.map(t => dn(t.e))) + X0), big({ nf: '[$-412]"끝나는 날  "yyyy\\-mm\\-dd\\(ddd\\)' })), cell(2, 4, "", big()), cell(2, 5, step, big({ nf: '"한 칸 = "0"일"', bg: "#FFF7E0" })), cell(2, 6, "", big({ bg: "#FFF7E0" }))]);
+  rowX(2, 24, [cell(2, 0, F(`IF(SUM(${R(D1)})=0,0,SUM(${R(P1)})/SUM(${R(D1)}))`, sum(t => d1(t) * pc(t)) / sum(d1)), big({ nf: '"전체 진행  "0%' })), cell(2, 2, F(`"늦음  "&COUNTIF(${R("H")},"늦음")&"개"`, `늦음  ${all.filter(isLate).length}개`), big()), cell(2, 3, F(`MAX(${R(TE)})`, rg0 && Math.max(...all.map(t => dn(t.e))) + X0), big({ nf: '[$-412]"끝나는 날  "yyyy\\-mm\\-dd\\(ddd\\)' })), cell(2, 4, "", big()), cell(2, 5, step, big({ bg: "#FFF7E0", h: "center", bt: HL, bb: HL })), cell(2, 6, "일 = 차트 한 칸 (1 · 7 · 14 · 28)", st({ sz: 9, c: "#5F6B7A" }))]);
   const lg = []; let lc = T0; const leg = (t, c, b) => { const w = Math.ceil((tw(t, 12) + 12) / 23) + 1; if (lc + w <= T0 + N) { lg.push(cell(3, lc, t, st({ sz: 9, c, b }))); lc += w; } };
   if (!one && keys.length > 1) keys.forEach(k => leg("■ " + k, cm.get(k), 1));
-  if (S.pct) leg("진한 부분 = 진행", "#3d4a55"); if (all.some(t => t.ms)) leg("◆ 주요 날짜", "#3d4a55"); if (S.base && all.some(t => t.bs && (t.bs !== t.s || t.be !== t.e))) leg("막대 밑줄 = 처음 계획", "#5F6B7A"); if (S.today) leg("주황 = 오늘", "#B5532B");
-  rowX(3, 18, lg);
+  if (S.pct) leg("진한 부분 = 진행", "#3d4a55"); if (all.some(t => t.ms)) leg("◆ 주요 날짜", "#3d4a55"); if (S.today) leg("주황 = 오늘", "#B5532B");
+  rowX(3, 18, [cell(3, 0, "가운데에 작업을 끼울 때는 줄 하나를 통째로 복사해 「복사한 셀 삽입」으로 넣고 날짜를 고치세요.", st({ sz: 9, c: "#5F6B7A" })), ...lg]);
   const HN = ["구분", "작업", "담당", "시작일", "종료일", S.biz ? "평일 일수" : "일수", "진행률", "상태", "처음보다"], day = j => c1 + j * step;
   const hs = (r, o) => st(Object.assign({ bg: HB, h: "center", bt: r === 4 ? HL : "", bb: r === 6 ? HL : "" }, o)), mo = n => +ds(n).slice(5, 7), W7 = "월화수목금토일";
   [4, 5, 6].forEach(r => { const cs = HN.map((h, i) => cell(r, i, r === 4 ? h : "", hs(r, { b: 1 })));
@@ -907,7 +907,7 @@ function xlsxFiles() {
       put(7, F(`IF(AND($D${r}="",$E${r}=""),"",IF(OR(NOT(ISNUMBER($D${r})),AND($E${r}<>"",$${D0}${r}=0)),"날짜 확인",IF(N($G${r})>=1,"끝",IF(AND($E${r}="",$D${r}<TODAY()),"지남",IF(AND($E${r}<>"",$E${r}<TODAY()),"늦음",IF($D${r}<=TODAY(),"진행 중","시작 전"))))))`, t ? ST_N[sN] : ""), cn);
       put(8, F(`IF(OR($${BE}${r}="",$${D1}${r}=0,$H${r}="날짜 확인"),"",IF($${TE}${r}=$${BE}${r},"",TEXT($${TE}${r}-$${BE}${r},"+0;-0")&"일"))`, dl0 ? (dl0 > 0 ? "+" : "") + dl0 + "일" : ""), cn);
       const base = t && t.bs && (t.ms || t.be), d = t ? d1(t) : 0;
-      [one ? 1 : F(kF(r), t ? kix(keyOf(t)) : 1), base ? dn(t.bs) + X0 : "", base ? dn(t.ms ? t.bs : t.be) + X0 : "", "",
+      [one ? 1 : F(kF(r), kix(t ? keyOf(t) : NOK)), base ? dn(t.bs) + X0 : "", base ? dn(t.ms ? t.bs : t.be) + X0 : "", "",
         F(`IF(AND(ISNUMBER($D${r}),$E${r}=""),1,0)`, t && t.ms ? 1 : 0), F(`IF(AND(ISNUMBER($D${r}),ISNUMBER($E${r})),MAX(0,$E${r}-$D${r}+1),0)`, t && !t.ms ? d : 0), F(`IF(ISNUMBER($D${r}),MAX(1,$${D0}${r}),0)`, d),
         F(`$${D0}${r}*N($G${r})`, t && !t.ms ? d * pc(t) : 0), F(`$${D1}${r}*N($G${r})`, d * (t ? pc(t) : 0)), F(`IF(ISNUMBER($D${r}),$D${r}+$${D1}${r}-1,0)`, t ? dn(t.e) + X0 : 0)].forEach((v, i) => cs.push(cell(r, HC + i, v)));
     }
@@ -918,15 +918,16 @@ function xlsxFiles() {
   function kF(r) { return `MOD(MAX(1,SUMPRODUCT(MAX((색목록=IF($${who ? "C" : "A"}${r}="","${NOK}",$${who ? "C" : "A"}${r}))*(ROW(색목록)-1))))-1,${nC})+1`; }
   /* 조건부 서식 */
   const dx = [], cf = new Map(); let pr = 0;
-  const add = (rng, f, o) => { const x = `<dxf>${o.fc ? `<font>${o.b ? "<b/>" : ""}<color rgb="${argb(o.fc)}"/></font>` : ""}${o.bg ? `<fill><patternFill patternType="solid"><fgColor rgb="${argb(o.bg)}"/><bgColor rgb="${argb(o.bg)}"/></patternFill></fill>` : ""}${o.td || o.bl ? `<border>${o.td ? side("left", TODAY_C) + side("right", TODAY_C) : ""}${o.bl ? side("bottom", "#6F7C8A") : ""}</border>` : ""}</dxf>`;
+  const add = (rng, f, o) => { const x = `<dxf>${o.fc ? `<font>${o.b ? "<b/>" : ""}<color rgb="${argb(o.fc)}"/></font>` : ""}${o.bg ? `<fill><patternFill patternType="solid"><fgColor rgb="${argb(o.bg)}"/><bgColor rgb="${argb(o.bg)}"/></patternFill></fill>` : ""}${o.td ? `<border>${side("left", TODAY_C)}${side("right", TODAY_C)}</border>` : ""}</dxf>`;
     if (!cf.has(rng)) cf.set(rng, []); cf.get(rng).push(`<cfRule type="expression" dxfId="${at(dx, x)}" priority="${++pr}" stopIfTrue="1"><formula>${xe(f)}</formula></cfRule>`); };
-  const r = R0, body = `${a1}${R0}:${z1}${R1}`, TD = `TODAY()>=${a1}$5,TODAY()<${a1}$5+$F$2`, BL = `$${BS}${r}<>"",$${MS}${r}=0,OR($${BS}${r}<>$D${r},$${BE}${r}<>$E${r}),${a1}$5+$F$2>$${BS}${r},${a1}$5<=$${BE}${r}`;
-  const useB = S.base && all.some(t => !t.ms && t.bs && t.be), four = (f, o, noB) => { const w = x => f ? f + "," + x : x; if (S.today && useB && !noB) add(body, `AND(${w(TD + "," + BL)})`, Object.assign({ td: 1, bl: 1 }, o)); if (S.today) add(body, `AND(${w(TD)})`, Object.assign({ td: 1 }, o)); if (useB && !noB) add(body, `AND(${w(BL)})`, Object.assign({ bl: 1 }, o)); if (f) add(body, `AND(${f})`, o); };
+  const r = R0, body = `${a1}${R0}:${z1}${R1}`, TD = `TODAY()>=${a1}$5,TODAY()<${a1}$5+$F$2`;
+  /* 12-27 레드팀 K1 · K9: 처음 계획 밑줄은 엑셀 2019에서 막대 위에 안 보이고 지운 줄에는 남아서 그리지 않음 → 「처음보다」 열로 보임 */
+  const four = (f, o) => { if (S.today) add(body, `AND(${f ? f + "," + TD : TD})`, Object.assign({ td: 1 }, o)); if (f) add(body, `AND(${f})`, o); };
   const gbar = `$D${r}<>"",$E${r}<>"",${a1}$5<=$E${r},${a1}$5+$F$2>$D${r}`, grp = rows.some(q => q.grp), cols = Array.from({ length: nC }, (_, i) => i < keys.length ? cm.get(keys[i]) : P[i % P.length]);
-  if (grp) { if (one || who) four(`$${GR}${r}="G",${gbar}`, { bg: GC }, 1); else cols.forEach((c, i) => four(`$${GR}${r}="G",$${K}${r}=${i + 1},${gbar}`, { bg: c }, 1)); }
+  if (grp) { if (one || who) four(`$${GR}${r}="G",${gbar}`, { bg: GC }); else cols.forEach((c, i) => four(`$${GR}${r}="G",$${K}${r}=${i + 1},${gbar}`, { bg: c })); }
   const bar = `$${D0}${r}>0,${a1}$5<=$E${r},${a1}$5+$F$2>$D${r}`;
   cols.forEach((c, i) => { const k = `$${K}${r}=${i + 1}`;
-    four(`$${MS}${r}=1,${k},${a1}$5<=$D${r},${a1}$5+$F$2>$D${r}`, { fc: c }, 1);
+    four(`$${MS}${r}=1,${k},${a1}$5<=$D${r},${a1}$5+$F$2>$D${r}`, { fc: c });
     if (S.pct) four(`${k},${bar},$G${r}>0,${a1}$5<$D${r}+ROUND($${D0}${r}*$G${r},0)`, { bg: c });
     four(`${k},${bar}`, { bg: S.pct ? mix(c, .62) : c }); });
   if (S.hol) four(`$${GR}${r}<>"G",$F$2=1,COUNTIF(공휴일목록,${a1}$5)>0`, { bg: "#FBEEEE" }); if (S.wk) four(`$${GR}${r}<>"G",$F$2=1,WEEKDAY(${a1}$5,2)>5`, { bg: "#F3F1EC" }); four("", {});
@@ -934,12 +935,12 @@ function xlsxFiles() {
   add(`H${R0}:H${R1}`, `OR($H${R0}="늦음",$H${R0}="날짜 확인")`, { fc: "#C23A2B", b: 1 }); add(`I${R0}:I${R1}`, `LEFT($I${R0},1)="+"`, { fc: "#C23A2B", b: 1 });
   /* 둘째 시트: 쓰는 법 · 색 순서 · 공휴일 */
   const s1 = [...out], hol = Object.keys(HOL).filter(x => x.slice(0, 4) >= ds(minS).slice(0, 4)).sort(); out.length = 0;
-  const help = ["쓰는 법", "1. 「일정표」 시트에서 시작일 · 종료일 · 진행률을 고치면 막대 · 일수 · 상태가 따라 바뀝니다.", "2. 새 작업은 아래 빈 줄에 적습니다. 구분을 똑같이 적으면 그 묶음 줄의 기간 · 진행률에도 들어갑니다. 가운데에 끼울 때는 줄 하나를 통째로 복사해 「복사한 셀 삽입」으로 넣습니다(빈 줄 삽입은 셈 칸이 없어 막대가 안 그려짐).", "3. 하루짜리 주요 날짜(◆)는 종료일을 비워 둡니다. 상태가 「날짜 확인」이면 날짜가 글자로 들어갔거나 종료일이 시작일보다 앞입니다.", `4. 노란 칸 「한 칸 = ${step}일」을 1 · 7 · 14 · 28로 바꾸면 차트 눈금이 바뀝니다.`, set ? "5. 차트 첫날은 날짜 칸의 맨 왼쪽 칸(5행)에서 바꿉니다." : "5. 차트는 가장 빠른 시작일이 있는 주의 월요일부터 시작합니다.", "6. 날짜 칸이 모자라면 맨 오른쪽 날짜 열을 통째로 골라 오른쪽으로 끌어 채웁니다.", "7. 우리 회사 휴무일은 왼쪽 공휴일 목록 아래에 이어 적습니다.", `${who ? "담당" : "구분"}을 새로 만들면 「색 순서」 아래에 이름을 적어 색을 정할 수 있습니다.`, `Blog J 일정표 노트에서 만든 파일 · ${ymdw(todayS())}`];
+  const help = ["쓰는 법", "1. 「일정표」 시트에서 시작일 · 종료일 · 진행률을 고치면 막대 · 일수 · 상태가 따라 바뀝니다.", "2. 새 작업은 아래 빈 줄에 적습니다. 구분을 똑같이 적으면 그 묶음 줄의 기간 · 진행률에도 들어갑니다. 가운데에 끼울 때는 줄 하나를 통째로 복사해 「복사한 셀 삽입」으로 넣습니다(빈 줄 삽입은 셈 칸이 없어 막대가 안 그려짐). 다른 표의 줄을 통째로 붙여넣으면 일수 · 상태 · 처음보다 수식이 지워집니다.", "3. 하루짜리 주요 날짜(◆)는 종료일을 비워 둡니다. 상태가 「날짜 확인」이면 날짜가 글자로 들어갔거나 종료일이 시작일보다 앞입니다.", `4. 노란 칸(F2)의 숫자를 1 · 7 · 14 · 28 가운데 하나로 바꾸면 차트 한 칸의 날수가 바뀝니다.`, set ? "5. 차트 첫날은 날짜 칸의 맨 왼쪽 칸(5행)에서 바꿉니다." : "5. 차트는 가장 빠른 시작일이 있는 주의 월요일부터 시작합니다.", "6. 날짜 칸이 모자라면 맨 오른쪽 날짜 열을 통째로 골라 오른쪽으로 끌어 채웁니다.", "7. 우리 회사 휴무일은 왼쪽 공휴일 목록 아래에 이어 적습니다.", "8. 오늘 칸과 「늦음」 · 「진행 중」은 파일을 여는 날에 맞춰 바뀝니다.", "9. 이 표를 앱에 다시 붙여넣으면 처음 계획은 지금 날짜로 새로 잡힙니다.", `${who ? "담당" : "구분"}을 새로 만들면 「색 순서」 아래에 이름을 적어 색을 정할 수 있습니다.`, `Blog J 일정표 노트에서 만든 파일 · ${ymdw(todayS())}`];
   const nr = Math.max(hol.length + 1, one ? 1 : keys.length + 1, help.length);
   for (let i = 0; i < nr; i++) { const h = i === 0; rowX(i + 1, 18, [cell(i + 1, 0, h ? "공휴일 · 휴무일" : hol[i - 1] ? dn(hol[i - 1]) + X0 : "", st({ b: h, nf: h ? "" : DF, h: "left" })), cell(i + 1, 1, h ? "이름" : HOL[hol[i - 1]] || "", st({ b: h })), cell(i + 1, 3, h ? "색 순서" : one ? "" : keys[i - 1] || "", st({ b: h, c: !h && keys[i - 1] && !one ? cm.get(keys[i - 1]) : "" })), cell(i + 1, 5, help[i] || "", st({ b: h }))]); }
   const s2 = out.join(""), NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', XH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', w = (a, b, x, h) => `<col min="${a}" max="${b}" width="${x}" customWidth="1"${h ? ' hidden="1"' : ""}/>`;
-  const nmW = Math.max(18, Math.min(38, Math.max(...rows.map(q => tw(q.grp || q.t.n || "", 2))) + 4)), gW = Math.max(8, Math.min(18, Math.max(...all.map(t => tw(t.g || "", 2))) + 2)), wW = Math.max(9.5, Math.min(18, Math.max(...all.map(t => tw(t.who || "", 2))) + 2));
-  const mg = HN.map((_, i) => `<mergeCell ref="${colL(i)}4:${colL(i)}6"/>`).concat('<mergeCell ref="A2:B2"/>', '<mergeCell ref="D2:E2"/>', '<mergeCell ref="F2:G2"/>');
+  const nmW = Math.max(18, Math.min(38, Math.max(...rows.map(q => tw(q.grp || q.t.n || "", 2))) + 4)), gW = Math.max(8, Math.min(18, Math.max(...all.map(t => tw(t.g || "", 2))) + 2)), wW = Math.max(12, Math.min(18, Math.max(...all.map(t => tw(t.who || "", 2))) + 2));
+  const mg = HN.map((_, i) => `<mergeCell ref="${colL(i)}4:${colL(i)}6"/>`).concat('<mergeCell ref="A2:B2"/>', '<mergeCell ref="D2:E2"/>');
   const sheet1 = `${XH}<worksheet ${NS}><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"><pane xSplit="2" ySplit="6" topLeftCell="C7" activePane="bottomRight" state="frozen"/><selection pane="bottomRight" activeCell="D${R0}" sqref="D${R0}"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${w(1, 1, gW)}${w(2, 2, nmW)}${w(3, 3, wW)}${w(4, 5, 15.5)}${w(6, 6, S.biz ? 9.5 : 7)}${w(7, 7, 8)}${w(8, 9, 10)}${w(10, 19, 6, 1)}${w(T0 + 1, T0 + N, 2.9)}</cols><sheetData>${s1.join("")}</sheetData><mergeCells count="${mg.length}">${mg.join("")}</mergeCells>${[...cf].map(([k, L]) => `<conditionalFormatting sqref="${k}">${L.join("")}</conditionalFormatting>`).join("")}<dataValidations count="3"><dataValidation type="list" allowBlank="0" showErrorMessage="1" errorTitle="한 칸 = 며칠" error="1 · 7 · 14 · 28 가운데 골라 주세요" sqref="F2"><formula1>"1,7,14,28"</formula1></dataValidation><dataValidation type="decimal" operator="between" allowBlank="1" showErrorMessage="1" errorTitle="진행률" error="0% ~ 100% 사이로 적어 주세요" sqref="G${R0}:G${R1}"><formula1>0</formula1><formula2>1</formula2></dataValidation><dataValidation type="date" operator="greaterThan" allowBlank="1" showErrorMessage="1" errorTitle="날짜" error="2026-01-01처럼 날짜로 적어 주세요" sqref="D${R0}:E${R1}"><formula1>20000</formula1></dataValidation></dataValidations><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
   const sheet2 = `${XH}<worksheet ${NS}><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${w(1, 1, 17)}${w(2, 2, 16)}${w(3, 3, 3)}${w(4, 4, 18)}${w(5, 5, 3)}${w(6, 6, 90)}</cols><sheetData>${s2}</sheetData></worksheet>`;
   const styles = `${XH}<styleSheet ${NS}><numFmts count="${nfs.length}">${nfs.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xe(f)}"/>`).join("")}</numFmts><fonts count="${fonts.length}">${fonts.join("")}</fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="${bords.length}">${bords.join("")}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="${dx.length}">${dx.join("")}</dxfs></styleSheet>`;
@@ -1211,7 +1212,7 @@ function tabOut(p, box) {
   <h4>보이는 것</h4><div class="row">${chipT("wk", "주말")}${chipT("hol", "공휴일")}${chipT("today", "오늘 선")}${chipT("pct", "진행률")}${chipT("base", "처음 계획선")}${chipT("cDur", "일수 칸")}</div>
   <h4>색</h4><div class="row">${Object.entries(PALN).map(([k, n]) => chipK("pal", k, n)).join("")}</div><div class="row">${chipK("colorBy", "grp", "묶음별")}${chipK("colorBy", "who", "담당별")}${chipK("colorBy", "one", "한 색")}</div>
   <h4>글자 · 막대</h4><div class="row">${chipK("fs", "s", "작게")}${chipK("fs", "m", "보통")}${chipK("fs", "l", "크게")}${chipK("shape", "round", "둥근 막대")}${chipK("shape", "sq", "네모 막대")}</div>
-  <h4>내보내기</h4><div class="row"><button class="btn go" data-a="xCopy">${svg(IC.copy)}그림 복사 (PPT · 카톡)</button><button class="btn" data-a="xPng">${svg(IC.img)}그림 파일 받기</button></div><div class="row"><button class="btn" data-a="xPrint">${svg(IC.print)}A4 가로 인쇄 · PDF</button><button class="btn" data-a="xXlsx">${svg(IC.xl)}엑셀로 받기</button><button class="btn" data-a="xTsv">표 복사</button></div><p class="hint">엑셀에서 날짜 · 진행률을 고치면 막대도 따라 바뀌어요. 앱에서 본 모양 그대로 보고서에 넣을 때는 「그림 복사」를 쓰세요.</p>
+  <h4>내보내기</h4><div class="row"><button class="btn go" data-a="xCopy">${svg(IC.copy)}그림 복사 (PPT · 카톡)</button><button class="btn" data-a="xPng">${svg(IC.img)}그림 파일 받기</button></div><div class="row"><button class="btn" data-a="xPrint">${svg(IC.print)}A4 가로 인쇄 · PDF</button><button class="btn" data-a="xXlsx">${svg(IC.xl)}엑셀로 받기</button><button class="btn" data-a="xTsv">표 복사</button></div><p class="hint">엑셀에서 날짜 · 진행률을 고치면 막대도 따라 바뀌어요. 처음 계획선은 엑셀에서 「처음보다」 칸으로 보여요. 앱에서 본 모양 그대로 보고서에 넣을 때는 「그림 복사」를 쓰세요.</p>
   <h4>일정표 관리</h4><div class="row"><button class="btn sm" data-a="dup">복사해서 새 일정표</button><button class="btn sm" data-a="finish">${p.done ? "다시 진행 중으로" : "끝난 일정표로 옮기기"}</button><button class="btn sm red" data-a="delProj">이 일정표 지우기</button></div>
   </div><div><div class="desk"><div class="paper" id="opv"></div></div><p class="hint">내보내는 그림 미리보기 — 제목 · 범례가 함께 들어가요. 인쇄는 「실제 크기(100%)」 · A4 가로로.</p></div></div>`;
   paintOut();

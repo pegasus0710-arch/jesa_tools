@@ -248,8 +248,8 @@ if(post&&root2){
   var hero=$('#cpHero'),hf=kids().filter(function(e){return txt(e)||$('img',e)||e.tagName==='IMG';}).slice(0,3).filter(function(e){return $$('img',e).length===1&&!/grid|table/i.test(e.className+e.tagName)&&(e.tagName==='FIGURE'||!txt(e));})[0];
   if(hf&&hero){hero.appendChild(hf);hero.hidden=false;var hi=$('img',hf);hi.removeAttribute('width');hi.removeAttribute('height');B.classList.add('cp-has-hero');}
   if(BLOCKS){
-    kids().filter(function(e){return txt(e);}).slice(0,3).some(function(e){if(/^(P|DIV|H[2-4])$/.test(e.tagName)&&LINE.test(txt(e))){F=facts(txt(e));e.remove();return true;}});
-    $$('table',root2).some(function(t){var c0=t.rows[0]&&t.rows[0].cells[0],hd=txt(c0);if(!/^재료(\s*[(（].*[)）])?$/.test(hd)||t.rows.length<2)return false;
+    kids().filter(function(e){return txt(e);}).slice(0,3).some(function(e){if(/^(P|DIV|H[2-4])$/.test(e.tagName)&&LINE.test(txt(e))&&/\d/.test(txt(e))){F=facts(txt(e));e.remove();return true;}});
+    $$('table',root2).some(function(t){var c0=t.rows[0]&&t.rows[0].cells[0],hd=txt(c0);if(!/^재료(\s*[(（].*[)）])?$/.test(hd)||t.rows.length<2||[].some.call(t.rows,function(r){return r.cells.length>2;}))return false; /* 3칸이 넘는 표는 보통 표로 둠 */
       var g={n:'재료',l:[]};ING=[g];if(!F.serv){var hm=(hd+' '+txt(t.rows[0].cells[1])).match(/(\d+)\s*인분/);if(hm)F.serv=+hm[1];}
       [].slice.call(t.rows).slice(1).forEach(function(r){var a=txt(r.cells[0]),b=txt(r.cells[1]);if(!a)return;
         if((!b||/^(양|분량)$/.test(b))&&/(양념|양념장|소스|육수|국물|고명|반죽|토핑|드레싱|곁들임|속재료|밑간|재료)$/.test(a)){g={n:a,l:[]};ING.push(g);return;}

@@ -251,6 +251,7 @@ if(ct&&page){
     var tabs2=$$('table',root);
     /* 판정 표: 글 맨 앞 4덩이 안, 어느 줄이든 첫 칸 「점수」 */
     tabs2.some(function(t){var h=hostOf(t),top=[].slice.call(root.children).slice(0,4);if(top.indexOf(h)<0&&!top.some(function(x){return x.contains(h);}))return false;
+      if([].some.call(t.rows,function(r){return r.cells.length>2;}))return false; /* 3칸이 넘는 비교표는 보통 표로 둠 */
       var o={det:[]};own=[];etc=[];[].slice.call(t.rows).forEach(function(r){if(r.cells.length<2)return;var k=kname((r.cells[0].textContent||'').trim()),v=r.cells[1];
         if(/^(점수|판정|이런분께|좋은점|아쉬운점|가격)$/.test(k))o[k]=v;
         else{var n=(v.textContent||'').trim();if(/^\d{1,2}(\.\d)?\s*(점|\/\s*10)?$/.test(n)&&parseFloat(n)<=10)o.det.push([r.cells[0].textContent.trim(),parseFloat(n)]);else if(k&&n)(/^(구매|협찬|광고|제공)$/.test(k)?own:etc).push([r.cells[0].textContent.trim(),n]);}});
@@ -259,7 +260,7 @@ if(ct&&page){
         good:o['좋은점']?lines(o['좋은점']):[],bad:o['아쉬운점']?lines(o['아쉬운점']):[],price:o['가격']?o['가격'].textContent.trim():'',det:o.det};
       h.hidden=true;h.classList.add('pj-vdsrc');return true;});
     tabs2.forEach(function(t){var f=first(t);
-      if(!spec.length&&/^사양(\s*요약)?$/.test(f)){[].slice.call(t.rows).slice(1).forEach(function(r){if(r.cells.length>=2){var a=r.cells[0].textContent.trim(),b=r.cells[1].textContent.trim();if(a&&b)spec.push([a,b]);}});
+      if(!spec.length&&/^사양(\s*요약)?$/.test(f)&&![].some.call(t.rows,function(r){return r.cells.length>2;})){[].slice.call(t.rows).slice(1).forEach(function(r){if(r.cells.length>=2){var a=r.cells[0].textContent.trim(),b=r.cells[1].textContent.trim();if(a&&b)spec.push([a,b]);}});
         if(spec.length){var h=hostOf(t);h.hidden=true;h.classList.add('pj-specsrc');}}
       else if(!cmp&&f==='제품'&&t.rows.length>2){cmp=t;t.classList.add('pj-cmp');[].slice.call(t.rows).slice(1).forEach(function(r){if(/이\s*글/.test(r.cells[0]&&r.cells[0].textContent))r.classList.add('pj-cmp-me');});}});
   }

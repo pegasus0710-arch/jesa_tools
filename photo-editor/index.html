@@ -14,13 +14,13 @@ var st=matchMedia("(display-mode: standalone)").matches||navigator.standalone,bi
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();bip=e;});
 function guide(){var g=document.getElementById("bjinstg");if(g){g.style.display=g.style.display==="none"?"block":"none";return;}
 g=document.createElement("div");g.id="bjinstg";
-g.style.cssText="position:fixed;right:18px;bottom:74px;z-index:9999;width:330px;max-width:calc(100vw - 36px);box-sizing:border-box;background:#ffffff;color:#14202b;border-radius:16px;padding:16px 18px;font:14px/1.65 sans-serif;box-shadow:4px 8px 22px rgba(40,44,60,.3)";
+g.style.cssText="position:fixed;right:18px;bottom:74px;z-index:36;width:330px;max-width:calc(100vw - 36px);box-sizing:border-box;background:#ffffff;color:#14202b;border-radius:16px;padding:16px 18px;font:14px/1.65 sans-serif;box-shadow:4px 8px 22px rgba(40,44,60,.3)";
 g.innerHTML='<b style="font-size:15px">PC에 앱으로 설치하기</b><div style="color:#5f6b7a;margin-top:6px">크롬 · 엣지 <b style="color:#14202b">주소창 오른쪽 설치 아이콘</b>(모니터 + 아래 화살표)을 누르거나,<br>오른쪽 위 <b style="color:#14202b">⋮ 메뉴 → 전송, 저장 및 공유 → 「이미지 편집기」 설치</b>를 누르세요.<br>이미 설치했다면 바탕화면 · 시작 메뉴의 <b style="color:#14202b">이미지 편집기</b>로 여세요.</div><a href="https://luvbong.tistory.com/790" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;color:#0b3d4a;font-weight:700">설치 · 삭제 방법 자세히 ›</a>';
 document.body.appendChild(g);}
 document.addEventListener("DOMContentLoaded",function(){if(st||m)return;
 var x=document.createElement("button");x.id="bjinst";x.type="button";x.title="PC에 앱으로 설치 — 바탕화면 · 시작 메뉴 아이콘으로 바로 열려요";
 x.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v4h15v-4"/></svg><span>PC에 앱으로 설치</span><i aria-label="닫기">×</i>';
-x.style.cssText="position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:11px 12px 11px 15px;background:#0b3d4a;color:#fff;font:700 14px/1 sans-serif;box-shadow:4px 6px 14px rgba(40,44,60,.35);cursor:pointer";
+x.style.cssText="position:fixed;right:18px;bottom:18px;z-index:35;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:11px 12px 11px 15px;background:#0b3d4a;color:#fff;font:700 14px/1 sans-serif;box-shadow:4px 6px 14px rgba(40,44,60,.35);cursor:pointer";
 x.querySelector("i").style.cssText="font-style:normal;font-size:18px;opacity:.7;margin-left:4px;padding:0 4px";
 x.addEventListener("click",function(ev){if(ev.target.tagName==="I"){x.style.display="none";var g=document.getElementById("bjinstg");if(g)g.style.display="none";return;}
  if(bip){bip.prompt();bip.userChoice.then(function(r){if(r&&r.outcome==="accepted")x.style.display="none";bip=null;});}else guide();});
@@ -28,7 +28,7 @@ document.body.appendChild(x);
 /* 10-28 제이: 오른쪽 아래 단추는 잘 안 보임 → 설치 안 하고 쓸 때는 맨 위 안내 띠(닫으면 이 브라우저에서는 오른쪽 아래 단추만) */
 var off=false;try{off=localStorage.getItem("bjedit:instbar")==="off";}catch(e){}
 if(!off){x.style.display="none";var bar=document.createElement("div");bar.id="bjinstbar";
-bar.style.cssText="position:relative;z-index:9998;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,calc((100vw - 1320px)/2));background:#0b3d4a;color:#fff;font:600 14.5px/1.5 sans-serif";
+bar.style.cssText="position:relative;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,calc((100vw - 1320px)/2));background:#0b3d4a;color:#fff;font:600 14.5px/1.5 sans-serif";
 bar.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e07a4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 3.5v11"/><path d="M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v4h15v-4"/></svg><span style="flex:1;min-width:220px">이미지 편집기를 <b style="color:#ffd9b0">PC에 앱으로 설치</b>하면 바탕화면 · 시작 메뉴 아이콘으로 바로 열려요. 가입 없이 무료이고, 인터넷이 되면 늘 새 버전으로 열려요.</span><button type="button" data-a="i" style="border:0;border-radius:10px;padding:9px 16px;background:#ffffff;color:#14202b;font:800 14px/1 sans-serif;cursor:pointer">PC에 앱으로 설치</button><button type="button" data-a="x" aria-label="안내 닫기" title="닫기 — 다음에는 오른쪽 아래 단추로" style="border:0;background:transparent;color:#fff;opacity:.75;font:400 22px/1 sans-serif;cursor:pointer;padding:2px 6px">×</button>';
 bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
  if(b.getAttribute("data-a")==="x"){bar.remove();try{localStorage.setItem("bjedit:instbar","off");}catch(e){}x.style.display="flex";return;}
@@ -1044,7 +1044,7 @@ input[type=text]:not(.inp):focus,input[type=number]:not(.inp):focus{box-shadow:i
   window.BJBACK = { init(o) { if (o) { if (o.ov) C.ov = C.ov.concat(o.ov); if (o.btn) Object.assign(C.btn, o.btn); if (o.hook) C.hook = o.hook; if (o.views) { C.views = o.views; VS.length = 0; track(); } } }, arm, say, ask };
 })();
 
-BJBACK.init({ ov: [".ov"], hook: () => (typeof window.__peBack === "function" ? window.__peBack() : false) });
+BJBACK.init({ ov: [".ov", ".cw", ".bigf"], hook: () => (typeof window.__peBack === "function" ? window.__peBack() : false) });
 </script>
 <style id="bjsea">/* ── Blog J 모래 · 바다 · 하늘 · 구름 (2026-11-10) — 공통 머리띠 색 ── */
 :root{--sea-band:#0b3d4a;--sea-band-t:#ffffff;--sea-band-s:#cfe3e6;--sea:#0c737d;--sunset:#e07a4f}
@@ -1070,7 +1070,7 @@ BJBACK.init({ ov: [".ov"], hook: () => (typeof window.__peBack === "function" ? 
 </script>
 <script>
 /* ══════════ 이미지 편집기 v2.0 — core ══════════ */
-const APP_VER = "2.0";
+const APP_VER = "2.0", BUILD = "2026-12-28(월)";
 const { h, render } = preact;
 const { useState, useEffect, useRef, useMemo } = preactHooks;
 const html = htm.bind(h);
@@ -1184,8 +1184,14 @@ const save = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); 
 const MIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 /* 이 브라우저가 WEBP로 저장할 수 있는지 (아이폰 사파리 등 일부는 불가) */
 const WEBP_OK = (() => { try { const c = document.createElement("canvas"); c.width = c.height = 2; return c.toDataURL("image/webp").indexOf("data:image/webp") === 0; } catch (e) { return false; } })();
-const MAX_PIXELS = 16000000; // 아이폰 사파리 캔버스 한도 대비
+/* 저장 때 다루는 최대 화소: PC는 6,400만(4,800만 · 6,100만 화소 카메라까지 원래 크기), 휴대폰 · 태블릿은 메모리 한도 때문에 낮게 */
+const PC = !(/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+const MAX_PIXELS = PC ? 64000000 : 16000000;
+/* 한도를 넘어 줄여 저장하는 사진 안내: "12000×9000 → 9237×6928" */
+const shrunk = (it, max) => { const n = (it.w || 0) * (it.h || 0); if (!n || n <= max) return ""; const k = Math.sqrt(max / n); return `${it.w}×${it.h} → ${Math.round(it.w * k)}×${Math.round(it.h * k)}`; };
 
+const whenAt = t => { const d = new Date(t), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}(${"일월화수목금토"[d.getDay()]}) ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const HEIC_MSG = "HEIC는 JPG로 바꾸면 넣을 수 있어요. 아이폰은 설정 › 카메라 › 포맷에서 「높은 호환성」을 고르면 처음부터 JPG로 찍혀요.";
 const fmtBytes = b => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(b < 10240 ? 1 : 0) + " KB" : (b / 1048576).toFixed(2) + " MB";
 const baseName = n => n.replace(/\.[^.]+$/, "");
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -1200,11 +1206,11 @@ function cropRatio(s) {
 }
 const ratioKey = r => r ? r.toFixed(5) : "none";
 
-/* 제출 규격 — 공식 안내에서 확인한 값만 (확인일 2026-09-28). 기관 공고가 바뀔 수 있어 제출 전 확인 안내 */
+/* 제출 규격 — 공식 안내에서 확인한 값만 (확인일 2026-12-28(월)). 기관 공고가 바뀔 수 있어 제출 전 확인 안내 */
 const PRESETS = [
-  { id: "gosi", label: "공무원 채용시험 원서", w: 137, h: 177, kb: 350, src: "사이버국가고시센터 응시원서 안내 — 3.5×4.5cm(137×177px) 기준, 350KB 미만, JPG·PNG" },
+  { id: "gosi", label: "공무원 채용시험 원서", w: 137, h: 177, kb: 350, src: "국가공무원 채용시스템(gongmuwon.gosi.kr) 응시원서 안내 — 3.5×4.5cm(137×177px) 기준, 350KB 미만, JPG·PNG" },
   { id: "kpc", label: "KPC자격 원서 (ITQ 등)", w: 180, h: 240, kb: 500, src: "KPC자격 원서 사진 규정 — 3×4cm, 가로 115~235·세로 150~315px, 500KB 이하" },
-  { id: "passport", label: "여권 규격 원서 사진", w: 413, h: 531, kb: 500, src: "교육청 검정고시 응시원서 안내 — 여권 규격 413×531px 권장, 500KB 이하, JPG" },
+  { id: "passport", label: "수능 원서 · 여권 규격 사진", w: 413, h: 531, kb: 500, src: "2026학년도 수능 원서 사진 규정(울산교육청 안내) — 413×531px 권장, 가로 395~431 · 세로 507~550px만 됨, 500KB 이하, JPG" },
   { id: "id35", label: "3.5×4.5cm 증명사진 파일", w: 413, h: 531, kb: 0, src: "3.5×4.5cm를 300dpi로 환산한 크기 (기관 규격이 아닌 일반 환산값)" },
   { id: "id34", label: "3×4cm 반명함 파일", w: 354, h: 472, kb: 0, src: "3×4cm를 300dpi로 환산한 크기 (기관 규격이 아닌 일반 환산값)" },
 ];
@@ -1245,6 +1251,13 @@ async function decode(file) {
   });
 }
 
+/* 움직이는 사진인가: GIF 두 장면 이상 · WEBP(VP8X 움직임 표시) · PNG(acTL 칸) */
+async function isAnim(f) { const b = new Uint8Array(await f.arrayBuffer()), T = (o, t) => [...t].every((c, i) => b[o + i] === c.charCodeAt(0));
+  if (f.type === "image/webp") return T(12, "VP8X") && !!(b[20] & 2);
+  if (f.type === "image/png") { for (let i = 8; i + 12 <= b.length;) { if (T(i + 4, "acTL")) return true; if (T(i + 4, "IDAT")) return false; i += 12 + ((b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]) >>> 0); } return false; }
+  let n = 0; if (f.type === "image/gif") for (let i = 0; i < b.length - 2 && n < 2; i++) if (b[i] === 0x21 && b[i + 1] === 0xF9 && b[i + 2] === 0x04) n++; return n > 1; }
+async function hasAlpha(f) { const s = await decode(f), k = Math.min(1, 200 / Math.max(s.width, s.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(s.width * k)); c.height = Math.max(1, Math.round(s.height * k)); const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(s, 0, 0, c.width, c.height); if (s.close) s.close();
+  const d = x.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true; return false; }
 /* 회전·반전을 적용한 기준 캔버스 (너무 크면 미리 줄임) */
 function baseCanvas(src, rot, flip, maxPx = MAX_PIXELS) {
   let w = src.width, h = src.height, k = 1;
@@ -1344,8 +1357,10 @@ async function processOne(item, s, logo) {
   const edited = (item.rot || 0) % 360 || item.flip || r || (s.wm && s.wm.on) || s.size === "exact";
   const targetMode = s.qMode === "target" && MODE !== "resize" && MODE !== "crop" && MODE !== "watermark";
   const tBytes = Math.max(10, +s.target || 300) * 1024;
-  if (targetMode && !edited && Math.round(W) === w0 && Math.round(H) === h0 && file.size <= tBytes)
-    return { blob: await stripMeta(file), w: w0, h: h0, type: file.type, name: file.name, keptOriginal: true, underTarget: true, w0, h0 };
+  /* 이미 목표보다 작으면 그대로 — 단, 사진 정보를 지울 수 있을 때만(못 지우면 아래에서 다시 그려 저장) */
+  const asIs = targetMode && !edited && (s.size === "keep" || (Math.round(W) === w0 && Math.round(H) === h0)) && file.size <= tBytes ? await stripMeta(file) : null;
+  if (asIs)
+    return { blob: asIs, w: w0, h: h0, type: file.type, name: file.name, keptOriginal: true, underTarget: true, w0, h0 };
   const renderAt = k => {
     const w = Math.max(1, Math.round(W * k)), hh = Math.max(1, Math.round(H * k));
     const c = document.createElement("canvas"); c.width = w; c.height = hh; const x = c.getContext("2d");
@@ -1378,37 +1393,65 @@ async function processOne(item, s, logo) {
     res = { blob: await toBlob(c, type, type === "image/png" ? undefined : Math.max(0.3, Math.min(1, (+s.quality || 85) / 100))), w: c.width, h: c.height };
   }
   let keptOriginal = false;
-  if (!edited && type === file.type && res.w === w0 && res.h === h0 && res.blob.size >= file.size) { res = { ...res, blob: await stripMeta(file) }; keptOriginal = true; }
+  if (!edited && type === file.type && res.w === w0 && res.h === h0 && res.blob.size >= file.size) { const k0 = await stripMeta(file); if (k0) { res = { ...res, blob: k0 }; keptOriginal = true; } }
   const t = keptOriginal ? file.type : (MIME[res.blob.type] ? res.blob.type : type);   // 실제로 만들어진 형식 기준으로 이름 짓기
   return { blob: res.blob, w: res.w, h: res.h, type: t, name: keptOriginal ? file.name : baseName(file.name) + "_변환." + (MIME[t] || "png"),
     over: !!res.over, keptOriginal, scaled: targetMode && res.w < Math.round(W), w0, h0 };
 }
 
-/* 원본을 그대로 쓰는 JPG도 위치(GPS)·카메라 정보를 지움 — 화질 손실 없이(다시 압축하지 않음), 사진 방향 정보만 남김 */
+/* 원본을 그대로 쓰는 사진에서 위치(GPS) · 카메라 정보를 지움 — 다시 압축하지 않음.
+   JPG · WEBP · PNG · GIF를 조각(칸) 단위로 읽어 그림에 필요한 것만 남김. 모르는 꼴이거나 방향 정보를 옮길 수 없으면 null → 부른 쪽에서 다시 그려 저장 */
 async function stripMeta(file) { try {
-  if (!/jpe?g/i.test(file.type)) return file;
-  const b = new Uint8Array(await file.arrayBuffer()); if (b[0] !== 0xFF || b[1] !== 0xD8) return file;
-  const out = [b.subarray(0, 2)]; let i = 2, orient = 1, changed = false;
-  while (i + 4 <= b.length) {
-    if (b[i] !== 0xFF) return file;
-    const m = b[i + 1]; if (m === 0xDA) { out.push(b.subarray(i)); break; }
-    const len = (b[i + 2] << 8) | b[i + 3]; const seg = b.subarray(i, i + 2 + len);
-    if (m === 0xE1) {
-      if (len > 14 && seg[4] === 0x45 && seg[5] === 0x78 && seg[6] === 0x69 && seg[7] === 0x66) {
-        const t = 10, le = seg[t] === 0x49;
-        const u16 = o => le ? seg[t + o] | (seg[t + o + 1] << 8) : (seg[t + o] << 8) | seg[t + o + 1];
-        const u32 = o => le ? (seg[t + o] | (seg[t + o + 1] << 8) | (seg[t + o + 2] << 16) | (seg[t + o + 3] << 24)) >>> 0 : ((seg[t + o] << 24) | (seg[t + o + 1] << 16) | (seg[t + o + 2] << 8) | seg[t + o + 3]) >>> 0;
-        const ifd = u32(4), n = u16(ifd);
-        for (let k = 0; k < n; k++) { const e = ifd + 2 + k * 12; if (u16(e) === 0x0112) { orient = u16(e + 8); break; } }
-      }
-      changed = true;
-    } else if (m === 0xED) { changed = true; } else out.push(seg);
-    i += 2 + len;
+  const b = new Uint8Array(await file.arrayBuffer()), tag = (o, n = 4) => String.fromCharCode(...b.subarray(o, o + n)), t = (file.type || "").toLowerCase();
+  if (t === "image/bmp") return file;   /* 사진 정보 칸이 없는 형식 */
+  /* EXIF 칸에서 방향만 읽음 (없으면 1, 못 읽으면 0) */
+  const orientOf = (d, p) => { try { const le = d[p] === 0x49, u16 = o => le ? d[p + o] | (d[p + o + 1] << 8) : (d[p + o] << 8) | d[p + o + 1], u32 = o => (le ? d[p + o] | (d[p + o + 1] << 8) | (d[p + o + 2] << 16) | (d[p + o + 3] << 24) : (d[p + o] << 24) | (d[p + o + 1] << 16) | (d[p + o + 2] << 8) | d[p + o + 3]) >>> 0;
+    if (!((d[p] === 0x49 && d[p + 1] === 0x49) || (d[p] === 0x4D && d[p + 1] === 0x4D))) return 0; const f = u32(4), n = u16(f); if (p + f + 2 + n * 12 > d.length) return 0;
+    for (let k = 0; k < n; k++) { const e = f + 2 + k * 12; if (u16(e) === 0x0112) return u16(e + 8) || 1; } return 1; } catch (e) { return 0; } };
+  if (/^image\/(jpeg|jpg|pjpeg)$/.test(t)) {
+    if (b[0] !== 0xFF || b[1] !== 0xD8) return null;
+    const out = [b.subarray(0, 2)]; let i = 2, orient = 1, end = false;
+    while (i < b.length) {
+      if (b[i] !== 0xFF) return null;
+      while (b[i + 1] === 0xFF) i++;   /* 채움 바이트 */
+      const m = b[i + 1]; if (m === undefined) return null;
+      if (m === 0xD9) { out.push(b.subarray(i, i + 2)); end = true; break; }   /* 그림 끝 — 뒤에 붙은 것(움직이는 사진의 영상 · 두 번째 사진)은 버림 */
+      if (m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+      const len = (b[i + 2] << 8) | b[i + 3], next = i + 2 + len; if (len < 2 || next > b.length) return null;
+      if (m === 0xDA) { let j = next; while (j + 1 < b.length && !(b[j] === 0xFF && b[j + 1] !== 0 && b[j + 1] !== 0xFF && !(b[j + 1] >= 0xD0 && b[j + 1] <= 0xD7))) j++; if (j + 1 >= b.length) return null; out.push(b.subarray(i, j)); i = j; continue; }
+      if (m === 0xE1) { if (tag(i + 4) === "Exif") { orient = orientOf(b, i + 10); if (!orient) return null; } }
+      else if (m === 0xE0 || m === 0xEE || (m === 0xE2 && tag(i + 4, 11) === "ICC_PROFILE") || !((m >= 0xE0 && m <= 0xEF) || m === 0xFE)) out.push(b.subarray(i, next));   /* 색 정보(ICC) · 그림에 필요한 칸만 */
+      i = next;
+    }
+    if (!end) return null;
+    if (orient > 1 && orient <= 8) out.splice(1, 0, new Uint8Array([0xFF,0xE1,0x00,0x22,0x45,0x78,0x69,0x66,0,0,0x4D,0x4D,0,0x2A,0,0,0,8,0,1,0x01,0x12,0,3,0,0,0,1,0,orient,0,0,0,0,0,0]));
+    return new Blob(out, { type: "image/jpeg" });
   }
-  if (!changed) return file;
-  if (orient > 1 && orient <= 8) out.splice(1, 0, new Uint8Array([0xFF,0xE1,0x00,0x22,0x45,0x78,0x69,0x66,0,0,0x4D,0x4D,0,0x2A,0,0,0,8,0,1,0x01,0x12,0,3,0,0,0,1,0,orient,0,0,0,0,0,0]));
-  return new Blob(out, { type: "image/jpeg" });
-} catch (e) { return file; } }
+  if (t === "image/webp") {
+    if (tag(0) !== "RIFF" || tag(8) !== "WEBP") return null; const dv = new DataView(b.buffer), out = []; let i = 12, n = 4;
+    while (i + 8 <= b.length) { const id = tag(i), len = dv.getUint32(i + 4, true), next = i + 8 + len + (len & 1); if (i + 8 + len > b.length) return null;
+      if (id === "EXIF") { const o = orientOf(b, i + 8 + (tag(i + 8) === "Exif" ? 6 : 0)); if (o !== 1) return null; }
+      else if (["VP8 ", "VP8L", "VP8X", "ALPH", "ANIM", "ANMF", "ICCP"].includes(id)) { const c = b.slice(i, next); if (id === "VP8X") c[8] &= ~0x0C; out.push(c); n += c.length; }
+      i = next; }
+    const h = new Uint8Array(12); h.set(b.subarray(0, 4)); new DataView(h.buffer).setUint32(4, n, true); h.set(b.subarray(8, 12), 8); return out.length ? new Blob([h, ...out], { type: "image/webp" }) : null;
+  }
+  if (t === "image/png") {
+    if (b[0] !== 0x89 || tag(1, 3) !== "PNG") return null; const dv = new DataView(b.buffer), out = [b.subarray(0, 8)]; let i = 8, end = false;
+    while (i + 12 <= b.length && !end) { const len = dv.getUint32(i), id = tag(i + 4), next = i + 12 + len; if (next > b.length) return null;
+      if (id === "eXIf") { if (orientOf(b, i + 8) !== 1) return null; }
+      else if (["IHDR", "PLTE", "IDAT", "IEND", "tRNS", "gAMA", "cHRM", "sRGB", "iCCP", "cICP", "sBIT", "bKGD", "pHYs", "hIST", "sPLT", "acTL", "fcTL", "fdAT"].includes(id)) out.push(b.subarray(i, next));
+      end = id === "IEND"; i = next; }
+    return end ? new Blob(out, { type: "image/png" }) : null;
+  }
+  if (t === "image/gif") {
+    if (tag(0, 3) !== "GIF") return null; let i = 13 + (b[10] & 0x80 ? 3 * (2 << (b[10] & 7)) : 0); const out = [b.subarray(0, i)], sub = o => { while (o < b.length && b[o]) o += b[o] + 1; return o + 1; };
+    while (i < b.length) { const k = b[i]; if (k === 0x3B) { out.push(b.subarray(i, i + 1)); return new Blob(out, { type: "image/gif" }); }
+      let e; if (k === 0x21) { e = sub(i + 2); const l = b[i + 1]; if (l === 0xF9 || l === 0x01 || (l === 0xFF && /^(NETSCAPE|ANIMEXTS)/.test(tag(i + 3, 8)))) out.push(b.subarray(i, e)); }
+      else if (k === 0x2C) { e = sub(i + 10 + (b[i + 9] & 0x80 ? 3 * (2 << (b[i + 9] & 7)) : 0) + 1); out.push(b.subarray(i, e)); } else return null;
+      if (e > b.length) return null; i = e; }
+  }
+  return null;
+} catch (e) { return null; } }
 /* ── zip (무압축, UTF-8 파일명) ── */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -1471,7 +1514,7 @@ function PresetStep({ s, up, n }) {
   const p = presetOf(s.preset);
   return html`<${Step} n=${n} title="어디에 제출하나요?" sub="규격을 고르면 크기·용량·형식을 한 번에 맞춥니다">
     <div class="presets">${PRESETS.map(x => html`<button class=${"pr " + (s.preset === x.id ? "on" : "")} onClick=${() => up("preset", x.id)}><b>${x.label}</b><span>${x.w}×${x.h}px${x.kb ? " · " + x.kb + "KB " + (x.id === "gosi" ? "미만" : "이하") : ""}</span></button>`)}</div>
-    <div class="note">${h(Icon, { name: "info", size: 14 })} <b>근거</b>: ${p.src}. 기관 공고는 바뀔 수 있으니 <b>제출 전 해당 공고를 꼭 확인</b>하세요. (확인일 2026-09-28)</div>
+    <div class="note">${h(Icon, { name: "info", size: 14 })} <b>근거</b>: ${p.src}. 기관 공고는 바뀔 수 있으니 <b>제출 전 해당 공고를 꼭 확인</b>하세요. (확인일 2026-12-28(월))</div>
     <p class="hint">얼굴이 가운데 오도록 <b>미리보기에서 네모를 끌어</b> 위치를 맞춘 뒤 변환하세요. 배경·표정 같은 촬영 기준은 이 도구가 바꾸지 않습니다.</p>
   </${Step}>`;
 }
@@ -1487,7 +1530,7 @@ function SizeStep({ s, up, n, upMany }) {
     <${Seg} value=${segVal} options=${opts} onChange=${onSeg} />
     ${s.submit && html`<div class="pbox"><div class="pbox-h">${h(Icon, { name: "idcard", size: 16 })} <b>어디에 제출하나요?</b><span>증명사진 · 원서 사진</span></div>
       <div class="presets">${PRESETS.map(x => html`<button class=${"pr " + (cur.id === x.id ? "on" : "")} onClick=${() => applyPreset(x)}><b>${x.label}</b><span>${x.w}×${x.h}px${x.kb ? " · " + x.kb + "KB " + (x.id === "gosi" ? "미만" : "이하") : ""}</span></button>`)}</div>
-      <div class="note">${h(Icon, { name: "info", size: 14 })} <b>근거</b>: ${cur.src}. 제출 전 해당 공고를 꼭 확인하세요. (확인일 2026-09-28) 얼굴 위치는 미리보기의 네모를 끌어 맞추세요.</div></div>`}
+      <div class="note">${h(Icon, { name: "info", size: 14 })} <b>근거</b>: ${cur.src}. 제출 전 해당 공고를 꼭 확인하세요. (확인일 2026-12-28(월)) 얼굴 위치는 미리보기의 네모를 끌어 맞추세요.</div></div>`}
     ${!s.submit && s.size === "long" && html`<label class="f">긴 변 (px) <span class="muted">가로·세로 중 긴 쪽</span></label><input type="number" inputmode="numeric" min="16" max="10000" value=${s.long} onInput=${e => up("long", +e.target.value || 0)} />
       <${Chips} value=${s.long} list=${[[800, "800 블로그"], [1280, "1280"], [1920, "1920 FHD"], [2560, "2560"]]} onPick=${v => up("long", v)} unit="px" />`}
     ${!s.submit && s.size === "width" && html`<label class="f">가로 (px)</label><input type="number" inputmode="numeric" min="16" max="10000" value=${s.width} onInput=${e => up("width", +e.target.value || 0)} />
@@ -1781,6 +1824,7 @@ function App({ back }) {
   const upMany = o => { setS(p => ({ ...p, ...o })); if (items.some(i => i.out)) setStale(true); };
   const flash = m => { setToast(m); clearTimeout(flash.t); flash.t = setTimeout(() => setToast(""), 2600); };
   const E = effective(s);
+  useEffect(() => { window.__peItems = items.length; return () => { window.__peItems = 0; }; }, [items.length]);
 
   const add = list => {
     const ok = [], bad = [];
@@ -1788,11 +1832,8 @@ function App({ back }) {
       if (/heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name) || !/^image\//.test(f.type)) { bad.push(f.name); continue; }
       ok.push({ id: uid(), file: f, url: URL.createObjectURL(f), status: "wait", rot: 0, flip: false }); }
     if (ok.length) { setItems(p => [...p, ...ok]); setStale(false); }
-    if (bad.length) flash(bad.some(n => /\.(heic|heif)$/i.test(n)) ? "HEIC 사진은 브라우저가 열지 못해요. 아이폰 설정 › 카메라 › 포맷에서 '높은 호환성'을 고르면 JPG로 찍힙니다." : "이미지 파일만 올릴 수 있어요: " + bad.slice(0, 2).join(", "));
-    ok.filter(it => it.file.type === "image/gif").forEach(async it => {
-      const b = new Uint8Array(await it.file.arrayBuffer()); let n = 0;
-      for (let i = 0; i < b.length - 2 && n < 2; i++) if (b[i] === 0x21 && b[i + 1] === 0xF9 && b[i + 2] === 0x04) n++;
-      if (n > 1) { setItems(p => p.map(x => x.id === it.id ? { ...x, anim: true } : x)); flash("움직이는 GIF는 첫 장면만 저장돼요."); } });
+    if (bad.length) flash(bad.some(n => /\.(heic|heif)$/i.test(n)) ? HEIC_MSG : "이미지 파일만 올릴 수 있어요: " + bad.slice(0, 2).join(", "));
+    ok.filter(it => /gif|webp|png/.test(it.file.type)).forEach(async it => { try { if (await isAnim(it.file)) { setItems(p => p.map(x => x.id === it.id ? { ...x, anim: true } : x)); flash("움직이는 사진이에요. 다시 저장하면 첫 장면만 남아요."); } } catch (e) {} });
     ok.forEach(async it => { try { const b = await decode(it.file); setItems(p => p.map(x => x.id === it.id ? { ...x, w: b.width, h: b.height } : x)); if (b.close) b.close(); }
       catch (e) { setItems(p => p.map(x => x.id === it.id ? { ...x, status: "err" } : x)); } });
   };
@@ -1881,7 +1922,7 @@ function App({ back }) {
             <span>${it.w ? it.w + "×" + it.h + " · " : ""}${fmtBytes(it.file.size)}${it.out ? html` <span class="arr">›</span> <b class="res">${it.out.w}×${it.out.h} · ${fmtBytes(it.out.blob.size)}</b>` : ""}</span>
             ${it.out && html`<span class=${"tag " + (it.out.blob.size < it.file.size ? "g" : "n")}>${it.out.underTarget ? "이미 목표보다 작아 원본 유지" : it.out.keptOriginal ? "이미 충분히 작아 원본 유지" : it.out.blob.size < it.file.size ? "−" + Math.round((1 - it.out.blob.size / it.file.size) * 100) + "%" : "+" + Math.round((it.out.blob.size / it.file.size - 1) * 100) + "%"}${it.out.scaled ? " · 용량을 맞추려고 크기도 줄였어요" : ""}${it.out.over ? " · 목표 용량까지 못 줄였어요" : ""}</span>`}
             ${(it.rot || it.flip || it.crop) ? html`<span class="tag n">${[it.rot ? it.rot + "° 회전" : "", it.flip ? "반전" : "", it.crop ? "위치 조정" : ""].filter(Boolean).join(" · ")}</span>` : null}
-            ${it.anim && html`<span class="tag n">움직이는 GIF · 첫 장면만 저장</span>`}${it.status === "busy" && html`<span class="tag n">변환 중…</span>`}${it.status === "err" && html`<span class="tag e">열 수 없는 파일</span>`}
+            ${shrunk(it, MAX_PIXELS) && !(it.out && it.out.keptOriginal) && html`<span class="tag n">아주 큰 사진이라 줄여서 저장 · ${shrunk(it, MAX_PIXELS)}</span>`}${it.anim && html`<span class="tag n">${it.out && it.out.keptOriginal ? "움직이는 사진 · 움직임 그대로" : it.out ? "움직이는 사진 · 첫 장면만 저장됨" : "움직이는 사진 · 다시 저장하면 첫 장면만"}</span>`}${it.status === "busy" && html`<span class="tag n">변환 중…</span>`}${it.status === "err" && html`<span class="tag e">열 수 없는 파일</span>`}
           </div>
           <div class="acts">
             ${MODE !== "compress" && MODE !== "convert" && html`<button class="btn s ghost ic" title="자르기·회전" disabled=${!it.w} onClick=${() => setEdit(it)}>${h(Icon, { name: "crop", size: 16 })}</button>`}
@@ -1900,7 +1941,7 @@ function App({ back }) {
     ${cmp && html`<${Compare} item=${cmp} onClose=${() => setCmp(null)} />`}
     ${zoom && html`<div class="ov zoomv" onClick=${() => setZoom(null)}><img src=${zoom} alt="크게 보기" /><button class="zx">${h(Icon, { name: "x", size: 20, color: "#fff" })}</button></div>`}
     ${toast && html`<div class="toast">${toast}</div>`}
-    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved</div>`}
+    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved · v${APP_VER} (${BUILD} 판)</div>`}
   </div>`;
 }
 /* ══════════ 사진 보정 엔진 r2 (2026-11-21) — 사진을 먼저 읽고 맞춤 + 화질 지키기 ══════════
@@ -2405,7 +2446,11 @@ function applyMasks(src, masks) {
       const blur = m.mode === "blur", L = Math.max(w, h);
       const pad = blur ? Math.round(L * .12) : 0, sx = Math.max(0, x - pad), sy = Math.max(0, y - pad), sw = Math.min(W, x + w + pad) - sx, sh = Math.min(H, y + h + pad) - sy;
       const cells = blur ? Math.max(3, Math.round(22 - k * 1.9)) : Math.max(4, Math.round(30 - k * 2.4));   /* 긴 변을 몇 칸으로 줄일지 — 세기가 클수록 적게 */
-      const tw = Math.max(1, Math.round(sw / L * cells)), th = Math.max(1, Math.round(sh / L * cells));
+      /* 손으로 그린 상자(글자 · 번호)는 짧은 변도 3칸을 넘지 않게 — 글자 한두 개만 딱 감싼 상자에서도 읽히지 않게. 얼굴은 그대로 */
+      const q = m.src === "face" ? 1 : Math.min(1, (k >= 7 ? 2 : 3) / (Math.min(sw, sh) / L * cells));
+      /* 가로:세로가 3:1 이상으로 긴 손 상자(번호판 · 전화번호)는 짧은 변 2칸 · 긴 변 10칸까지 */
+      const long = m.src !== "face" && Math.max(w, h) >= Math.min(w, h) * 3, capN = v => long ? Math.min(v, 10) : v, lo = v => long ? Math.min(v, 2) : v;
+      let tw = Math.max(1, Math.round(sw / L * cells * q)), th = Math.max(1, Math.round(sh / L * cells * q)); if (long) { if (w >= h) { tw = capN(tw); th = lo(th); } else { th = capN(th); tw = lo(tw); } }
       const t = document.createElement("canvas"); t.width = tw; t.height = th; const tg = t.getContext("2d"); tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = "high"; tg.drawImage(o, sx, sy, sw, sh, 0, 0, tw, th);
       if (blur) {   /* 두 번에 나눠 키워 부드럽게 */
         const u = document.createElement("canvas"); u.width = tw * 6; u.height = th * 6; const ug = u.getContext("2d"); ug.imageSmoothingEnabled = true; ug.imageSmoothingQuality = "high"; ug.drawImage(t, 0, 0, u.width, u.height);
@@ -2429,14 +2474,13 @@ function applyMasks(src, masks) {
 /* ── 얼굴 찾기: YuNet 얼굴 검출 모델(OpenCV, MIT, 약 230KB) + ONNX 실행기(마이크로소프트, MIT)를 처음 한 번 인터넷에서 받아 이 브라우저 안에서 돌림.
    사진은 밖으로 나가지 않음. 단체 사진의 작은 얼굴은 사진을 크게 키워 640px 조각으로 나눠 다시 찾음. 인터넷이 없으면 실패 → 손으로 가리기 안내.
    (2026-11-03: 예전 MediaPipe 가까운 얼굴 모델은 단체 사진에서 놓침 · 옷 · 손을 얼굴로 잡는 일이 많아 바꿈) */
-const FACE_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+const FACE_CDN = "https://pegasus0710-arch.github.io/jesa_tools/facelib/ort-1.20.1/";   /* onnxruntime-web 1.20.1(MIT)을 우리 주소에 둠 — 다른 회사 주소의 스크립트를 실행하지 않게 */
 const FACE_MODEL = "https://pegasus0710-arch.github.io/jesa_tools/facelib/yunet-2023mar.onnx";
 const FACE_MIN = .75;   /* 이보다 낮은 점수는 얼굴로 보지 않음(옷 · 손 · 그릇을 잘못 잡지 않게) */
 let FACE_P = null;
 function faceLib() {
   if (FACE_P) return FACE_P;
   FACE_P = new Promise((res, rej) => {
-    if (navigator.onLine === false) { rej(new Error("offline")); return; }
     const to = setTimeout(() => rej(new Error("timeout")), 40000);
     const go = async () => { try {
       const ort = window.ort; ort.env.wasm.wasmPaths = window.BJ_FACE_BASE || FACE_CDN; ort.env.wasm.numThreads = 1;
@@ -2448,7 +2492,7 @@ function faceLib() {
     const s = document.createElement("script"); s.src = (window.BJ_FACE_BASE || FACE_CDN) + "ort.wasm.min.js"; s.crossOrigin = "anonymous";
     s.onload = go; s.onerror = () => { clearTimeout(to); rej(new Error("load")); }; document.head.appendChild(s);
   });
-  FACE_P.catch(() => { FACE_P = null; });
+  FACE_P = FACE_P.catch(e => { FACE_P = null; throw navigator.onLine === false ? new Error("offline") : e; });   /* 인터넷이 없어도 전에 받아 둔 것이 있으면 그대로 씀 */
   return FACE_P;
 }
 const iou = (a, b) => { const x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y), x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h), i = Math.max(0, x2 - x1) * Math.max(0, y2 - y1); return i / (a.w * a.h + b.w * b.h - i || 1); };
@@ -2490,7 +2534,7 @@ async function findFaces(src) {
 }
 
 /* ══════════ v2.0 사진 편집 한 번에 — 고르기 → 자르기(수평·원근) → 크기 → 분위기(필터·세부 보정·효과) → 테두리·워터마크 → 저장 ══════════ */
-const BDEF = { ...FXDEF, auto: false, cat: "none", filter: "none", frame: "none", fth: 2, fcol: "#ffffff", cap: "", size: 1400, custom: 1600, noUp: true, qmode: "500", prefix: "사진편집",
+const BDEF = { ...FXDEF, auto: false, cat: "none", filter: "none", frame: "none", fth: 2, fcol: "#ffffff", cap: "", size: 1400, custom: 1600, noUp: true, qmode: "500", prefix: "",
   wm: { on: false, kind: "text", text: "© 내 블로그", pos: "br", size: 3, opacity: 70, color: "auto" } };
 /* 불러온 값 검사: 숫자는 범위 안으로, 이름은 있는 것만 (잘못된 파일로 사진이 까맣게 되지 않게) */
 const FXRANGE = { strength: [0, 100], temp: [-50, 50], tint: [-50, 50], bright: [-30, 30], contrast: [-30, 30], hl: [-50, 50], sh: [-50, 50], wh: [-50, 50], bk: [-50, 50], sharp: [0, 100], protect: [0, 100], nr: [0, 100], vig: [0, 100], grad: [0, 100], gradc: [15, 80], ofa: [10, 100], ofs: [0, 100] };
@@ -2597,6 +2641,23 @@ const WORK = (() => {
   };
 })();
 
+/* 창(작업)마다 묶음 번호를 두어 자기 것만 고치고 지움: g:번호 = 자른 자리 등, gf:번호:사진 = 사진 파일. 열려 있는 창의 묶음은 잠금(Web Locks)으로 표시.
+   오래된 작업은 열 때 지움 — 가린 곳이 있는 작업 하루, 그 밖 7일. 창이 열려 있지 않은 묶음은 최근 3개까지 */
+const HFROM = {};   /* 「이어서 작업하기」로 받은 도구 → 보낸 도구의 원본 지우기 */
+const WG = {
+  hold(gid) { if (!navigator.locks) return () => {}; let done; const p = new Promise(r => { done = r; }); navigator.locks.request("bj-pe:" + gid, { ifAvailable: true }, l => l ? p : null).catch(() => {}); return done; },
+  async live() { try { return new Set((await navigator.locks.query()).held.map(l => l.name).filter(n => n.startsWith("bj-pe:")).map(n => n.slice(6))); } catch (e) { return new Set(); } },
+  async drop(gid) { for (const k of await WORK.keys()) if (k === "g:" + gid || String(k).startsWith("gf:" + gid + ":")) await WORK.del(k); },
+  /* 이어서 할 작업 하나(가장 최근 · 사진이 실제로 남아 있는 것만) */
+  async find(me) { const ks = (await WORK.keys()).map(String), live = await this.live(), L = [];
+    if (ks.includes("work")) { const w = await WORK.get("work"), id = "old" + uid();   /* 예전 판이 남긴 작업 → 묶음으로 옮김 */
+      if (w && w.items) { for (const m of w.items) { const f = await WORK.get("f:" + m.id); if (f) await WORK.set("gf:" + id + ":" + m.id, f); } await WORK.set("g:" + id, w); ks.push("g:" + id, ...w.items.map(m => "gf:" + id + ":" + m.id).filter((x, i) => ks.includes("f:" + w.items[i].id))); }
+      for (const k of ks) if (k === "work" || k.startsWith("f:")) await WORK.del(k); }
+    for (const k of ks) if (k.startsWith("g:")) { const gid = k.slice(2); if (gid === me || live.has(gid)) continue; const w = await WORK.get(k), items = ((w && w.items) || []).filter(m => ks.includes("gf:" + gid + ":" + m.id)), age = Date.now() - ((w && w.at) || 0);
+      if (!items.length || age > (items.some(m => m.masks && m.masks.length) ? 1 : 7) * 864e5) { await this.drop(gid); continue; } L.push({ ...w, items, gid }); }
+    for (const k of ks) if (k.startsWith("gf:")) { const g = k.split(":")[1]; if (g !== me && !live.has(g) && !ks.includes("g:" + g)) await WORK.del(k); }
+    L.sort((a, b) => b.at - a.at); for (const w of L.slice(3)) await this.drop(w.gid); return L[0] || null; } };
+
 /* 사진마다 작은 원본(긴 변 1600px)을 한 번만 만들어 미리보기·자르기 화면에 씀 */
 const SMALL = new Map(); let SMALL_MAX = 24;
 async function smallSrc(item) {
@@ -2609,7 +2670,12 @@ async function smallSrc(item) {
 /* 수평 맞추기: 돌린 뒤 빈 모서리가 생기지 않게 확대하는 배율 */
 const straightK = (w, h, deg) => { const a = Math.abs(deg) * Math.PI / 180; return Math.cos(a) + Math.max(w / h, h / w) * Math.sin(a); };
 /* 순서: 90° 회전 → 좌우 반전(화면 기준) → 수평 맞추기. 투명한 부분은 흰색으로 (JPG는 투명이 없음) */
-const WORK_PX = 12000000;   /* 저장 때 다루는 최대 화소 (휴대폰 메모리·캔버스 한도 대비) */
+const WORK_PX = PC ? 64000000 : 12000000;   /* 저장 때 다루는 최대 화소 */
+/* 색 보정이 있을 때의 한도: 보정은 화소마다 메모리를 아주 많이 써서(4,800만 화소면 4GB 안팎) 2,600만까지 — 아이폰 5712×4284 · 카메라 6000×4000 · 6240×4160은 원래 크기 */
+const FX_PX = PC ? 26000000 : 12000000;
+const hasFx = f => !!f && !!(f.auto || f.temp || f.tint || (f.stack || []).length || (f.filter && f.filter !== "none" && (f.strength ?? 100) > 0) || f.bright || f.contrast || f.hl || f.sh || f.wh || f.bk || f.nr || f.grad || f.vig || (f.of && f.of !== "off") || (f.sharp ?? 45) > 0);
+/* 만들지 못한 까닭: 큰 사진이면 크기 때문일 때가 많음 */
+const whyBig = (it, e) => { console.warn(e); return (it.w || 0) * (it.h || 0) > 12000000 ? "사진이 너무 커서 만들지 못했어요" : "만들지 못했어요"; };
 function straightCanvas(src, g, maxPx, keepAlpha) {
   const rot = g.rot || 0, ang = g.ang || 0, flip = !!g.flip;
   const base = baseCanvas(src, rot, false, maxPx || WORK_PX);
@@ -2680,11 +2746,15 @@ async function prepMake(it, long) {
 }
 /* 저장용: 원본 해상도로 자르기 → 크기 → 보정 → JPG */
 /* 저장 크기로 자르기·줄이기 (보정 전) */
+/* 작게 저장할 때는 큰 사진을 통째로 다루지 않음: 자른 부분이 저장 크기의 두 배쯤 되는 만큼만(적어도 1,200만 화소) */
+function needPx(it, st) { const n = (it.w || 0) * (it.h || 0), L = st.size === -1 ? custL(st) : st.size; if (!L || n <= 12000000) return WORK_PX; const [cw, ch] = cutDims(it), k = Math.min(1, 2 * L / Math.max(1, cw, ch)); return Math.min(WORK_PX, Math.max(12000000, Math.ceil(n * k * k))); }
+/* 저장 크기: 보정이 있으면 한도(FX_PX)를 넘는 만큼 줄임. [가로, 세로, 키웠나, 보정 때문에 줄였나] */
+function saveDims(it, st) { const [cw, ch] = cutDims(it), [W, H, up] = outDims(cw, ch, st), n = W * H; if (n <= FX_PX || !hasFx(effOf(it, st))) return [W, H, up, false]; const k = Math.sqrt(FX_PX / n); return [Math.floor(W * k), Math.floor(H * k), up, true]; }
 async function renderGeom(it, st) {
-  const src = await decode(it.file), sc = straightCanvas(src, it); if (src.close) src.close();
+  const src = await decode(it.file), sc = straightCanvas(src, it, needPx(it, st)); if (src.close) src.close();
   const c = it.crop || { x: 0, y: 0, w: 1, h: 1 };
   const rc = { x: c.x * sc.width, y: c.y * sc.height, w: c.w * sc.width, h: c.h * sc.height };
-  const [W, H] = outDims(Math.round(rc.w), Math.round(rc.h), st);
+  const [W, H] = it.w && it.h ? saveDims(it, st) : outDims(Math.round(rc.w), Math.round(rc.h), st);
   const out = resizeRect(sc, rc, W, H); sc.width = sc.height = 0; return out;   /* 큰 중간 그림은 바로 비움 (휴대폰 메모리) */
 }
 /* 워터마크 (사진 위에, 테두리 안쪽) */
@@ -2742,9 +2812,17 @@ function wmLogoRect(W, H, wm, logo) { if (!wm || !wm.on || wm.kind !== "logo" ||
   return { x: hz === "l" ? m : hz === "c" ? (W - bw) / 2 : W - bw - m, y: v === "t" ? m : v === "m" ? (H - bh) / 2 : H - bh - m, w: bw, h: bh }; }
 /* 저장용: 원본 해상도로 자르기 → 크기 → 보정 → 워터마크 → 테두리 → JPG */
 async function renderBlog(it, st, logo) {
-  const g = await renderGeom(it, st), fc = fxRender(g, effOf(it, st), null, it.focus); if (fc !== g) g.width = g.height = 0;
-  return composeFrame(withWm(applyMasks(fc, it.masks), st.wm, logo), st);
+  const g = await renderGeom(it, st), fx = effOf(it, st), fc = hasFx(fx) ? fxRender(g, fx, null, it.focus) : g; if (fc !== g) g.width = g.height = 0;
+  /* 단계가 끝난 큰 그림은 바로 비움 */
+  const m = applyMasks(fc, it.masks); if (m !== fc) fc.width = fc.height = 0; const w = withWm(m, st.wm, logo); if (w !== m) m.width = m.height = 0;
+  const o = composeFrame(w, st); if (o !== w) w.width = w.height = 0; return o;
 }
+/* 저장 이름: 이름을 정하지 않았으면 「원래이름_편집.jpg」(가리기는 「_가림」), 정했으면 「정한이름_01.jpg」 */
+const ownPre = st => { const p = (st.prefix || "").trim().replace(/[\\/:*?"<>|]/g, ""); return p === "사진편집" || p === "가림" ? "" : p; };
+function outName(it, st, idx) { const p = ownPre(st); if (p) return p + "_" + String(idx + 1).padStart(2, "0") + ".jpg";
+  return (baseName(it.name || "").replace(/[\\/:*?"<>|]/g, "").replace(/_(편집|가림)( \(\d+\))?$/, "") || "사진") + (st.sfx || "_편집") + ".jpg"; }
+/* 같은 이름이 둘이면 (2) · (3) */
+const uniq = list => { const used = {}; list.forEach(o => { const k = o.name.toLowerCase(); used[k] = (used[k] || 0) + 1; if (used[k] > 1) o.name = o.name.replace(/(\.[^.]+)$/, " (" + used[k] + ")$1"); }); return list; };
 async function processBlog(it, st, idx, logo) {
   const cv = await renderBlog(it, st, logo);
   let blob;
@@ -2753,8 +2831,7 @@ async function processBlog(it, st, idx, logo) {
     const b0 = await toBlob(cv, "image/jpeg", hi); if (!b0) throw new Error("canvas"); if (b0.size <= T) best = b0;
     else { for (let i = 0; i < 7; i++) { const q = (lo + hi) / 2, b = await toBlob(cv, "image/jpeg", q); if (b.size <= T) { best = b; lo = q; } else hi = q; } }
     blob = best || await toBlob(cv, "image/jpeg", 0.4); }
-  const pre = (st.prefix || "").trim().replace(/[\\/:*?"<>|]/g, "") || "사진편집";
-  return { blob, w: cv.width, h: cv.height, name: pre + "_" + String(idx + 1).padStart(2, "0") + ".jpg", over: st.qmode !== "q" && st.qmode !== "orig" && blob.size > (+st.qmode) * 1024 };
+  return { blob, w: cv.width, h: cv.height, name: outName(it, st, idx), over: st.qmode !== "q" && st.qmode !== "orig" && blob.size > (+st.qmode) * 1024 };
 }
 
 /* 히스토그램(밝기·빨강·초록·파랑 64칸) + 하얗게 날아간 곳·까맣게 뭉개진 곳 비율, 표시용 그림 */
@@ -2971,10 +3048,11 @@ function BlogApp({ back, entry = "blog", handoff }) {
   const EN = ENTRY[entry] || ENTRY.blog;
   const [items, setItems] = useState([]), [step, setStep] = useState(1), [reach, setReach] = useState(1);
   const SKEY = entry === "blog" ? "blog11" : "blog11:" + entry;   /* 바로가기 화면은 설정을 따로 기억 (블로그 사진 설정을 덮어쓰지 않게) */
-  const [st, setSt] = useState(() => { const mine = load(SKEY, null); if (mine) return { ...BDEF, ...mine, wm: { ...BDEF.wm, ...(mine.wm || {}) } }; const v = { ...BDEF, ...load("blog11", {}) }; v.wm = { ...BDEF.wm, ...(v.wm || {}) };
+  const [st, setSt] = useState(() => { const mine = load(SKEY, null); if (mine) { const v = { ...BDEF, ...mine, wm: { ...BDEF.wm, ...(mine.wm || {}) } }; if (entry === "privacy" && !hasFx({ ...v, sharp: 0 })) v.sharp = 0; return v; } const v = { ...BDEF, ...load("blog11", {}) }; v.wm = { ...BDEF.wm, ...(v.wm || {}) };
     if (entry === "filter") Object.assign(v, { frame: "none" });                                   /* 필터만 쓰러 온 경우 테두리는 빼고 시작 */
     if (entry === "frame") Object.assign(v, { cat: "none", filter: "none", auto: false, vig: 0, of: "off" });   /* 테두리만 쓰러 온 경우 색은 그대로 */
-    if (entry === "privacy") { Object.assign(v, { cat: "none", filter: "none", auto: false, vig: 0, of: "off", frame: "none", size: 0, qmode: "orig", prefix: "가림" }); v.wm = { ...v.wm, on: false }; }   /* 가리기만: 색 · 크기 · 테두리는 그대로(원본 크기) */
+    if (entry === "privacy") { Object.assign(v, { cat: "none", filter: "none", auto: false, vig: 0, of: "off", stack: [], grps: {}, temp: 0, tint: 0, bright: 0, contrast: 0, hl: 0, sh: 0, wh: 0, bk: 0, nr: 0, grad: 0, sharp: 0, frame: "none", size: 0, qmode: "orig", prefix: "", sfx: "_가림" }); v.wm = { ...v.wm, on: false }; }   /* 가리기만: 색 · 크기 · 테두리는 그대로(원본 크기) */
+    if (entry !== "privacy") delete v.sfx; if (!ownPre(v)) v.prefix = "";
     return v; });
   const [pick, setPick] = useState({}), [cropList, setCropList] = useState(null), [resume, setResume] = useState(null);
   const [toast, setToast] = useState(""), [drag, setDrag] = useState(false), [busy, setBusy] = useState(false), [prog, setProg] = useState(0), [outs, setOuts] = useState([]);
@@ -2988,29 +3066,35 @@ function BlogApp({ back, entry = "blog", handoff }) {
   useEffect(() => save(SKEY, st), [st]);
   const upS = (k, v) => { setSt(p => ({ ...p, [k]: v })); dropOuts(); };
   /* 지난 작업 확인 */
-  useEffect(() => { WORK.get("work").then(w => { if (w && w.items && w.items.length) setResume(w); }); }, []);
-  const persist = (list, stp) => { WORK.set("work", { at: Date.now(), step: stp, items: list.map(({ id, name, rot, ang, flip, pv, ph, crop, ratio, focus, adj, grp, masks, w, h }) => ({ id, name, rot, ang, flip, pv, ph, crop, ratio, focus, adj, grp, masks, w, h })) }); };
+  const gid = useRef(null), unhold = useRef(null), noKeep = useRef(false), [gone, setGone] = useState(false); if (!gid.current) gid.current = uid();
+  useEffect(() => { unhold.current = WG.hold(gid.current); WG.find(gid.current).then(w => { if (w) setResume(w); }); return () => { unhold.current && unhold.current(); }; }, []);
+  const persist = (list, stp) => { if (noKeep.current) return; WORK.set("g:" + gid.current, { at: Date.now(), step: stp, items: list.map(({ id, name, rot, ang, flip, pv, ph, crop, ratio, focus, adj, grp, masks, w, h }) => ({ id, name, rot, ang, flip, pv, ph, crop, ratio, focus, adj, grp, masks, w, h })) }); };
   useEffect(() => { if (!items.length) return; const t = setTimeout(() => persist(items, step), 400); return () => clearTimeout(t); }, [items, step]);
-  /* 지금 목록에 없는 사진 파일은 보관함에서 지움 (지난 작업 안내가 떠 있는 동안은 그대로) */
-  useEffect(() => { if (resume || !items.length) return; const t = setTimeout(async () => { const ids = new Set(items.map(i => "f:" + i.id));
-    for (const k of await WORK.keys()) if (String(k).startsWith("f:") && !ids.has(k)) WORK.del(k); }, 1500); return () => clearTimeout(t); }, [items.length, resume]);
+  /* 가린 곳이 있는 작업은 저장이 끝나면 이어서 하기용 원본을 바로 지움 — 같은 브라우저의 다음 사람이 가리기 전 사진을 보지 못하게. 이 창에서는 계속 고칠 수 있음 */
+  const forget = async () => { noKeep.current = true; setGone(true); const f = HFROM[entry]; delete HFROM[entry]; if (f) f(); await WG.drop(gid.current); };   /* 이 사진을 넘겨 준 도구에도 가리기 전 사진이 있으니 함께 지움 */
+  useEffect(() => { if (!items.length) setGone(false); }, [items.length]);
   useEffect(() => () => { SMALL.clear(); PREP.clear(); }, []);
   const resumeWork = async () => { const w = resume; setResume(null); const list = [];
-    for (const m of w.items) { const f = await WORK.get("f:" + m.id); if (!f) continue; list.push({ ...m, file: f, url: URL.createObjectURL(f) }); }
+    if ((await WG.live()).has(w.gid)) { flash("다른 창에서 이어서 하고 있는 작업이에요."); return; }
+    for (const m of w.items) { const f = await WORK.get("gf:" + w.gid + ":" + m.id); if (!f) continue; list.push({ ...m, file: f, url: URL.createObjectURL(f) }); }
     if (!list.length) { flash("지난 작업의 사진을 찾지 못했어요."); return; }
+    unhold.current && unhold.current(); gid.current = w.gid; unhold.current = WG.hold(w.gid);   /* 그 묶음을 이어받음 */
     setItems(list); setStep(1); setReach(Math.max(1, Math.min(6, w.step || 1))); flash(list.length + "장을 불러왔어요. 이어서 하세요."); };
-  const dropWork = async () => { const ks = await WORK.keys(); for (const k of ks) if (k === "work" || String(k).startsWith("f:")) await WORK.del(k); setResume(null); };
+  const dropWork = async () => { const w = resume; setResume(null); if (w) await WG.drop(w.gid); };
 
+  /* 투명한 곳이 있는 사진 · 움직이는 GIF 알아보기 → 저장 단계에서 알림 */
+  const lookIn = async it => { if (!/png|webp|gif/.test(it.file.type)) return; try { const p = { alpha: await hasAlpha(it.file), anim: await isAnim(it.file) }; if (!p.alpha && !p.anim) return;
+      setItems(q => q.map(x => x.id === it.id ? { ...x, ...p } : x)); flash(p.anim ? "움직이는 사진은 첫 장면만 저장돼요." : "투명한 곳은 흰색으로 저장돼요: " + it.name); } catch (e) {} };
   const add = list => { const ok = [], bad = [];
     for (const f of list) { if (!f) continue;
       if (/heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name) || !/^image\//.test(f.type)) { bad.push(f.name); continue; }
       ok.push({ id: uid(), file: f, name: f.name, url: URL.createObjectURL(f), rot: 0, ang: 0, crop: null, ratio: "free" }); }
-    if (bad.length) flash(bad.some(n => /\.(heic|heif)$/i.test(n)) ? "HEIC 사진은 브라우저가 열지 못해요. 아이폰 설정 › 카메라 › 포맷에서 '높은 호환성'을 고르면 JPG로 찍힙니다." : "사진 파일만 올릴 수 있어요: " + bad.slice(0, 2).join(", "));
+    if (bad.length) flash(bad.some(n => /\.(heic|heif)$/i.test(n)) ? HEIC_MSG : "사진 파일만 올릴 수 있어요: " + bad.slice(0, 2).join(", "));
     if (!ok.length) return;
-    if (resume) { resume.items.forEach(m => WORK.del("f:" + m.id)); setResume(null); }
+    if (resume) dropWork(); noKeep.current = false;
     setItems(p => [...p, ...ok]); dropOuts();
     (async () => { for (const it of ok) {   /* 한 장씩 읽어 메모리 부담을 줄임 */
-      try { const b = await decode(it.file); setItems(p => p.map(x => x.id === it.id ? { ...x, w: b.width, h: b.height } : x)); if (b.close) b.close(); WORK.set("f:" + it.id, it.file); }
+      try { const b = await decode(it.file); setItems(p => p.map(x => x.id === it.id ? { ...x, w: b.width, h: b.height } : x)); if (b.close) b.close(); if (!noKeep.current) WORK.set("gf:" + gid.current + ":" + it.id, it.file); lookIn(it); }
       catch (e) { setItems(p => p.filter(x => x.id !== it.id)); flash("열 수 없는 파일이 있어 뺐어요: " + it.name); } } })(); };
   useEffect(() => { const onPaste = e => { if (MODE !== entry) return; const fs = [...(e.clipboardData?.files || [])]; if (fs.length) add(fs); }; window.addEventListener("paste", onPaste); return () => window.removeEventListener("paste", onPaste); }, []);
   useWinDrop(fs => { add(fs); if (step !== 1) flash("사진을 더했어요. 1단계에서 순서를 바꿀 수 있어요."); }, null, entry);
@@ -3018,8 +3102,8 @@ function BlogApp({ back, entry = "blog", handoff }) {
   const jumpRef = useRef(false);
   useInbox(entry, fs => { jumpRef.current = true; add(fs); });
   useEffect(() => { if (jumpRef.current && items.length && items.every(i => i.w)) { jumpRef.current = false; goStep(EN.jump); } }, [items]);
-  const remove = id => { setItems(p => { const x = p.find(i => i.id === id); if (x) URL.revokeObjectURL(x.url); return p.filter(i => i.id !== id); }); SMALL.delete(id); WORK.del("f:" + id); dropOuts(); };
-  const clearAll = () => { items.forEach(x => { URL.revokeObjectURL(x.url); SMALL.delete(x.id); }); setItems([]); setPick({}); dropOuts(); setStep(1); setReach(1); dropWork(); };
+  const remove = id => { setItems(p => { const x = p.find(i => i.id === id); if (x) URL.revokeObjectURL(x.url); return p.filter(i => i.id !== id); }); SMALL.delete(id); WORK.del("gf:" + gid.current + ":" + id); dropOuts(); };
+  const clearAll = () => { items.forEach(x => { URL.revokeObjectURL(x.url); SMALL.delete(x.id); }); setItems([]); setPick({}); dropOuts(); setStep(1); setReach(1); delete HFROM[entry]; WG.drop(gid.current); };
   const move = (id, d) => setItems(p => { const i = p.findIndex(x => x.id === id), j = i + d; if (i < 0 || j < 0 || j >= p.length) return p; const a = p.slice(); [a[i], a[j]] = [a[j], a[i]]; return a; });
   const goStep = n => { if (n > 1 && !items.some(i => i.w)) { flash("사진을 먼저 골라 주세요."); return; } setStep(n); setReach(r => Math.max(r, n)); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const ready = items.filter(i => i.w);
@@ -3148,16 +3232,18 @@ function BlogApp({ back, entry = "blog", handoff }) {
   const presetRef = useRef();
 
   const run = async () => { if (busy || !ready.length) return; setBusy(true); setProg(0); const res = [];
-    for (let i = 0; i < ready.length; i++) { try { const o = await processBlog(ready[i], st, i, logo); o.url = URL.createObjectURL(o.blob); o.id = ready[i].id; res.push(o); } catch (e) { res.push({ id: ready[i].id, err: true, name: ready[i].name }); }
+    for (let i = 0; i < ready.length; i++) { try { const o = await processBlog(ready[i], st, i, logo); o.url = URL.createObjectURL(o.blob); o.id = ready[i].id; res.push(o); } catch (e) { res.push({ id: ready[i].id, err: true, name: ready[i].name, why: whyBig(ready[i], e) + (ready[i].w * ready[i].h > 12000000 ? ". 3단계에서 크기를 줄여 보세요" : "") }); }
       setProg(i + 1); await new Promise(r => setTimeout(r, 0)); }
-    outs.forEach(o => o.url && URL.revokeObjectURL(o.url)); setOuts(res); setBusy(false);
+    uniq(res.filter(o => !o.err)); outs.forEach(o => o.url && URL.revokeObjectURL(o.url)); setOuts(res); setBusy(false);
     const ok = res.filter(o => !o.err), list = ok.map(o => ({ name: o.name, blob: o.blob }));
-    if (!ok.length) { flash("사진을 만들지 못했어요."); return; }
+    if (!ok.length) { flash((res[0] && res[0].why) || "사진을 만들지 못했어요."); return; }
+    /* 가린 곳이 있으면 저장이 끝난 뒤 이어서 하기용 원본을 지움 — 만들지 못한 사진이 있으면 다시 해야 하므로 남겨 둠 */
+    const bad = res.length - ok.length, hid = ready.some(i => (i.masks || []).length), done = () => { if (hid && !bad) forget(); };
     /* 「저장하기」를 누르면 실제로 저장: 사진 뷰어에서 열었으면 사진 폴더의 「편집본」에, 아니면 내려받기(1장은 그 사진, 여러 장은 zip 하나) */
-    if (typeof onMade === "function") { onMade(list); return; }
+    if (typeof onMade === "function") { await onMade(list); done(); return; }
     if (list.length === 1) downloadBlob(list[0].blob, list[0].name);
     else downloadBlob(await makeZip(list), ((st.prefix || "").trim().replace(/[\\/:*?"<>|]/g, "") || "사진편집") + "_" + list.length + "장.zip");
-    flash(list.length + "장을 저장했어요. 내려받은 파일을 확인하세요."); };
+    done(); flash(list.length + "장을 저장했어요. 내려받은 파일을 확인하세요." + (bad ? ` ${bad}장은 만들지 못했어요(아래에서 확인).` : hid ? " 가리기 전 사진은 이 브라우저에서 지웠어요." : "")); };
   const zipAll = async () => { const ok = outs.filter(o => !o.err); if (!ok.length) return; flash("압축 파일을 만드는 중…");
     downloadBlob(await makeZip(ok.map(o => ({ name: o.name, blob: o.blob }))), ((st.prefix || "").trim().replace(/[\\/:*?"<>|]/g, "") || "사진편집") + "_" + ok.length + "장.zip"); };
 
@@ -3165,9 +3251,9 @@ function BlogApp({ back, entry = "blog", handoff }) {
   const [hb, setHb] = useState("");
   const handTo = async to => { if (hb || !ready.length) return; setHb(to); try { const files = [], pre = (st.prefix || "").trim().replace(/[\\/:*?"<>|]/g, "") || "사진편집";
       for (let i = 0; i < ready.length; i++) { const cv = await renderBlog(ready[i], st, logo), b = await toBlob(cv, "image/jpeg", .95); cv.width = cv.height = 0; if (b) files.push(new File([b], pre + "_" + String(i + 1).padStart(2, "0") + ".jpg", { type: "image/jpeg" })); await new Promise(r => setTimeout(r, 0)); }
-      if (files.length) handoff(to, files); } catch (e) { flash("사진을 넘기지 못했어요. 사진 수를 줄여 다시 해 보세요."); } finally { setHb(""); } };
+      if (files.length) { HFROM[to] = forget; handoff(to, files); } } catch (e) { flash("사진을 넘기지 못했어요. 사진 수를 줄여 다시 해 보세요."); } finally { setHb(""); } };
   /* 크기 단계 계산 */
-  const dims = ready.map(it => { const [cw, ch] = cutDims(it), [W, H, upd] = outDims(cw, ch, st), L = st.size === -1 ? custL(st) : st.size; return { it, cw, ch, W, H, small: L > 0 && Math.max(cw, ch) < L, upd }; });
+  const dims = ready.map(it => { const [cw, ch] = cutDims(it), [W, H, upd, lim] = saveDims(it, st), L = st.size === -1 ? custL(st) : st.size; return { it, cw, ch, W, H, lim, small: L > 0 && Math.max(cw, ch) < L, upd }; });
   const smalls = dims.filter(d => d.small);
   const fil = filterOf(st.filter);
   /* 6단계 — 테두리 세부 조절(px) · 워터마크 세부 조절 */
@@ -3198,7 +3284,7 @@ function BlogApp({ back, entry = "blog", handoff }) {
   let body;
   if (step === 1) body = html`<section class="bcard">
       <div class="bh"><h2>1. 사진 고르기</h2><p>편집할 사진을 한 번에 여러 장 고르세요. 사진은 이 기기 밖으로 나가지 않습니다.</p></div>
-      ${resume && !items.length && html`<div class="resume">${h(Icon, { name: "repeat", size: 18 })}<div><b>지난번 작업 ${resume.items.length}장이 남아 있어요</b><span>${new Date(resume.at).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} 저장 · 자른 위치까지 그대로 불러옵니다</span></div>
+      ${resume && !items.length && html`<div class="resume">${h(Icon, { name: "repeat", size: 18 })}<div><b>지난번 작업 ${resume.items.length}장이 남아 있어요</b><span>${whenAt(resume.at)} 저장 · 자른 위치까지 그대로 불러옵니다${resume.items.some(m => m.masks && m.masks.length) ? " · 가리기 전 사진이 들어 있어요. 여럿이 쓰는 PC라면 지우세요" : ""}</span></div>
         <button class="btn p" onClick=${resumeWork}>이어서 하기</button><button class="btn ghost" onClick=${dropWork}>지우기</button></div>`}
       <div class=${"drop " + (drag ? "on" : "")} role="button" tabindex="0" aria-label="사진 고르기 (끌어다 놓거나 Enter)" onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileRef.current.click(); } }} onClick=${() => fileRef.current.click()} onDragOver=${e => { e.preventDefault(); setDrag(true); }} onDragLeave=${() => setDrag(false)} onDrop=${e => { e.preventDefault(); setDrag(false); add([...e.dataTransfer.files]); }}>
         ${h(Icon, { name: "upload", size: 30 })}<b>사진을 끌어다 놓거나 눌러서 고르세요</b><span>여러 장 한 번에 · JPG · PNG · WEBP</span>
@@ -3230,7 +3316,7 @@ function BlogApp({ back, entry = "blog", handoff }) {
           작은 사진을 고른 크기만큼 키우면 <b>흐릿해지고 화질이 떨어질 수 있어요.</b> ${st.noUp ? "이 사진들은 원래 크기 그대로 저장합니다." : html`지금은 <b>키워서 저장</b>하도록 되어 있어요.`}</div>` : null}
       <p class="hint">${h(Icon, { name: "info", size: 13 })} 사진을 많이 자를수록 남는 크기가 작아집니다. 크게 키울 사진이라면 조금만 자르세요.</p>
       <ul class="slist">${dims.map((d, i) => html`<li class=${d.small ? "sm" : ""}><span class="pg-n s">${i + 1}</span><${GeomThumb} it=${d.it} long=${120} cls="sl" />
-        <span class="sl-t"><b>${d.cw}×${d.ch}</b><span class="arr">›</span><b class=${d.upd ? "up" : "res"}>${d.W}×${d.H}px</b>${d.upd ? html`<span class="tag e">키움 · 화질 저하 주의</span>` : d.small ? html`<span class="tag n">원래 크기 유지</span>` : null}</span></li>`)}</ul>
+        <span class="sl-t"><b>${d.cw}×${d.ch}</b><span class="arr">›</span><b class=${d.upd ? "up" : "res"}>${d.W}×${d.H}px</b>${d.upd ? html`<span class="tag e">키움 · 화질 저하 주의</span>` : d.small ? html`<span class="tag n">원래 크기 유지</span>` : null}${d.lim ? html`<span class="tag e">보정이 있는 큰 사진이라 줄여서 저장해요 · ${d.it.crop ? d.cw + "×" + d.ch : d.it.w + "×" + d.it.h} → ${d.W}×${d.H}</span>` : shrunk(d.it, WORK_PX) ? html`<span class="tag e">아주 큰 사진이라 줄여서 저장해요 · ${shrunk(d.it, WORK_PX)}</span>` : null}</span></li>`)}</ul>${dims.some(d => d.lim) ? html`<p class="hint">${h(Icon, { name: "info", size: 13 })} 색 보정 없이 저장하면 더 큰 크기로 나와요(4단계에서 자동 보정 · 필터 · 선명하게를 모두 끄기).</p>` : null}
       ${nav(2, 4, "다음: 필터", false, true)}
     </section>`;
   else if (step === 4) { const rng = (k, lab, min, max, step2, hint) => html`<label class="f">${lab}${hint ? html` <span class="muted">${hint}</span>` : null} <b class="qv">${cur[k] > 0 && min < 0 ? "+" : ""}${cur[k]}</b></label><input type="range" min=${min} max=${max} step=${step2 || 1} value=${cur[k]} onInput=${e => upF(k, +e.target.value)} />`;
@@ -3351,21 +3437,23 @@ ${st.frame === "blur" ? null : html`<div class="swc">${FCOLORS.map(([c, l]) => h
       ${nav(5, 7, "다음: 저장", false, true)}
     </section>`;
   else body = html`<section class="bcard">
-      <div class="bh"><h2>7. 한 번에 저장하기</h2><p>파일 이름과 용량을 정하고 저장하세요. 모든 사진이 JPG로 저장되고, 위치정보 같은 사진 속 정보는 빠집니다.</p></div>
+      <div class="bh"><h2>7. 한 번에 저장하기</h2><p>파일 이름과 용량을 정하고 저장하세요. 모든 사진이 JPG로 저장되고, 위치정보 같은 사진 속 정보는 빠집니다.</p>${ready.some(i => i.alpha || i.anim) ? html`<p class="mk-warn">${h(Icon, { name: "alert", size: 14 })} ${[ready.filter(i => i.alpha).length ? `투명한 곳이 있는 사진 ${ready.filter(i => i.alpha).length}장은 그 자리가 흰색이 돼요. 투명을 지키려면 「사진 자르기 · 회전」이나 「형식 바꾸기」를 쓰세요.` : "", ready.filter(i => i.anim).length ? `움직이는 사진 ${ready.filter(i => i.anim).length}장은 첫 장면만 저장돼요.` : ""].filter(Boolean).join(" ")}</p>` : null}</div>
       <div class="sv">
-        <div><label class="f">파일 이름</label><input type="text" value=${st.prefix} maxLength="40" onInput=${e => upS("prefix", e.target.value)} />
-          <p class="hint">${((st.prefix || "").trim() || "사진편집")}_01.jpg${ready.length > 1 ? " ~ _" + String(ready.length).padStart(2, "0") + ".jpg" : ""} 처럼 저장돼요.</p></div>
+        <div><label class="f">파일 이름 <span class="muted">비워 두면 원래 이름으로</span></label><input type="text" value=${st.prefix} placeholder=${"원래이름" + (st.sfx || "_편집")} maxLength="40" onInput=${e => upS("prefix", e.target.value)} />
+          <p class="hint">${ready.length ? outName(ready[0], st, 0) : "원래이름_편집.jpg"}${ready.length > 1 ? " 등 " + ready.length + "장으로" : ""} 저장돼요.</p></div>
         <div><label class="f">용량</label><div class="seg">${QMODES.map(([k, l]) => html`<button class=${st.qmode === k ? "on" : ""} onClick=${() => upS("qmode", k)}>${l}</button>`)}</div>
           <p class="hint">${st.qmode === "orig" ? "원본에 가장 가까운 화질로 저장해요(JPG 97%). 용량이 클 수 있어요. 3단계에서 「원본 크기」를 고르면 이것이 기본이에요." : st.qmode === "q" ? "화질을 가장 좋게 저장합니다. 용량은 사진마다 달라요." : `사진마다 ${st.qmode}KB 이하가 되도록 화질을 알아서 맞춰요. 용량이 작을수록 글이 빨리 열려요.`}</p></div>
       </div>
+      ${dims.some(d => d.lim || shrunk(d.it, WORK_PX)) ? html`<p class="mk-warn">${h(Icon, { name: "alert", size: 14 })} 큰 사진 ${dims.filter(d => d.lim || shrunk(d.it, WORK_PX)).length}장은 줄여서 저장해요 · ${dims.filter(d => d.lim || shrunk(d.it, WORK_PX)).slice(0, 3).map(d => `${d.it.w}×${d.it.h} → ${d.W}×${d.H}`).join(", ")}</p>` : null}
       <div class="sum4"><span>${ready.length}장</span><span>${(dims.length ? "긴 변 " + (st.size === 0 ? "원본" : (st.size === -1 ? custL(st) : st.size) + "px") : "")}</span><span>${[...(st.stack || []).map(s => filterOf(s.f).name), ...(fil.id !== "none" ? [fil.name] : [])].join(" + ") || "필터 없음"}</span><span>${st.auto ? "자동 보정 켬" : "자동 보정 끔"}</span>${st.vig ? html`<span>비네팅 ${st.vig}</span>` : null}${st.grad ? html`<span>하늘 그라데이션</span>` : null}${st.temp || st.tint ? html`<span>색 맞춤</span>` : null}${st.of !== "off" ? html`<span>${st.of === "mini" ? "미니어처" : "아웃포커스"}</span>` : null}${st.frame !== "none" ? html`<span>${(FRAMES.find(f => f[0] === st.frame) || [0, ""])[1]}</span>` : null}${st.wm.on ? html`<span>워터마크</span>` : null}${ready.some(i => i.adj) ? html`<span>따로 보정 ${ready.filter(i => i.adj).length}장</span>` : null}</div>
       <button class="btn accent w big" disabled=${busy || !ready.length} onClick=${run}>${h(Icon, { name: "download", size: 18 })} ${busy ? `저장하는 중… ${prog} / ${ready.length}` : outs.length ? "다시 저장하기" : ready.length + "장 한 번에 저장하기"}</button>
       ${busy && html`<div class="pbar"><i style=${{ width: (prog / ready.length * 100) + "%" }}></i></div>`}
       ${outs.length > 0 && !busy && html`<div class="res-h" style="margin-top:20px"><h3>완성 ${outs.filter(o => !o.err).length}장 <small>사진을 누르면 한 장씩 받을 수 있어요</small></h3></div>
-        <ul class="ogrid">${outs.map(o => html`<li>${o.err ? html`<div class="og-e">${h(Icon, { name: "alert", size: 20 })}<span>${o.name}<br />만들지 못했어요</span></div>` : html`<button onClick=${() => downloadBlob(o.blob, o.name)} title="내려받기"><img src=${o.url} alt="" /><span class="og-d">${h(Icon, { name: "download", size: 15, color: "#fff" })}</span></button>
+        <ul class="ogrid">${outs.map(o => html`<li>${o.err ? html`<div class="og-e">${h(Icon, { name: "alert", size: 20 })}<span>${o.name}<br />${o.why || "만들지 못했어요"}</span></div>` : html`<button onClick=${() => downloadBlob(o.blob, o.name)} title="내려받기"><img src=${o.url} alt="" /><span class="og-d">${h(Icon, { name: "download", size: 15, color: "#fff" })}</span></button>
           <div class="og-m"><b>${o.name}</b><span>${o.w}×${o.h} · ${fmtBytes(o.blob.size)}${o.over ? " · 목표보다 큼" : ""}</span></div>`}</li>`)}</ul>
         <button class="btn p w big" onClick=${zipAll}>${h(Icon, { name: "zip", size: 18 })} 전체 내려받기 (zip)</button>
-        <p class="hint c">작업은 이 브라우저에 보관돼요. 다음에 열면 <b>이어서 하기</b>로 다시 불러올 수 있어요. <button class="lnk2" onClick=${clearAll}>작업 지우기</button></p>`}
+        ${gone ? html`<p class="mk-warn" role="status">${h(Icon, { name: "alert", size: 14 })} 가리기 전 사진은 이 브라우저에서 지웠어요. <b>창을 닫으면 이어서 할 수 없으니</b> 파일이 잘 받아졌는지 확인하세요.</p>` : null}
+        <p class="hint c" style=${gone ? { display: "none" } : {}}>작업은 이 브라우저에 보관돼요. 다음에 열면 <b>이어서 하기</b>로 다시 불러올 수 있어요. <button class="lnk2" onClick=${clearAll}>작업 지우기</button></p>`}
       ${handoff && ready.length ? html`<${HandRow} me=${entry} n=${ready.length} busy=${hb} onPick=${handTo} />` : null}
       ${nav(entry === "privacy" ? 5 : 6, 0)}
     </section>`;
@@ -3373,11 +3461,11 @@ ${st.frame === "blur" ? null : html`<div class="swc">${FCOLORS.map(([c, l]) => h
   return html`<div class=${"app blog " + (EMBED ? "embed" : "")}>
     ${!EMBED ? head : back ? html`<div class="embk"><button class="btn s ghost backb" onClick=${back}>${h(Icon, { name: "chevL", size: 15 })} 처음 화면</button></div>` : null}
     ${flow}${body}
-    <p class="priv">${h(Icon, { name: "shield", size: 15, color: "#0b3d4a" })} 사진은 이 브라우저 안에서만 처리되고 어디에도 올라가지 않아요. 작업 이어서 하기용 사진도 이 브라우저에만 보관됩니다.</p>
+    <p class="priv">${h(Icon, { name: "shield", size: 15, color: "#0b3d4a" })} 사진은 이 브라우저 안에서만 처리되고 어디에도 올라가지 않아요. ${gone ? "가린 사진을 저장해서 이어서 하기용 사진은 지웠어요. 지금부터 더 올리는 사진만 다시 보관해요." : "작업 이어서 하기용 사진은 이 브라우저에만 최대 7일 보관하고, 가린 사진은 저장하면 바로 지워요."}</p>
     ${zoom && html`<${ZoomView} z=${zoom} onClose=${() => { zTok.current++; setZoom(null); }} />`}
     ${cropList && html`<${CropWork} list=${cropList.list} start=${cropList.start} ratio0=${lastRatio} onCommit=${commitCrop} onClose=${fin => { setCropList(null); if (maskLost.current) { flash(maskMsg()); maskLost.current = 0; } else if (fin) flash("편집을 적용했어요."); }} />`}
     ${toast && html`<div class="toast">${toast}</div>`}
-    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved</div>`}
+    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved · v${APP_VER} (${BUILD} 판)</div>`}
   </div>`;
 }
 
@@ -3417,29 +3505,37 @@ function Home({ go }) {
     <div class="hm-g">${HOME_CARDS.map(([m, ic, t, d]) => html`<button class="hm-c" onClick=${() => go(m)}><span class="hc-ic">${h(Icon, { name: ic, size: 22 })}</span><span class="hc-t"><b>${t}</b><span>${d}</span></span>${h(Icon, { name: "chevR", size: 18, color: "#5f6b7a" })}</button>`)}</div>
     <button class="hm-all" onClick=${() => go("all")}>${h(Icon, { name: "gear", size: 16 })}<span>자르기·크기·형식·용량·워터마크를 <b>한 화면에서 모두</b> 쓰기</span>${h(Icon, { name: "chevR", size: 15 })}</button>
     <p class="priv">${h(Icon, { name: "shield", size: 15, color: "#0b3d4a" })} 모든 작업은 이 브라우저 안에서만 이뤄지고, 사진을 서버로 보내지 않습니다.</p>
-    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved</div>`}
+    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved · v${APP_VER} (${BUILD} 판)</div>`}
   </div>`;
 }
 const KEEP = ["blog", "filter", "frame", "collage", "crop", "privacy"];   /* 이어서 작업할 때 화면을 숨겨 두고 상태를 그대로 지키는 도구 */
+/* 하던 작업을 두고 처음 화면으로 갈지 묻는 창 */
+function askLeave(n, yes) { if (document.getElementById("peAsk")) return; const w = document.createElement("div"); w.id = "peAsk"; w.className = "ov"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true");
+  w.innerHTML = '<div style="background:#fff;color:#14202B;border-radius:18px;padding:22px 22px 18px;width:min(380px,100%);box-shadow:0 20px 50px rgba(0,0,0,.3)"><b style="display:block;font-size:18px;margin-bottom:8px">처음 화면으로 갈까요?</b><p style="margin:0 0 18px;font-size:14.5px;line-height:1.6;color:#5F6B7A"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-k="n">계속 작업하기</button><button type="button" class="btn p" data-k="y">처음 화면으로</button></div></div>';
+  w.querySelector("p").textContent = `올려 둔 사진 ${n}장은 다시 골라야 해요. 저장한 파일은 그대로 있어요.`;
+  const off = () => { w.remove(); window.removeEventListener("keydown", k, true); }, k = e => { if (e.key === "Escape") { e.stopPropagation(); off(); } }; window.addEventListener("keydown", k, true);
+  w.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b && e.target !== w) return; off(); if (b && b.dataset.k === "y") yes(); }); document.body.appendChild(w); w.querySelector('[data-k="n"]').focus(); }
 function Root() {
   const [mode, setMode] = useState(MODE), [alive, setAlive] = useState(() => KEEP.includes(MODE) ? [MODE] : []);
   const [keys, setKeys] = useState({}), [from, setFrom] = useState({});
   const [fromHome] = useState(MODE === "home");
-  const go = m => { setModeGlobals(m); if (m === "home") { setAlive([]); setFrom({}); } else if (KEEP.includes(m)) setAlive(a => a.includes(m) ? a : [...a, m]); setMode(m); window.scrollTo(0, 0); };
+  const go = m => { setModeGlobals(m); if (m === "home") { setFrom({}); } else if (KEEP.includes(m)) setAlive(a => a.includes(m) ? a : [...a, m]); setMode(m); window.scrollTo(0, 0); };
   /* 넘기기: 받는 도구는 새로 열고(이전 작업 대신 넘어온 사진으로 시작), 보내는 도구는 숨겨서 그대로 둠 */
   const handoff = (to, files) => { INBOX = { to, files }; setFrom(f => ({ ...f, [to]: { m: mode, n: files.length } })); setKeys(k => ({ ...k, [to]: (k[to] || 0) + 1 })); go(to); };
   useEffect(() => { document.title = TITLE + " | Blog J"; }, [mode]);
-  const back = fromHome ? () => go("home") : null;
-  useEffect(() => { window.__peBack = () => { if (mode !== "home" && fromHome) { go("home"); return true; } return false; }; });
-  if (mode === "home") return html`<${Home} go=${go} />`;
+  /* 처음 화면으로: 사진 편집 · 콜라주 · 자르기 등은 숨겨 두었다가 다시 들어오면 그대로. 나머지 도구는 사진이 있으면 먼저 물음 */
+  const goHome = () => { if (KEEP.includes(mode) || !window.__peItems) { go("home"); return; }
+    askLeave(window.__peItems, () => go("home")); };
+  const back = fromHome ? goHome : null;
+  useEffect(() => { window.__peBack = () => { if (mode !== "home" && fromHome) { goHome(); return true; } return false; }; });
   const fr = from[mode], src = fr && (KEEP.includes(fr.m) && alive.includes(fr.m)) ? fr : null;
   const bar = src ? html`<div class=${"hand-bar" + (KEEP.includes(mode) ? " k" : "") + (EMBED ? " e" : "")}><span>${h(Icon, { name: "repeat", size: 15 })}<em><b>${HAND_NAME[src.m]}</b>에서 넘어온 사진 ${src.n}장</em></span><button class="btn s ghost" onClick=${() => go(src.m)}>${h(Icon, { name: "chevL", size: 15 })} ${HAND_NAME[src.m]}(으)로 돌아가기</button></div>` : null;
   const one = m => m === "collage" ? html`<${CollageApp} key=${"collage" + (keys[m] || 0)} back=${back} handoff=${handoff} />`
     : m === "crop" ? html`<${CropApp} key=${"crop" + (keys[m] || 0)} back=${back} handoff=${handoff} />`
     : html`<${BlogApp} key=${m + (keys[m] || 0)} entry=${m} back=${back} handoff=${handoff} />`;
-  return html`<div class="root-w">${bar}
+  return html`<div class="root-w">${mode === "home" ? html`<${Home} go=${go} />` : null}${bar}
     ${alive.map(m => html`<div key=${m + (keys[m] || 0)} style=${{ display: m === mode ? "" : "none" }}>${one(m)}</div>`)}
-    ${!KEEP.includes(mode) ? html`<${App} key=${mode + (keys[mode] || 0)} back=${back} />` : null}</div>`;
+    ${mode !== "home" && !KEEP.includes(mode) ? html`<${App} key=${mode + (keys[mode] || 0)} back=${back} />` : null}</div>`;
 }
 
 /* ══════════ v2.0 사진 콜라주 — 격자(가로 × 세로 칸 수 자유) · 세로 이어 붙이기 · 가로 이어 붙이기 ══════════
@@ -3562,7 +3658,7 @@ function CollageApp({ back, handoff }) {
   const up = (k, v) => setCfg(p => ({ ...p, [k]: v }));
   const ready = items.filter(i => i.w);
   const add = list => { const ok = [];
-    for (const f of list) { if (!f) continue; if (/heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name) || !/^image\//.test(f.type)) { flash("사진 파일만 넣을 수 있어요: " + f.name); continue; }
+    for (const f of list) { if (!f) continue; if (/heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name) || !/^image\//.test(f.type)) { flash(/\.(heic|heif)$/i.test(f.name) ? HEIC_MSG : "사진 파일만 넣을 수 있어요: " + f.name); continue; }
       ok.push({ id: uid(), file: f, name: f.name, url: URL.createObjectURL(f) }); }
     if (!ok.length) return; setItems(p => [...p, ...ok]);
     const first = !items.length && cfg.layout === "grid";
@@ -3581,7 +3677,7 @@ function CollageApp({ back, handoff }) {
     const ri = ready.findIndex(x => x.id === items[i].id), rj = ready.findIndex(x => x.id === items[j].id);   /* 칸 설정은 읽힌 사진 순서 기준 */
     setItems(p => { const a = p.slice(); [a[i], a[j]] = [a[j], a[i]]; return a; });
     if (ri >= 0 && rj >= 0) { setCells(c => { const o = { ...c }; [o[ri], o[rj]] = [c[rj], c[ri]]; return o; }); if (sel === ri) setSel(rj); else if (sel === rj) setSel(ri); } else { setCells({}); setSel(-1); } };
-  /* 저장 때 실제로 쓰는 크기(아주 큰 사진은 1,200만 화소로 줄여 읽음) 기준으로 계산 → 원본 유지에서도 늘어나지 않게 */
+  /* 저장 때 실제로 쓰는 크기(아주 큰 사진은 한도로 줄여 읽음) 기준으로 계산 → 원본 유지에서도 늘어나지 않게 */
   const effWH = i => { const k = Math.min(1, Math.sqrt(WORK_PX / (i.w * i.h))); return { w: Math.floor(i.w * k), h: Math.floor(i.h * k) }; };
   useEffect(() => { SMALL_MAX = Math.max(24, ready.length + 2); return () => { SMALL_MAX = 24; }; }, [ready.length]);
   const L = useMemo(() => ready.length ? collageLayout(cfg, ready.map(effWH), cells) : null, [JSON.stringify(cfg), ready.map(i => i.id + i.w).join(), JSON.stringify(cells)]);
@@ -3732,7 +3828,7 @@ function CollageApp({ back, handoff }) {
     </div></section>
     <p class="priv">${h(Icon, { name: "shield", size: 15, color: "#0b3d4a" })} 사진은 이 브라우저 안에서만 처리되고 어디에도 올라가지 않아요.</p>
     ${toast && html`<div class="toast">${toast}</div>`}
-    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved</div>`}
+    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved · v${APP_VER} (${BUILD} 판)</div>`}
   </div>`;
 }
 
@@ -3772,7 +3868,7 @@ function CropApp({ back, handoff }) {
     for (const f of list) { if (!f) continue;
       if (/heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name) || !/^image\//.test(f.type)) { bad.push(f.name); continue; }
       ok.push({ id: uid(), file: f, name: f.name, url: URL.createObjectURL(f), rot: 0, ang: 0, crop: null }); }
-    if (bad.length) flash(bad.some(n => /\.(heic|heif)$/i.test(n)) ? "HEIC 사진은 브라우저가 열지 못해요. 아이폰 설정 › 카메라 › 포맷에서 '높은 호환성'을 고르면 JPG로 찍힙니다." : "사진 파일만 올릴 수 있어요: " + bad.slice(0, 2).join(", "));
+    if (bad.length) flash(bad.some(n => /\.(heic|heif)$/i.test(n)) ? HEIC_MSG : "사진 파일만 올릴 수 있어요: " + bad.slice(0, 2).join(", "));
     if (!ok.length) return;
     setItems(p => [...p, ...ok]); dropOuts();
     (async () => { const got = [];
@@ -3796,7 +3892,7 @@ function CropApp({ back, handoff }) {
         const blob = await toBlob(c, type, type === "image/png" ? undefined : 0.92); if (!blob) throw new Error("canvas");
         let nm = baseName(it.name).replace(/[\\/:*?"<>|]/g, "") + "_자름"; used[nm] = (used[nm] || 0) + 1; if (used[nm] > 1) nm += "_" + used[nm];
         res.push({ id: it.id, blob, url: URL.createObjectURL(blob), w: c.width, h: c.height, name: nm + "." + EXT[type] }); c.width = c.height = 0; }
-      catch (e) { res.push({ id: it.id, err: true, name: it.name }); }
+      catch (e) { res.push({ id: it.id, err: true, name: it.name, why: whyBig(it, e) }); }
       setProg(i + 1); await new Promise(r => setTimeout(r, 0)); }
     outs.forEach(o => o.url && URL.revokeObjectURL(o.url)); setOuts(res); setBusy(false); flash(res.filter(o => !o.err).length + "장을 만들었어요."); };
   const zipAll = async () => { const ok = outs.filter(o => !o.err); if (!ok.length) return; flash("압축 파일을 만드는 중…"); downloadBlob(await makeZip(ok.map(o => ({ name: o.name, blob: o.blob }))), "자른사진_" + ok.length + "장.zip"); };
@@ -3821,7 +3917,7 @@ function CropApp({ back, handoff }) {
         <ul class="cgrid">${items.map((it, i) => html`<li onClick=${() => it.w && setCropList({ list: ready, start: Math.max(0, ready.indexOf(it)) })}>
           <div class="cg-im">${it.w && edited(it) ? html`<${GeomThumb} it=${it} long=${360} />` : html`<img src=${it.url} alt="" />`}<span class="pg-n">${i + 1}</span>
             <button class="cg-x" title="빼기" onClick=${e => { e.stopPropagation(); remove(it.id); }}>${h(Icon, { name: "x", size: 14, color: "#fff" })}</button></div>
-          <div class="cg-t">${!it.w ? html`<span class="tag n">읽는 중…</span>` : edited(it) ? html`<span class="tag g">${geomTag(it)}</span>` : html`<span class="tag n">그대로 · ${it.w}×${it.h}</span>`}</div></li>`)}</ul>
+          <div class="cg-t">${!it.w ? html`<span class="tag n">읽는 중…</span>` : edited(it) ? html`<span class="tag g">${geomTag(it)}</span>` : html`<span class="tag n">그대로 · ${it.w}×${it.h}</span>`}${shrunk(it, WORK_PX) ? html`<span class="tag e">줄여서 저장 · ${shrunk(it, WORK_PX)}</span>` : null}</div></li>`)}</ul>
         <div class="bnav"><span class="muted">${nEdit ? nEdit + "장 편집함" : "아직 편집한 사진이 없어요"}</span>
           <button class="btn big p" disabled=${!ready.length} onClick=${() => setCropList({ list: ready, start: 0 })}>${h(Icon, { name: "crop", size: 17, color: "#fff" })} 큰 화면에서 편집</button></div>` : null}
     </section>
@@ -3832,7 +3928,7 @@ function CropApp({ back, handoff }) {
       <button class="btn accent w big" style="margin-top:14px" disabled=${busy} onClick=${run}>${h(Icon, { name: "download", size: 18 })} ${busy ? `저장 파일 만드는 중… ${prog} / ${ready.length}` : outs.length ? "다시 만들기" : ready.length + "장 저장 파일 만들기"}</button>
       ${busy && html`<div class="pbar"><i style=${{ width: (prog / ready.length * 100) + "%" }}></i></div>`}
       ${outs.length > 0 && !busy && html`<div class="res-h" style="margin-top:20px"><h3>완성 ${outs.filter(o => !o.err).length}장 <small>사진을 누르면 한 장씩 받을 수 있어요</small></h3></div>
-        <ul class="ogrid">${outs.map(o => html`<li>${o.err ? html`<div class="og-e">${h(Icon, { name: "alert", size: 20 })}<span>${o.name}<br />만들지 못했어요</span></div>` : html`<button onClick=${() => downloadBlob(o.blob, o.name)} title="내려받기"><img src=${o.url} alt="" /><span class="og-d">${h(Icon, { name: "download", size: 15, color: "#fff" })}</span></button>
+        <ul class="ogrid">${outs.map(o => html`<li>${o.err ? html`<div class="og-e">${h(Icon, { name: "alert", size: 20 })}<span>${o.name}<br />${o.why || "만들지 못했어요"}</span></div>` : html`<button onClick=${() => downloadBlob(o.blob, o.name)} title="내려받기"><img src=${o.url} alt="" /><span class="og-d">${h(Icon, { name: "download", size: 15, color: "#fff" })}</span></button>
           <div class="og-m"><b>${o.name}</b><span>${o.w}×${o.h} · ${fmtBytes(o.blob.size)}</span></div>`}</li>`)}</ul>
         ${outs.filter(o => !o.err).length > 1 ? html`<button class="btn p w big" onClick=${zipAll}>${h(Icon, { name: "zip", size: 18 })} 전체 내려받기 (zip)</button>` : null}`}
       ${handoff ? html`<${HandRow} me="crop" n=${ready.length} busy=${hb} onPick=${handTo} />` : null}
@@ -3840,7 +3936,7 @@ function CropApp({ back, handoff }) {
     <p class="priv">${h(Icon, { name: "shield", size: 15, color: "#0b3d4a" })} 사진은 이 브라우저 안에서만 처리되고 어디에도 올라가지 않아요.</p>
     ${cropList && html`<${CropWork} list=${cropList.list} start=${cropList.start} ratio0=${lastRatio} resMode=${true} onCommit=${commitCrop} onClose=${fin => { setCropList(null); if (fin) flash("편집을 적용했어요. 아래에서 저장하세요."); }} />`}
     ${toast && html`<div class="toast">${toast}</div>`}
-    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved</div>`}
+    ${!EMBED && html`<div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved · v${APP_VER} (${BUILD} 판)</div>`}
   </div>`;
 }
 
@@ -3910,7 +4006,7 @@ function MaskStep({ ready, sel, setSelId, fxOf, commit, flash, nav, auto }) {
             <label class="f">가리는 방식</label><div class="seg">${MASK_MODES.map(([k, l]) => html`<button class=${cur.mode === k ? "on" : ""} onClick=${() => upd(cur.id, { mode: k })}>${l}</button>`)}</div>
             <label class="f">모양</label><div class="seg">${[["rect", "네모"], ["oval", "둥글게"]].map(([k, l]) => html`<button class=${cur.shape === k ? "on" : ""} onClick=${() => upd(cur.id, { shape: k })}>${l}</button>`)}</div>
             ${cur.mode === "blur" || cur.mode === "mosaic" ? html`<label class="f">세기 <b class="qv">${cur.k}</b></label><input type="range" min="1" max="10" value=${cur.k} onInput=${e => upd(cur.id, { k: +e.target.value })} />
-              ${cur.mode === "blur" && cur.k < 5 ? html`<p class="mk-warn">${h(Icon, { name: "alert", size: 14 })} 흐림이 약하면 글자 · 번호를 알아볼 수 있어요. 번호는 「완전히 가림」을 권해요.</p>` : null}`
+              ${cur.mode === "blur" || cur.mode === "mosaic" ? html`<p class="mk-warn">${h(Icon, { name: "alert", size: 14 })} 글자 · 번호는 「완전히 가림」이 안전해요. 흐리게 · 모자이크는 얼굴처럼 분위기를 남기고 싶을 때 쓰세요.</p>` : null}`
               : html`<label class="f">색</label><div class="seg">${MASK_COLORS.map(([k, l]) => html`<button class=${cur.color === k ? "on" : ""} onClick=${() => upd(cur.id, { color: k })}>${l}</button>`)}</div>`}
             ${cur.mode === "label" ? html`<label class="f">띠 글자</label><input type="text" maxLength="12" value=${cur.text} placeholder="가림" onInput=${e => upd(cur.id, { text: e.target.value })} />` : null}
           </div>`

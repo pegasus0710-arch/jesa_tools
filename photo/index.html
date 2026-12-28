@@ -15,13 +15,13 @@ var st=matchMedia("(display-mode: standalone)").matches||navigator.standalone,bi
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();bip=e;});
 function guide(){var g=document.getElementById("bjinstg");if(g){g.style.display=g.style.display==="none"?"block":"none";return;}
 g=document.createElement("div");g.id="bjinstg";
-g.style.cssText="position:fixed;right:18px;bottom:74px;z-index:9999;width:330px;max-width:calc(100vw - 36px);box-sizing:border-box;background:#ffffff;color:#14202b;border-radius:16px;padding:16px 18px;font:14px/1.65 sans-serif;box-shadow:4px 8px 22px rgba(40,44,60,.3)";
+g.style.cssText="position:fixed;right:18px;bottom:74px;z-index:1600;width:330px;max-width:calc(100vw - 36px);box-sizing:border-box;background:#ffffff;color:#14202b;border-radius:16px;padding:16px 18px;font:14px/1.65 sans-serif;box-shadow:4px 8px 22px rgba(40,44,60,.3)";
 g.innerHTML='<b style="font-size:15px">PC에 앱으로 설치하기</b><div style="color:#5f6b7a;margin-top:6px">크롬 · 엣지 <b style="color:#14202b">주소창 오른쪽 설치 아이콘</b>(모니터 + 아래 화살표)을 누르거나,<br>오른쪽 위 <b style="color:#14202b">⋮ 메뉴 → 전송, 저장 및 공유 → 「사진 뷰어」 설치</b>를 누르세요.<br>이미 설치했다면 바탕화면 · 시작 메뉴의 <b style="color:#14202b">사진 뷰어</b>로 여세요.</div><a href="https://luvbong.tistory.com/790" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;color:#0b3d4a;font-weight:700">설치 · 삭제 방법 자세히 ›</a>';
 document.body.appendChild(g);}
 document.addEventListener("DOMContentLoaded",function(){if(st||m)return;
 var x=document.createElement("button");x.id="bjinst";x.type="button";x.title="PC에 앱으로 설치 — 바탕화면 · 시작 메뉴 아이콘으로 바로 열려요";
 x.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v4h15v-4"/></svg><span>PC에 앱으로 설치</span><i aria-label="닫기">×</i>';
-x.style.cssText="position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:11px 12px 11px 15px;background:#0b3d4a;color:#fff;font:700 14px/1 sans-serif;box-shadow:4px 6px 14px rgba(40,44,60,.35);cursor:pointer";
+x.style.cssText="position:fixed;right:18px;bottom:18px;z-index:1500;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:11px 12px 11px 15px;background:#0b3d4a;color:#fff;font:700 14px/1 sans-serif;box-shadow:4px 6px 14px rgba(40,44,60,.35);cursor:pointer";
 x.querySelector("i").style.cssText="font-style:normal;font-size:18px;opacity:.7;margin-left:4px;padding:0 4px";
 x.addEventListener("click",function(ev){if(ev.target.tagName==="I"){x.style.display="none";var g=document.getElementById("bjinstg");if(g)g.style.display="none";return;}
  if(bip){bip.prompt();bip.userChoice.then(function(r){if(r&&r.outcome==="accepted")x.style.display="none";bip=null;});}else guide();});
@@ -29,12 +29,14 @@ document.body.appendChild(x);
 /* 10-28 제이: 오른쪽 아래 단추는 잘 안 보임 → 설치 안 하고 쓸 때는 맨 위 안내 띠(닫으면 이 브라우저에서는 오른쪽 아래 단추만) */
 var off=false;try{off=localStorage.getItem("bjphoto:instbar")==="off";}catch(e){}
 if(!off){x.style.display="none";var bar=document.createElement("div");bar.id="bjinstbar";
-bar.style.cssText="position:relative;z-index:9998;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,calc((100vw - 1320px)/2));background:#0b3d4a;color:#fff;font:600 14.5px/1.5 sans-serif";
+bar.style.cssText="position:relative;z-index:1500;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,calc((100vw - 1320px)/2));background:#0b3d4a;color:#fff;font:600 14.5px/1.5 sans-serif";
 bar.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e07a4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 3.5v11"/><path d="M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v4h15v-4"/></svg><span style="flex:1;min-width:220px">사진 뷰어를 <b style="color:#ffd9b0">PC에 앱으로 설치</b>하면 바탕화면 · 시작 메뉴 아이콘으로 바로 열려요. 가입 없이 무료이고, 인터넷이 되면 늘 새 버전으로 열려요.</span><button type="button" data-a="i" style="border:0;border-radius:10px;padding:9px 16px;background:#ffffff;color:#14202b;font:800 14px/1 sans-serif;cursor:pointer">PC에 앱으로 설치</button><button type="button" data-a="x" aria-label="안내 닫기" title="닫기 — 다음에는 오른쪽 아래 단추로" style="border:0;background:transparent;color:#fff;opacity:.75;font:400 22px/1 sans-serif;cursor:pointer;padding:2px 6px">×</button>';
 bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
  if(b.getAttribute("data-a")==="x"){bar.remove();try{localStorage.setItem("bjphoto:instbar","off");}catch(e){}x.style.display="flex";return;}
  if(bip){bip.prompt();bip.userChoice.then(function(r){if(r&&r.outcome==="accepted")bar.remove();bip=null;});}else{guide();var g=document.getElementById("bjinstg");if(g){g.style.top="64px";g.style.bottom="auto";}}});
-document.body.insertBefore(bar,document.body.firstChild);}
+document.body.insertBefore(bar,document.body.firstChild);
+/* 띠 높이만큼 앱 높이를 줄임(창보다 길어지지 않게) · 띠가 사라지면 0 */
+try{new ResizeObserver(function(){document.documentElement.style.setProperty("--instbar",(bar.isConnected?bar.offsetHeight:0)+"px");}).observe(bar);}catch(e){}}
 if(/[?&]install=1/.test(location.search)){if(bip)x.click();else setTimeout(function(){if(bip)x.click();else guide();},1200);}});
 window.addEventListener("appinstalled",function(){["bjinst","bjinstg","bjinstbar"].forEach(function(i){var x=document.getElementById(i);if(x)x.style.display="none";});});})();
 </script>
@@ -65,8 +67,8 @@ button:disabled{cursor:default}
 a{color:inherit}
 
 /* 틀: 화면 높이에 맞춘 3단 */
-.app{min-height:100vh;display:flex;flex-direction:column;padding:16px 24px 8px}
-.app.is-ready{height:100vh;min-height:640px}
+.app{min-height:calc(100vh - var(--instbar,0px));display:flex;flex-direction:column;padding:16px 24px 8px}
+.app.is-ready{height:calc(100vh - var(--instbar,0px));min-height:640px}
 .top{display:flex;align-items:center;gap:24px;margin-bottom:18px;flex-shrink:0}
 .brand{display:flex;align-items:center;gap:16px;min-width:0}
 .brand .lg{position:relative;width:56px;height:56px;border-radius:16px;background:var(--cat);color:#f3efe4;display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -272,6 +274,7 @@ label.f{display:block;font-size:13.5px;font-weight:700;color:#3f3b33;margin:16px
 .foot a{color:var(--ink2);font-weight:700;text-decoration:none}
 
 /* 진행 창 */
+.gonet{margin:2px 8px 8px 30px;font-size:12.5px;line-height:1.55;color:var(--red)}
 .modal{position:fixed;inset:0;z-index:2000;background:rgba(12,115,125,0.35);display:flex;align-items:center;justify-content:center;padding:20px}
 .mdl{width:100%;max-width:420px;padding:26px 28px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
 .md-ic{width:56px;height:56px;border-radius:16px;background:var(--card);box-shadow:var(--up-s);display:flex;align-items:center;justify-content:center;color:var(--cat)}
@@ -1075,40 +1078,153 @@ function xmpDayOnly(xml) { const m = xml.match(/photoshop:DateCreated="(\d{4}-\d
 
 const REC_FILE = "사진뷰어.json", REC_DIR = "사진뷰어", REC_TXT = "사진뷰어_안내.txt";
 const REC_README = "이 폴더는 「사진 뷰어」(Blog J 무료 도구)의 기록 폴더예요.\r\n\r\n· 사진뷰어.json — 사진에 단 태그 · 즐겨찾기와 「내 사진 모음」에 연 폴더 목록이 들어 있어요.\r\n· 편집본 — 이미지 편집기로 고친 사진이 저장돼요.\r\n· 사진 뷰어는 원래 사진 파일을 바꾸지 않아요. 태그도 사진 파일이 아니라 이 기록에만 적어요.\r\n· 브라우저 기록(사이트 데이터)을 지웠거나 PC를 바꿨다면, 사진 뷰어를 열고\r\n  「전에 쓰던 기록 폴더 연결」 → 이 폴더를 고르면 태그 · 즐겨찾기가 그대로 이어져요.\r\n· 사진뷰어.json 파일은 지우거나 고치지 마세요.\r\n\r\nhttps://luvbong.tistory.com\r\n";
+/* 기록 합치기(창 두 개 · PC 두 대 · 예전 판):
+   사진마다 태그를 고친 시각 m, 즐겨찾기를 고친 시각 n → 둘을 따로 따져 각각 늦게 고친 쪽.
+   gone 지운 표시(열쇠 → [m, n]) · goneS 뺀 폴더(번호 → {m, to}): to가 있으면 합친 폴더라 기록을 새 자리로 옮기고, 없으면 뺀 뒤에 고친 기록만 남김.
+   w 쓴 표시(맨 위 + 모음 폴더마다): 예전 판은 맨 위 것만 지우고 폴더에 붙은 것은 그대로 두므로 「예전 판이 어느 판을 읽고 고쳤는지」를 알 수 있음.
+   c 태그 · 즐겨찾기 요약: 예전 판은 c · m을 그대로 두고 내용만 바꾸므로 예전 판이 고친 사진을 가려냄 */
+const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+const recSum = e => { let h = 5381; const x = JSON.stringify(e.t); for (let i = 0; i < x.length; i++) h = (h * 33 ^ x.charCodeAt(i)) >>> 0; return h.toString(36); };
+const FAR = 864e5;   /* 시계가 하루 넘게 앞선 PC가 적은 시각은 그 파일을 적은 때(at)로, at도 앞서 있으면 지금으로 낮춤 — 그 기록이 계속 이기지 않게 */
+function recNorm(o) { const now = Date.now(), A = +o.at || 0, cap = A > 0 && A < now ? A : now, T = v => { v = +v || 0; return v > now + FAR ? cap : v; };
+  const d = { v: 1, sources: [], photos: {}, gone: {}, goneS: {}, at: T(o.at) };
+  for (const x of Array.isArray(o.sources) ? o.sources : []) if (x && x.id && x.name) { const y = { ...x, m: T(x.m || x.at) }; delete y.w; d.sources.push(y); }
+  if (isObj(o.gone)) for (const k in o.gone) { const g = o.gone[k]; if (Array.isArray(g)) d.gone[k] = [T(g[0]), T(g[1])]; }
+  if (isObj(o.goneS)) for (const k in o.goneS) { const g = o.goneS[k]; if (isObj(g)) d.goneS[k] = { ...g, m: T(g.m) }; }
+  const P = isObj(o.photos) ? o.photos : {}; for (const k in P) { const e = P[k]; if (!e || !Array.isArray(e.t)) continue; const y = { ...e, t: e.t.map(tagClean).filter(Boolean), m: T(e.m), n: T(e.n) }; if (!y.t.length && !y.s && !y.o) y.x = 1; d.photos[k] = y; } return d; }
+/* 예전 판이 마지막으로 쓴 것(맨 위 w 없음)을 새 판 기록으로 바꿈. base = 이 브라우저가 마지막으로 적은 글자들.
+   예전 판이 읽은 판을 우리가 알면(같은 w) 「없어진 것 = 뺀 것」, 모르면 없어진 것은 못 본 것일 수 있어 그대로 둠(태그를 잃지 않는 쪽) */
+/* old0 = 새 꼴로 바꾸기 전 마지막 예전 꼴 기록. 예전 판이 고친 사진의 시각 = 그 기록을 적은 때(at) — 읽은 때로 매기면 지난주 고침이 어제 고침을 이김 */
+function recLift(o, bases, old0) { if (o.w) return { d: recNorm(o), old: 0 };
+  const w = (((Array.isArray(o.sources) ? o.sources : []).find(x => x && x.w)) || {}).w, raw = isObj(o.photos) ? o.photos : {}, d = recNorm(o), at = Math.max(d.at, 1), up = v => Math.max(at, (v || 0) + 1); let n = 0;
+  if (!w && !Object.keys(raw).some(k => raw[k] && raw[k].c)) { let P0 = null; try { P0 = old0 && recNorm(JSON.parse(old0)).photos; } catch (e) {}
+    if (!bases[0]) return { d, old: 0, first: 1 };   /* 새 판이 쓴 적 없는 기록 */
+    /* 새 판이 쓰던 자리를 예전 판이 낡은 사본으로 덮음: 전환 전 기록과 달라진 사진만 예전 판이 고친 것으로 봄. 없어진 것은 지우지 않음 */
+    if (P0) for (const k in d.photos) { const e = d.photos[k], q = P0[k]; if (!q || JSON.stringify(q.t) !== JSON.stringify(e.t)) e.m = up(e.m); if (q ? !!q.s !== !!e.s : e.s) e.n = up(e.n); }
+    return { d, old: 1 }; }
+  let B = null; for (const t of bases) if (t && t.includes('"w":"' + w + '"')) { try { const b = JSON.parse(t); if (b.w === w) { B = b; break; } } catch (e) {} }
+  for (const k in d.photos) { const e = d.photos[k], q = raw[k]; if (!q.c) { e.m = up(e.m); if (e.s) e.n = up(e.n); n++; continue; }
+    const [c, st] = String(q.c).split("."); if (recSum(q) !== c) { e.m = up(e.m); n++; } if ((q.s ? "1" : "0") !== st) { e.n = up(e.n); n++; } }
+  if (B) { const b = recNorm(B), ids = new Set(d.sources.map(x => x.id));
+    for (const x of b.sources) if (!ids.has(x.id)) { d.goneS[x.id] = { m: up(x.m) }; n++; }
+    for (const k in b.photos) if (!d.photos[k] && ids.has(k.slice(0, k.indexOf("/")))) { d.gone[k] = [up(b.photos[k].m), up(b.photos[k].n)]; n++; }
+    for (const k in b.gone) if (!d.gone[k] && !d.photos[k]) d.gone[k] = b.gone[k]; }
+  return { d, old: n || !B ? 1 : 0 }; }
+/* 합쳐진 폴더의 기록은 새 자리로 */
+function recWhere(k, goneS) { for (let i = 0; i < 20; i++) { const j = k.indexOf("/"), g = goneS[k.slice(0, j)]; if (!g || !g.to) return k; k = g.to + k.slice(j + 1); } return k; }
+/* 같은 사진의 두 기록: 태그 · 즐겨찾기를 따로, 각각 늦은 쪽(시각까지 같으면 글자 순서로 정해 어느 창에서 합쳐도 같은 결과) */
+function recJoin(a, b, bNew) { const pick = (x, y, X, Y) => x !== y ? x > y : x ? X >= Y : !bNew, A = pick(a.m, b.m, JSON.stringify(a.t), JSON.stringify(b.t)) ? a : b, S = pick(a.n, b.n, a.s ? 1 : 0, b.s ? 1 : 0) ? a : b;
+  const base = Math.max(a.m, a.n) === Math.max(b.m, b.n) ? (bNew ? b : a) : Math.max(a.m, a.n) > Math.max(b.m, b.n) ? a : b, e = { ...(base === a ? b : a), ...base, t: A.t, m: A.m, n: S.n }; if (S.s) e.s = 1; else delete e.s; if (e.t.length || e.s || e.o) delete e.x; else if (A.x) e.x = 1; else delete e.x; return e; }
+const GONE = g => ({ t: [], m: g[0], n: g[1], g: 1 });
+function recMerge(a, b) {
+  const d = { v: 1, sources: [], photos: {}, gone: {}, goneS: { ...a.goneS }, at: Math.max(a.at, b.at) }, bNew = b.at > a.at;
+  for (const id in b.goneS) { const x = d.goneS[id], y = b.goneS[id]; if (!x || (y.to && !x.to) || (!!y.to === !!x.to && y.m > x.m)) d.goneS[id] = y; }
+  const all = {}, live = {}, S = new Map(); for (const o of [a, b]) for (const x of o.sources) { const y = S.get(x.id); if (!y || x.m > y.m) S.set(x.id, x); }
+  const add = (k0, e) => { const k = recWhere(k0, d.goneS), id = k.slice(0, k.indexOf("/")), g = d.goneS[id];
+    if (g) { const m = Math.max(e.m, e.n); if (m <= g.m) return; if (!e.g && m > (live[id] || 0)) live[id] = m; }   /* 뺀 폴더: 뺀 뒤에 고친 것만 */
+    all[k] = all[k] ? recJoin(all[k], e, bNew) : e; };
+  for (const o of [a, b]) { for (const k in o.photos) add(k, o.photos[k]); for (const k in o.gone) add(k, GONE(o.gone[k])); }
+  for (const k in all) { const e = all[k]; if (e.t.length || e.s || e.o || e.x) { const y = { ...e }; delete y.g; d.photos[k] = y; } else if (e.m || e.n) d.gone[k] = [e.m, e.n]; }
+  for (const x of S.values()) { const g = d.goneS[x.id]; if (!g) d.sources.push(x); else if (!g.to && (x.m > g.m || live[x.id])) d.sources.push(x.m > g.m ? x : { ...x, m: live[x.id] }); }
+  d.sources.sort((x, y) => (x.at || 0) - (y.at || 0) || (x.id < y.id ? -1 : 1));
+  /* 지운 표시는 2만 개까지(넘으면 오래된 것부터) */
+  const gk = Object.keys(d.gone); if (gk.length > 20000) { gk.sort((x, y) => Math.max(...d.gone[y]) - Math.max(...d.gone[x])); for (const k of gk.slice(20000)) delete d.gone[k]; }
+  return d;
+}
+const byKey = o => { const r = {}; for (const k of Object.keys(o).sort()) r[k] = o[k]; return r; };
+const recCore = d => JSON.stringify([d.sources, byKey(d.photos), byKey(d.gone), byKey(d.goneS)]);
+/* 파일 · 브라우저에 적는 꼴: 쓴 표시 w와 요약 c를 붙임. 0인 시각은 안 적음 */
+function recOut(d, w) { const P = {}; for (const k of Object.keys(d.photos).sort()) { const e = { ...d.photos[k], c: recSum(d.photos[k]) + "." + (d.photos[k].s ? 1 : 0) }; if (!e.m) delete e.m; if (!e.n) delete e.n; P[k] = e; }
+  return { about: "Blog J 사진 뷰어 기록 — 태그 · 즐겨찾기 · 내 사진 모음에 연 폴더. 사진 파일은 바꾸지 않아요.", w, v: 1, sources: d.sources.map(x => ({ ...x, w })), photos: P, gone: byKey(d.gone), goneS: byKey(d.goneS), at: d.at }; }
 const recKey = p => p.sid + "/" + (p.dir ? p.dir + "/" : "") + p.name;
 const REC = {
-  d: { v: 1, sources: [], photos: {}, at: 0 },
-  dir: null, perm: "none", mode: null,   /* mode: "folder" · "browser" · null(아직 안 정함) */
+  d: recNorm({}),
+  dir: null, perm: "none", mode: null,   /* mode: "folder" · "browser" · null(아직 안 정함) · perm: granted · prompt · gone(기록 폴더를 못 찾음) */
+  fail: false,   /* 저장이 안 되는 상태(저장 공간 없음 등) */
   get(p) { return this.d.photos[recKey(p)] || null; },
+  /* 고친 시각: PC마다 시계가 조금 달라도, 본 기록보다는 늘 크게 */
+  stamp(v) { return Math.max(Date.now(), (v || 0) + 1); },
+  put(k, e, t0) { const a = this.d.photos[k], g = this.d.gone[k] || [0, 0], m = Math.max(a ? a.m : 0, g[0]), n = Math.max(a ? a.n : 0, g[1]);
+    if (JSON.stringify(a ? a.t : t0 || []) !== JSON.stringify(e.t)) e.m = this.stamp(m); else e.m = m;
+    if (!!(a && a.s) !== !!e.s) e.n = this.stamp(n); else e.n = n;
+    if (e.t.length || e.s || e.o) delete e.x; this.d.photos[k] = e; delete this.d.gone[k]; this.rev++; },
+  drop(k) { const a = this.d.photos[k], g = this.d.gone[k] || [0, 0]; if (!a) return; this.rev++; delete this.d.photos[k]; this.d.gone[k] = [a.t.length || !a.s ? this.stamp(Math.max(a.m, g[0])) : Math.max(a.m, g[0]), a.s ? this.stamp(Math.max(a.n, g[1])) : Math.max(a.n, g[1])]; },
   /* 바꾸기: fn(entry) — 기록이 없던 사진이면 사진 안 태그로 시작 */
-  edit(p, fn) { const k = recKey(p); let e = this.d.photos[k]; if (!e) e = { t: [...(p.tags || [])] };
+  edit(p, fn) { const k = recKey(p), old = this.d.photos[k], e = old ? { ...old, t: [...old.t] } : { t: [...(p.tags || [])] };
     fn(e); e.z = p.size; if (p.ts) e.d = p.ts;
-    if (!e.t.length && !e.s && !(p.tags && p.tags.length)) delete this.d.photos[k]; else this.d.photos[k] = e; },
-  touch() { this.d.at = Date.now(); this.saveSoon(); },
-  saveSoon() { clearTimeout(this._t); this._t = setTimeout(() => this.save(), 600); },
-  async save() { clearTimeout(this._t); const txt = JSON.stringify({ about: "Blog J 사진 뷰어 기록 — 태그 · 즐겨찾기 · 내 사진 모음에 연 폴더. 사진 파일은 바꾸지 않아요.", ...this.d });
-    await DB.set("rec", this.d);
-    if (this.mode === "folder" && this.dir) { try { if ((await this.dir.queryPermission({ mode: "readwrite" })) !== "granted") { this.perm = "prompt"; REC.onPerm && REC.onPerm(); return false; }
-        const fh = await this.dir.getFileHandle(REC_FILE, { create: true }), w = await fh.createWritable(); await w.write(txt); await w.close(); this.perm = "granted"; return true; }
-      catch (e) { console.warn("기록 저장 실패", e); this.perm = "prompt"; REC.onPerm && REC.onPerm(); return false; } }
-    return true; },
-  async readFile(dh) { try { const o = JSON.parse(await (await (await dh.getFileHandle(REC_FILE)).getFile()).text()); return o && o.photos && Array.isArray(o.sources) ? o : null; } catch (e) { return null; } },
-  use(o) { this.d = { v: 1, sources: (o.sources || []).filter(x => x && x.id && x.name), photos: o.photos && typeof o.photos === "object" ? o.photos : {}, at: o.at || 0 }; for (const k in this.d.photos) { const e = this.d.photos[k]; if (!e || !Array.isArray(e.t)) delete this.d.photos[k]; else e.t = e.t.map(tagClean).filter(Boolean); } }
+    if (!e.t.length && !e.s && !e.o && !(p.tags && p.tags.length)) { if (old) this.drop(k); } else { if (!e.t.length && !e.s) e.x = 1; this.put(k, e, p.tags || []); } },
+  touch() { this.rev++; this.d.at = Math.max(Date.now(), this.d.at + 1); return this.save(); },
+  /* 저장은 미루지 않고 바로: ① 브라우저 사본(한 번의 거래 안에서 읽고 합쳐 적음 — 잠금이 없어도 두 창이 서로 지우지 않음) ② 기록 파일(창끼리 차례로).
+     저장하는 사이에 또 바뀌면 끝난 뒤 한 번 더 */
+  save() { this._want = true; return this._p || (this._p = (async () => { let ok = true; try { while (this._want) { this._want = false; ok = await this.save1(); } } catch (e) { console.warn("기록 저장 실패", e); ok = false; } finally { this._p = null; } return ok; })()); },
+  async lock(fn) { let ran = false; try { if (navigator.locks) return await navigator.locks.request("bj-photo-rec", () => { ran = true; return fn(); }); } catch (e) { if (ran) throw e; } return fn(); },
+  /* 다른 창 · 다른 PC · 예전 판이 적은 것을 받아 합침. 바뀐 것이 있으면 true */
+  take(o, where) { const L = recLift(o, where === "db" ? [this.baseD, this.baseF] : [this.baseF, this.baseD], this.old0), b = recCore(this.d); this.d = recMerge(this.d, L.d); if (L.old) this.onOld && this.onOld(where); if (recCore(this.d) === b) return false; this.rev++; return true; },
+  newW() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); },
+  /* rev = 이 창의 기록이 바뀐 횟수. 저장소의 w가 내가 마지막으로 적거나 받은 것이면 합칠 것이 없으니 건너뜀(1만 장에서도 빠르게) */
+  rev: 0, dbW: "", dbRev: -1, fW: "", fRev: -1,
+  text() { if (this._tr !== this.rev) { this._o = recOut(this.d, this.newW()); this._tx = JSON.stringify(this._o); this._tr = this.rev; } return this._tx; },
+  /* 브라우저 사본 */
+  async saveDb() { let got = false, wrote = false, rev = 0, w = ""; const ok = await DB.upd("rec", old => {
+      if (old && !(old.w && old.w === this.dbW)) { if (this.take(old, "db")) got = true; if (old.w && recCore(recNorm(old)) === recCore(this.d)) { this.dbW = old.w; this.dbRev = this.rev; return null; } }
+      else if (old && this.dbRev === this.rev) return null;
+      this.text(); rev = this.rev; w = this._o.w; wrote = true; return this._o; });
+    if (wrote && ok) { this.dbW = w; this.dbRev = rev; if (this._o.w === w) { this.baseD = this._tx; DB.set("recbaseD", this.baseD); } } return { ok, got, wrote: wrote && ok }; },
+  async save1() {
+    let { ok: db, got, wrote } = await this.saveDb(), file = false;
+    if (this.mode === "folder" && this.dir) { if ((await permOf(this.dir, "readwrite")) !== "granted") this.perm = "prompt";
+      else await this.lock(async () => { try {
+          let r = await this.readFile(this.dir, this.fW); if (r.st === "bad") { await new Promise(z => setTimeout(z, 1500)); r = await this.readFile(this.dir); }   /* 원드라이브가 내려받는 중일 수 있어 잠깐 뒤 한 번 더 */
+          if (r.st === "err") throw r.e;
+          let same = r.st === "mine" && this.fRev === this.rev;
+          if (r.st === "ok") { if (this.take(r.d, "file")) { got = true; const x = await this.saveDb(); wrote = wrote || x.wrote; }
+            same = !!r.d.w && recCore(recNorm(r.d)) === recCore(this.d); if (same) { this.fW = r.d.w; this.fRev = this.rev; this.baseF = r.txt; await DB.set("recbaseF", r.txt); } }
+          if (r.st === "bad") { const nm = await this.keep(r, "못읽음"); this.onBad && this.onBad(nm); }
+          if (!same) {
+            if (r.st === "ok" && !r.d.w && !r.d.sources.some(x => x && x.w) && Object.keys(r.d.photos).length && !this.baseF) { await this.keep(r, "이전판"); this.old0 = r.txt; await DB.set("recold0", r.txt); }   /* 새 꼴로 처음 바꾸기 전에 한 번만 */
+            const txt = this.text(), rev = this.rev, w0 = this._o.w, w = await (await this.dir.getFileHandle(REC_FILE, { create: true })).createWritable(); await w.write(txt); await w.close(); this.fW = w0; this.fRev = rev; this.baseF = txt; await DB.set("recbaseF", txt); wrote = true; }
+          this.perm = "granted"; file = true; }
+        catch (e) { console.warn("기록 파일 저장 실패", e); this.perm = e && e.name === "NotFoundError" ? "gone" : "prompt"; } }); }
+    this.fail = !db && !file; this.onPerm && this.onPerm();
+    if (got) this.onMerge && this.onMerge();
+    if (wrote) this.tell(file);
+    return this.mode === "folder" ? file : db; },
+  /* 다른 창에 알림 → 받은 창은 읽기만(다시 저장하지 않음 — 서로 끝없이 저장하지 않게). 기록 파일에 못 쓴 창이 알리면 쓸 수 있는 창이 대신 한 번 씀 */
+  tell(file) { try { this.bc && this.bc.postMessage({ rec: 1, file }); } catch (e) {} },
+  listen() { try { this.bc = new BroadcastChannel("bj-photo"); this.bc.onmessage = e => { if (e.data && e.data.rec) this.pull(e.data.file); }; } catch (e) {} },
+  async pull(file) { const o = await DB.get("rec"); if (o && this.take(o, "db")) this.onMerge && this.onMerge(); if (file === false && this.mode === "folder" && this.perm === "granted") this.save(); },
+  /* none = 파일 없음 · ok · bad = 있는데 못 읽음(깨짐) · err = 지금 열 수 없음 */
+  async readFile(dh, mine) { let f; try { f = await (await dh.getFileHandle(REC_FILE)).getFile(); } catch (e) { return e && e.name === "NotFoundError" ? { st: "none" } : { st: "err", e }; }
+    let txt; try { txt = await f.text(); } catch (e) { return { st: "err", e }; }
+    if (mine && txt.slice(0, 400).includes('"w":"' + mine + '"') && txt.trimEnd().endsWith("}")) return { st: "mine", size: f.size };
+    try { const o = JSON.parse(txt); if (isObj(o) && isObj(o.photos) && Array.isArray(o.sources)) return { st: "ok", d: o, txt, size: f.size }; } catch (e) {}
+    return { st: "bad", size: f.size, txt }; },
+  /* 사본 남기기(사진뷰어_못읽음_… · 사진뷰어_이전판_…): 똑같은 사본이 이미 있으면 또 만들지 않음 */
+  async keep(r, why, dh) { dh = dh || this.dir; if (!r.size) return ""; const d = new Date(), z = n => String(n).padStart(2, "0"), pre = "사진뷰어_" + why + "_";
+    for await (const [n, h] of dh.entries()) if (h.kind === "file" && n.startsWith(pre)) { const f = await h.getFile(); if (f.size === r.size && (await f.text()) === r.txt) return n; }
+    const nm = `${pre}${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.json`, buf = await (await (await dh.getFileHandle(REC_FILE)).getFile()).arrayBuffer(), w = await (await dh.getFileHandle(nm, { create: true })).createWritable(); await w.write(buf); await w.close(); return nm; },
+  async load() { this.baseD = await DB.get("recbaseD"); this.baseF = await DB.get("recbaseF"); this.old0 = await DB.get("recold0"); const o = await DB.get("rec"); if (o) { const L = recLift(o, [this.baseD, this.baseF], this.old0); this.d = L.d; if (L.first && !this.old0 && Object.keys(L.d.photos).length) { this.old0 = JSON.stringify(o); DB.set("recold0", this.old0); } for (const t of [this.baseD]) if (L.old && t) { try { this.d = recMerge(L.d, { ...recNorm(JSON.parse(t)) }); } catch (e) {} } } }
 };
 const tagsOf = p => { if (!p) return []; const e = REC.get(p); return e ? e.t : (p.tags || []); };
 const favOf = p => { const e = p && REC.get(p); return !!(e && e.s); };
-/* 다시 읽은 뒤: 이름 · 자리가 바뀐 사진의 기록을 크기 + 찍은 날로 다시 찾아 이어 붙임 */
-function recRematch(sid, photos) {
-  const P = REC.d.photos, pre = sid + "/", have = new Set(photos.map(recKey)), lost = [];
-  for (const k in P) if (k.startsWith(pre) && !have.has(k) && P[k].z && P[k].d) lost.push(k);
-  if (!lost.length) return 0;
-  const free = new Map(); for (const p of photos) { if (P[recKey(p)] || !p.ts) continue; const id = p.size + "|" + p.ts; if (!free.has(id)) free.set(id, []); free.get(id).push(p); }
-  let n = 0;
-  for (const k of lost) { const e = P[k], c = free.get(e.z + "|" + e.d); if (!c || !c.length) continue;
-    const rest = k.slice(pre.length), li = rest.lastIndexOf("/"), dir = li < 0 ? "" : rest.slice(0, li), nm = rest.slice(li + 1);
-    let i = c.findIndex(p => p.name === nm); if (i < 0) i = c.findIndex(p => p.dir === dir); if (i < 0 && c.length === 1) i = 0;
-    if (i < 0) continue;   /* 같은 크기 · 같은 찍은 날 사진이 여러 장 — 엉뚱한 사진에 붙지 않게 그대로 둠 */
-    const p = c.splice(i, 1)[0]; P[recKey(p)] = e; delete P[k]; n++; }
+/* 폴더를 모두 읽은 뒤: 이름 · 자리 · 모음 폴더가 바뀐 사진의 기록을 크기 + 찍은 날로 다시 찾아 이어 붙임.
+   ok = 이번에 제대로 읽은 폴더 번호(못 찾은 폴더의 기록은 건드리지 않음), seen = 사라진 사진을 마지막으로 본 때.
+   후보는 「그 뒤에 새로 나타난 사진」만 — 전부터 있던 똑같은 사진(복사본)에 붙지 않게. p.nw = 처음 본 때(1 = 처음 읽는 폴더라 모름, 없음 = 전부터 있던 것).
+   nw가 1인 사진은 다른 폴더로는 이름 · 크기 · 찍은 날이 모두 같은 사진이 딱 하나일 때만. 모든 폴더를 읽고 나면 1을 지워 그 뒤로는 「전부터 있던 것」이 됨 */
+function recRematch(ok, photos, seen) {
+  const P = REC.d.photos, have = new Set(photos.map(recKey)), lost = new Map(), free = new Map();
+  for (const k in P) { const e = P[k]; if (!e.z || !e.d || have.has(k) || !ok.has(k.slice(0, k.indexOf("/")))) continue; const id = e.z + "|" + e.d; if (!lost.has(id)) lost.set(id, []); lost.get(id).push(k); }
+  if (!lost.size) return 0;
+  const same3 = new Map(); for (const p of photos) if (p.ts) { const id = p.size + "|" + p.ts + "|" + p.name; same3.set(id, (same3.get(id) || 0) + 1); }
+  for (const p of photos) { if (!p.nw || !p.ts || P[recKey(p)]) continue; const id = p.size + "|" + p.ts; if (lost.has(id)) { if (!free.has(id)) free.set(id, []); free.get(id).push(p); } }
+  let n = 0; const moved = new Map();
+  for (const [id, ks] of lost) { const C = free.get(id) || [], same = new Set(ks.map(k => JSON.stringify([P[k].t, P[k].s]))).size === 1;
+    for (const k of ks) { const a = k.indexOf("/"), b = k.lastIndexOf("/"), sid = k.slice(0, a), dir = b > a ? k.slice(a + 1, b) : "", nm = k.slice(b + 1), t0 = seen.get(k) || 0;
+      const c = C.filter(p => p.nw === 1 || p.nw > t0), one = l => l.length === 1 || (l.length && same) ? l[0] : null;
+      const p = c.find(x => x.sid === sid && x.name === nm) || c.find(x => x.name === nm && (x.nw !== 1 || (x.sid !== sid && same3.get(x.size + "|" + x.ts + "|" + nm) === 1))) || (same || ks.length === 1 ? one(c.filter(x => x.sid === sid && x.dir === dir)) : null) || (ks.length === 1 && c.length === 1 && (c[0].sid === sid || c[0].nw !== 1) ? c[0] : null);
+      if (!p) continue;   /* 어느 사진인지 가릴 수 없으면 그대로 둠 */
+      C.splice(C.indexOf(p), 1); const nk = recKey(p), e = { ...P[k] }; REC.drop(k); REC.put(nk, e); moved.set(k, nk); n++; } }
+  if (moved.size) for (const k in P) if (P[k].o && moved.has(P[k].o)) P[k].o = moved.get(P[k].o);   /* 편집본이 가리키는 원래 사진도 따라감 */
   if (n) REC.touch(); return n;
 }
 
@@ -1116,7 +1232,7 @@ function recRematch(sid, photos) {
    사진은 이 컴퓨터(브라우저) 안에서 읽기만 함 — 업로드 없음 · 사진 파일은 바꾸지 않음.
    태그 · 별표 · 모음에 넣은 폴더 목록은 사진 뷰어 기록 파일(사진뷰어.json)에만 저장.
    지도를 켰을 때만 고른 사진의 좌표로 구글 지도를 불러옴. */
-const APP_VER = "1.0";
+const APP_VER = "1.0", BUILD = "2026-12-28(월)";
 const { h, render } = preact;
 const { useState, useEffect, useMemo, useRef, useLayoutEffect, useCallback } = preactHooks;
 const html = htm.bind(h);
@@ -1386,8 +1502,11 @@ async function parseMp4(f, p) {
 }
 /* 파일 이름 속 날짜 (카톡 · 스크린샷 · 갤럭시 사진 등 정보가 없는 사진) */
 function nameDate(n) {
+  { const e = /(?:^|\D)(1\d{12})(?!\d)/.exec(n); if (e && +e[1] > 978e9 && +e[1] < Date.now() + 864e5) return +e[1]; }   /* 밀리초 시각(1699999999999.jpg · FB_IMG_…) */
+  n = n.replace(/(^|\D)01[016-9][-_. ]?\d{3,4}[-_. ]?\d{4}(?!\d)/g, "$1 ");   /* 전화번호는 날짜가 아님 */
   const m = /(?:^|\D)((?:19[89]|20[0-4])\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?:[-_. T]?([01]\d|2[0-3])[-_.:]?([0-5]\d)(?:[-_.:]?([0-5]\d))?)?/.exec(n);
   if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  if (d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;   /* 2월 30일 같은 없는 날짜 */
   return isNaN(d) || d.getTime() > Date.now() + 864e5 ? null : d.getTime();
 }
 async function readMeta(p) {
@@ -1470,6 +1589,7 @@ const GEO_KR=[["39","서귀포시","63085,16639,4,6,13,1,14,-6,19,7,8,8,20,7,6,7
 const GEO_CO={"FJI":"피지","TZA":"탄자니아","SAH":"서사하라","CAN":"캐나다","USA":"미국","KAZ":"카자흐스탄","UZB":"우즈베키스탄","PNG":"파푸아뉴기니","IDN":"인도네시아","ARG":"아르헨티나","CHL":"칠레","COD":"콩고 민주 공화국","SOM":"소말리아","KEN":"케냐","SDN":"수단","TCD":"차드","HTI":"아이티","DOM":"도미니카 공화국","RUS":"러시아","BHS":"바하마","FLK":"포클랜드 제도","NOR":"노르웨이","GRL":"그린란드","ATF":"프랑스령 남방 및 남극","TLS":"동티모르","ZAF":"남아프리카 공화국","LSO":"레소토","MEX":"멕시코","URY":"우루과이","BRA":"브라질","BOL":"볼리비아","PER":"페루","COL":"콜롬비아","PAN":"파나마","CRI":"코스타리카","NIC":"니카라과","HND":"온두라스","SLV":"엘살바도르","GTM":"과테말라","BLZ":"벨리즈","VEN":"베네수엘라","GUY":"가이아나","SUR":"수리남","FRA":"프랑스","ECU":"에콰도르","PRI":"푸에르토리코","JAM":"자메이카","CUB":"쿠바","ZWE":"짐바브웨","BWA":"보츠와나","NAM":"나미비아","SEN":"세네갈","MLI":"말리","MRT":"모리타니","BEN":"베냉","NER":"니제르","NGA":"나이지리아","CMR":"카메룬","TGO":"토고","GHA":"가나","CIV":"코트디부아르","GIN":"기니","GNB":"기니비사우","LBR":"라이베리아","SLE":"시에라리온","BFA":"부르키나파소","CAF":"중앙아프리카 공화국","COG":"콩고 공화국","GAB":"가봉","GNQ":"적도 기니","ZMB":"잠비아","MWI":"말라위","MOZ":"모잠비크","SWZ":"에스와티니","AGO":"앙골라","BDI":"부룬디","ISR":"이스라엘","LBN":"레바논","MDG":"마다가스카르","PSX":"팔레스타인","GMB":"감비아","TUN":"튀니지","DZA":"알제리","JOR":"요르단","ARE":"아랍에미리트","QAT":"카타르","KWT":"쿠웨이트","IRQ":"이라크","OMN":"오만","VUT":"바누아투","KHM":"캄보디아","THA":"태국","LAO":"라오스","MMR":"미얀마","VNM":"베트남","PRK":"조선민주주의인민공화국","MNG":"몽골","IND":"인도","BGD":"방글라데시","BTN":"부탄","NPL":"네팔","PAK":"파키스탄","AFG":"아프가니스탄","TJK":"타지키스탄","KGZ":"키르기스스탄","TKM":"투르크메니스탄","IRN":"이란","SYR":"시리아","ARM":"아르메니아","SWE":"스웨덴","BLR":"벨라루스","UKR":"우크라이나","POL":"폴란드","AUT":"오스트리아","HUN":"헝가리","MDA":"몰도바","ROU":"루마니아","LTU":"리투아니아","LVA":"라트비아","EST":"에스토니아","DEU":"독일","BGR":"불가리아","GRC":"그리스","TUR":"터키","ALB":"알바니아","HRV":"크로아티아","CHE":"스위스","LUX":"룩셈부르크","BEL":"벨기에","NLD":"네덜란드","PRT":"포르투갈","ESP":"스페인","IRL":"아일랜드","NCL":"누벨칼레도니","SLB":"솔로몬 제도","NZL":"뉴질랜드","AUS":"오스트레일리아","LKA":"스리랑카","CHN":"중화인민공화국","TWN":"중화민국","ITA":"이탈리아","DNK":"덴마크","GBR":"영국","ISL":"아이슬란드","AZE":"아제르바이잔","GEO":"조지아","PHL":"필리핀","MYS":"말레이시아","BRN":"브루나이","SVN":"슬로베니아","FIN":"핀란드","SVK":"슬로바키아","CZE":"체코","ERI":"에리트레아","JPN":"일본","PRY":"파라과이","YEM":"예멘","SAU":"사우디아라비아","ATA":"남극","CYN":"북키프로스","CYP":"키프로스","MAR":"모로코","EGY":"이집트","LBY":"리비아","ETH":"에티오피아","DJI":"지부티","SOL":"소말릴란드","UGA":"우간다","RWA":"르완다","BIH":"보스니아 헤르체고비나","MKD":"북마케도니아","SRB":"세르비아","MNE":"몬테네그로","KOS":"코소보","TTO":"트리니다드 토바고","SDS":"남수단","MUS":"Mauritius","MAC":"Macau S.A.R","BHR":"Bahrain","MLT":"Malta","SGP":"Singapore","HKG":"Hong Kong S.A.R."};
 const GEO_CITY=[["아다파자리","TUR",40.77,30.4],["우무아히아","NGA",5.53,7.49],["우요","NGA",5.01,7.85],["샤알람","MYS",3.07,101.55],["자가지그","EGY",30.58,31.52],["다마투루","NGA",11.75,11.97],["다후크","IRQ",36.87,43.0],["타오위안 시","TWN",24.99,121.31],["글렌데일","USA",33.58,-112.2],["메사","USA",33.42,-111.74],["버클리","USA",37.87,-122.27],["리버사이드","USA",33.94,-117.4],["샌머테이오","USA",37.56,-122.31],["오로라","USA",39.7,-104.81],["캔자스시티","USA",39.11,-94.63],["메타리","USA",29.98,-90.15],["매캘런","USA",26.2,-98.23],["패서디나","USA",29.66,-95.15],["알링턴","USA",32.68,-97.02],["바리나스","VEN",8.6,-70.25],["카비마스","VEN",10.43,-71.45],["스탬퍼드","USA",41.05,-73.54],["스프링필드","USA",42.12,-72.58],["세일럼","USA",42.52,-70.88],["멜버른","USA",28.08,-80.61],["샌포드","USA",28.79,-81.28],["마이애미비치","USA",25.81,-80.13],["코럴스프링스","USA",26.27,-80.27],["졸리엣","USA",41.53,-88.11],["록퍼드","USA",42.27,-89.07],["에번스턴","USA",42.05,-87.7],["엘긴","USA",42.04,-88.29],["더럼","USA",36.0,-78.92],["바렛","USA",35.22,-89.84],["햄프턴","USA",37.03,-76.35],["앨런타운","USA",40.6,-75.5],["푸에르토라크루스","VEN",10.17,-64.68],["로스테케스","VEN",10.42,-67.02],["라타키아","SYR",35.54,35.78],["두마","SYR",33.58,36.4],["미콜라이우","UKR",46.97,31.98],["체르니히우","UKR",51.5,31.3],["흐멜니츠키","UKR",49.42,27.0],["크리비리흐","UKR",47.93,33.34],["마키이우카","UKR",48.03,37.97],["호를리우카","UKR",48.3,38.05],["샤르자","ARE",25.37,55.41],["보흐타르","TJK",37.84,68.77],["코니보돔","TJK",40.29,70.43],["히혼","ESP",43.53,-5.67],["선덜랜드","GBR",54.92,-1.38],["사우샘프턴","GBR",50.9,-1.4],["브리스틀","GBR",51.45,-2.58],["본머스","GBR",50.73,-1.9],["스완지","GBR",51.63,-3.95],["엘라지","TUR",38.68,39.23],["카라만마라슈","TUR",37.61,36.95],["메르신","TUR",36.8,34.62],["리제","TUR",41.02,40.52],["사우스엔드온시","GBR",51.55,0.72],["레딩","GBR",51.47,-0.98],["레스터","GBR",52.63,-1.13],["브래드퍼드","GBR",53.8,-1.75],["셰필드","GBR",53.37,-1.5],["갈라치","ROU",45.46,28.05],["산 로렌조","PRY",-25.34,-57.52],["엥카르나시온","PRY",-27.35,-55.87],["브라가","PRT",41.55,-8.42],["얀부","SAU",24.09,38.05],["타이프","SAU",21.26,40.38],["에인트호번","NLD",51.43,5.5],["나지란","SAU",17.51,44.13],["알 힐라","SAU",23.49,46.76],["알 무바라즈","SAU",25.43,49.57],["카티프","SAU",26.52,50.01],["시알코트","PAK",32.52,74.56],["시크후푸라","PAK",31.72,73.99],["구지라트","PAK",32.58,74.08],["라힘 야르 칸","PAK",28.42,70.3],["코하트","PAK",33.6,71.43],["아보타바드","PAK",34.15,73.2],["마르단","PAK",34.2,72.04],["랄릿푸르","NPL",27.67,85.33],["타간로크","RUS",47.23,38.92],["나베레즈니예첼니","RUS",55.7,52.32],["고메스팔라시오","MEX",25.57,-103.5],["레이노사","MEX",26.08,-98.3],["틀락스칼라","MEX",19.32,-98.23],["이라푸아토","MEX",20.67,-101.5],["셀라야","MEX",20.53,-100.8],["시우다드네사우알코요틀","MEX",19.41,-99.03],["오리자바","MEX",18.85,-97.13],["할라파","MEX",19.53,-96.92],["이오","NGA",7.63,4.18],["비톰","POL",50.35,18.91],["개성특별시","PRK",37.96,126.56],["순천시","PRK",39.42,125.94],["카세르타","ITA",41.06,14.34],["이르비드","JOR",32.55,35.85],["자르카","JOR",32.07,36.1],["코모","ITA",45.81,9.08],["위먼시","CHN",39.83,97.73],["린샤시","CHN",35.6,103.2],["줘저우시","CHN",39.54,115.79],["후이저우시","CHN",23.08,114.4],["차오저우시","CHN",23.68,116.63],["알라후엘라","CRI",10.02,-84.23],["스패니시타운","JAM",17.98,-76.95],["솔레다드","COL",10.92,-74.77],["바예두파르","COL",10.48,-73.25],["빌레펠트","DEU",52.03,8.53],["도르트문트","DEU",51.53,7.45],["뒤스부르크","DEU",51.43,6.75],["부퍼탈","DEU",51.25,7.17],["에센","DEU",51.45,7.02],["카를스루에","DEU",49.0,8.4],["하이델베르크","DEU",49.42,8.7],["카셀","DEU",51.3,9.5],["아우크스부르크","DEU",48.35,10.9],["켐니츠","DEU",50.83,12.92],["양취안시","CHN",37.87,113.57],["스옌시","CHN",32.57,110.78],["징저우시","CHN",30.32,112.23],["멍쯔시","CHN",23.36,103.41],["추슝시","CHN",25.04,101.55],["헝수이시","CHN",37.72,115.7],["현화","CHN",40.59,115.02],["뤄허시","CHN",33.57,114.03],["와팡뎬시","CHN",39.63,122.0],["주청시","CHN",35.99,119.38],["루난구","CHN",39.23,117.78],["신이시","CHN",34.38,118.35],["양저우시","CHN",32.4,119.43],["린하이시","CHN",28.85,121.12],["오카야마시","JPN",34.67,133.92],["바이산시","CHN",41.9,126.43],["옌지시","CHN",42.88,129.51],["다카마쓰시","JPN",34.34,134.04],["도쿠시마시","JPN",34.07,134.55],["푸라얼지구","CHN",47.21,123.61],["도야마시","JPN",36.7,137.23],["오쓰시","JPN",35.01,135.87],["마에바시시","JPN",36.39,139.07],["가와사키시","JPN",35.53,139.71],["가와고에시","JPN",35.92,139.49],["우쓰노미야시","JPN",36.55,139.87],["하치오지시","JPN",35.66,139.33],["고리야마시","JPN",37.41,140.38],["소니파트","IND",29.0,77.02],["롯탁","IND",28.9,76.58],["히사르","IND",29.17,75.73],["칼리안","IND",19.25,73.16],["비냐델마르","CHL",-33.03,-71.54],["탈카우아노","CHL",-36.72,-73.12],["피레아스","GRC",37.95,23.7],["보루제르드","IRN",33.92,48.8],["주바이르","IRQ",30.39,47.71],["디와니야","IRQ",31.99,44.92],["잔잔","IRN",36.67,48.5],["오루미예","IRN",37.53,45.0],["사난다즈","IRN",35.3,47.02],["아지메르","IND",26.45,74.64],["피로자바드","IND",27.15,78.39],["마투라","IND",27.5,77.67],["무자파르나가르","IND",29.49,77.7],["라마디","IRQ",33.42,43.3],["카노아스","BRA",-29.92,-51.18],["상조세두스피냐이스","BRA",-25.57,-49.18],["블루메나우","BRA",-26.92,-49.09],["노바이구아수","BRA",-22.74,-43.47],["두키지카시아스","BRA",-22.77,-43.31],["니테로이","BRA",-22.9,-43.1],["카보 프리오","BRA",-22.89,-42.04],["오샤와","CAN",43.88,-78.85],["런던","CAN",42.97,-81.25],["키치너","CAN",43.45,-80.5],["코리엔테스","ARG",-27.49,-58.81],["파라나","ARG",-31.73,-60.53],["산투안드레","BRA",-23.65,-46.53],["준지아이","BRA",-23.2,-46.88],["상조제두스캄푸스","BRA",-23.2,-45.88],["아메리카나","BRA",-22.75,-47.33],["피라시카바","BRA",-22.71,-47.64],["이투","BRA",-23.26,-47.3],["자보아탕두스구아라라페스","BRA",-8.11,-35.02],["올린다","BRA",-8.0,-34.85],["헨트","BEL",51.03,3.7],["간자","AZE",40.68,46.35],["숨가이트","AZE",40.58,49.63],["플로브디프","BGR",42.15,24.75],["리에주","BEL",50.63,5.58],["헤브론","PSX",31.54,35.1],["중리구","TWN",24.97,121.22],["지룽시","TWN",25.13,121.73],["레이크빌","USA",44.65,-93.24],["에버렛","USA",47.96,-122.2],["스톡턴","USA",37.96,-121.29],["오션사이드","USA",33.22,-117.33],["머데스토","USA",37.66,-120.99],["어바인","USA",33.68,-117.83],["팜스프링스","USA",33.78,-116.53],["오그던","USA",41.23,-111.97],["대븐포트","USA",41.55,-90.59],["세인트 찰스","USA",38.78,-90.51],["컬럼비아","USA",38.95,-92.33],["아카리과","VEN",9.58,-69.2],["뉴헤이번","USA",41.33,-72.9],["로웰","USA",42.63,-71.32],["우스터","USA",42.27,-71.8],["네이플스","USA",26.14,-81.79],["포트로더데일","USA",26.14,-80.14],["그린빌","USA",34.85,-82.39],["아로라","USA",41.77,-88.3],["게리","USA",41.58,-87.33],["포트웨인","USA",41.08,-85.13],["커빙턴","USA",39.08,-84.51],["윈스턴세일럼","USA",36.11,-80.26],["애크런","USA",41.07,-81.52],["뉴어크","USA",40.7,-74.17],["바르셀로나","VEN",10.13,-64.72],["마이케티아","VEN",10.6,-66.97],["앤아버","USA",42.3,-83.72],["플린트","USA",43.01,-83.69],["그랜드래피즈","USA",42.96,-85.67],["말라가","ESP",36.72,-4.42],["하마","SYR",35.15,36.73],["데이르에조르","SYR",35.33,40.13],["루체른","CHE",47.05,8.28],["심페로폴","RUS",44.95,34.1],["헤르손","UKR",46.63,32.6],["리우네","UKR",50.62,26.25],["체르니우치","UKR",48.31,25.92],["체르카시","UKR",49.43,32.07],["빈니차","UKR",49.23,28.48],["루한스크","UKR",48.57,39.33],["폴타바","UKR",49.57,34.57],["알아인","ARE",24.23,55.74],["샤리사브즈","UZB",39.06,66.83],["카르시","UZB",38.87,65.8],["코칸트","UZB",40.54,70.94],["논타부리","THA",13.83,100.48],["사뭇쁘라깐","THA",13.61,100.61],["비엣찌","VNM",21.33,105.43],["부온마투옷","VNM",12.67,108.05],["달랏","VNM",11.93,108.42],["꽝응아이성","VNM",15.15,108.83],["판티엣","VNM",10.93,108.1],["롱쑤옌","VNM",10.38,105.42],["락자","VNM",10.02,105.09],["까마우","VNM",9.18,105.15],["속짱시","VNM",9.6,105.98],["산세바스티안","ESP",43.32,-1.98],["미들즈브러","GBR",54.58,-1.23],["코번트리","GBR",52.42,-1.5],["킹스턴어폰헐","GBR",53.75,-0.33],["블랙풀","GBR",53.83,-3.05],["발리케시르","TUR",39.65,27.89],["이즈미트","TUR",40.78,29.93],["데니즐리","TUR",37.77,29.08],["말라티아","TUR",38.37,38.3],["타르수스","TUR",36.92,34.88],["이스켄데룬","TUR",36.58,36.17],["시바스","TUR",39.75,37.03],["에르주룸","TUR",39.92,41.29],["디야르바키르","TUR",37.92,40.23],["브라이턴","GBR",50.83,-0.17],["포츠머스","GBR",50.8,-1.08],["노팅엄","GBR",52.97,-1.17],["스토크온트렌트","GBR",53.0,-2.18],["바트만","TUR",37.89,41.14],["반","TUR",38.5,43.4],["진자","UGA",0.44,33.2],["아루아","UGA",3.02,30.9],["엠발레","UGA",1.09,34.17],["모시","TZA",-3.34,37.34],["로잔","CHE",46.53,6.65],["바젤","CHE",47.58,7.59],["알리칸테","ESP",38.35,-0.48],["크라이오바","ROU",44.33,23.83],["티미쇼아라","ROU",45.76,21.22],["브라쇼브","ROU",45.65,25.61],["티에스","SEN",14.81,-16.93],["부라이다","SAU",26.37,43.96],["하일","SAU",27.52,41.7],["위트레흐트","NLD",52.1,5.12],["카우나스","LTU",54.95,23.88],["알 카르즈","SAU",24.16,47.31],["담맘","SAU",26.43,50.1],["카수르","PAK",31.13,74.46],["장","PAK",31.28,72.32],["사르고다","PAK",32.09,72.67],["오시","KGZ",40.54,72.79],["반누","PAK",32.99,70.6],["버터워스","MYS",5.42,100.4],["숭파이 페타니","MYS",5.65,100.48],["알로르스타르","MYS",6.11,100.37],["스름반","MYS",2.71,101.94],["쿠알라트렝가누","MYS",5.33,103.12],["음봄벨라","ZAF",-25.47,30.98],["하를럼","NLD",52.38,4.63],["크사르 엘-케비르","MAR",35.02,-5.91],["케니트라","MAR",34.27,-6.58],["메크네스","MAR",33.9,-5.56],["마톨라","MOZ",-25.97,32.46],["블라디캅카스","RUS",43.05,44.67],["제르진스크","RUS",56.25,43.46],["체레포베츠","RUS",59.14,37.91],["칼루가","RUS",54.52,36.27],["포돌스크","RUS",55.38,37.53],["볼시스키","RUS",48.79,44.77],["사란스크","RUS",54.17,45.18],["요시카르올라","RUS",56.64,47.87],["톨리야티","RUS",53.48,49.53],["카디즈","PHL",10.96,123.31],["올롱가포","PHL",14.83,120.28],["케손시티","PHL",14.65,121.03],["파사이","PHL",14.55,121.0],["일리간","PHL",8.17,124.22],["타클로반","PHL",11.25,125.0],["시우다드오브레곤","MEX",27.47,-109.92],["마사틀란","MEX",29.02,-110.13],["모렐리아","MEX",19.73,-101.19],["우루아판","MEX",19.42,-102.07],["테픽","MEX",21.51,-104.88],["파추카","MEX",20.17,-98.73],["톨루카","MEX",19.33,-99.67],["숨팡고","MEX",19.81,-99.11],["코아트사코알코스","MEX",18.12,-94.42],["포자 리카 데 이달고","MEX",20.55,-97.47],["아바","NGA",5.1,7.35],["칼라바르","NGA",4.96,8.33],["아베오쿠타","NGA",7.16,3.35],["아쿠레","NGA",7.25,5.2],["이카레","NGA",7.53,5.76],["오워오","NGA",7.2,5.59],["온도","NGA",7.09,4.84],["아도에키티","NGA",7.63,5.22],["이페","NGA",7.48,4.56],["오쇼그보","NGA",7.77,4.56],["오이오","NGA",7.85,3.93],["아우카","NGA",6.21,7.07],["바우치","NGA",10.31,9.84],["곰베","NGA",10.29,11.17],["사펠레","NGA",5.89,5.68],["카치나","NGA",12.99,7.6],["그디니아","POL",54.52,18.53],["브로츠와프","POL",51.11,17.03],["슈체친","POL",53.42,14.53],["포즈난","POL",52.41,16.9],["비드고슈치","POL",53.12,18.01],["카토비체","POL",50.26,19.02],["글리비체","POL",50.33,18.67],["비아위스토크","POL",53.15,23.17],["루블린","POL",51.25,22.57],["강계시","PRK",40.97,126.6],["빈자이","IDN",3.62,98.5],["파당시뎀푸안","IDN",1.39,99.27],["트빙팅기","IDN",3.33,99.13],["부키팅기","IDN",-0.3,100.36],["마타람","IDN",-8.58,116.14],["볼로냐","ITA",44.5,11.34],["칼리아리","ITA",39.22,9.1],["살레르노","ITA",40.68,14.77],["바리","ITA",41.11,16.87],["메시나","ITA",38.2,15.55],["페스카라","ITA",42.46,14.22],["베로나","ITA",45.44,10.99],["룽시","CHN",35.05,104.64],["베이하이시","CHN",21.48,109.1],["허츠시","CHN",24.7,108.08],["창핑","CHN",40.22,116.19],["룽옌시","CHN",25.18,117.03],["장저우시","CHN",24.52,117.67],["푸톈시","CHN",25.43,119.02],["자오청구","CHN",26.68,119.53],["퉁링시","CHN",30.95,117.78],["마안산시","CHN",31.73,118.48],["양장시","CHN",21.85,111.97],["메이저우시","CHN",24.3,116.12],["허위안시","CHN",23.73,114.68],["칭위안시","CHN",23.7,113.03],["자오칭시","CHN",23.05,112.45],["장먼시","CHN",22.58,113.08],["마오밍시","CHN",21.92,110.87],["수카부미","IDN",-6.91,106.9],["실라캅","IDN",-7.72,109.02],["프칼롱안","IDN",-6.88,109.67],["브카시","IDN",-6.22,106.97],["반다르람풍","IDN",-5.45,105.3],["파수루안","IDN",-7.63,112.9],["마젠","IDN",-3.53,118.97],["생테티엔","FRA",45.43,4.38],["그르노블","FRA",45.18,5.72],["암바토","ECU",-1.27,-78.62],["아르메니아","COL",4.53,-75.68],["페레이라","COL",4.81,-75.68],["네이바","COL",2.93,-75.33],["부에나벤투라","COL",3.87,-77.05],["신셀레호","COL",9.29,-75.38],["포르드프랑스","FRA",14.61,-61.08],["탄타","EGY",30.79,31.0],["이스마일리아","EGY",30.59,32.26],["만수라","EGY",31.05,31.38],["다미에타","EGY",31.42,31.82],["다만후르","EGY",31.05,30.47],["베니수에프","EGY",29.08,31.09],["케나","EGY",26.15,32.72],["소하그","EGY",26.55,31.7],["멘데페라","ERI",14.89,38.82],["본","DEU",50.72,7.08],["뮌스터","DEU",51.97,7.62],["뒤셀도르프","DEU",51.22,6.78],["만하임","DEU",49.5,8.47],["프라이부르크","DEU",48.0,7.87],["비스바덴","DEU",50.08,8.25],["하노버","DEU",52.37,9.72],["킬","DEU",54.33,10.13],["코블렌츠","DEU",50.35,7.6],["자르브뤼켄","DEU",49.25,6.97],["브르노","CZE",49.2,16.61],["라이프치히","DEU",51.34,12.41],["오스트라바","CZE",49.83,18.25],["투루판시","CHN",42.94,89.17],["숴저우시","CHN",39.3,112.42],["신저우시","CHN",38.41,112.72],["진청시","CHN",35.5,112.83],["창즈시","CHN",36.18,113.11],["징먼시","CHN",31.03,112.1],["진스시","CHN",29.63,111.85],["천저우시","CHN",25.8,113.03],["샹탄시","CHN",27.85,112.9],["쯔궁시","CHN",29.4,104.78],["야안시","CHN",29.98,103.08],["잔이","CHN",25.6,103.82],["청더시","CHN",40.96,117.93],["창저우시","CHN",38.32,116.87],["바오딩시","CHN",38.87,115.48],["싱타이시","CHN",37.05,114.5],["푸양시","CHN",35.7,114.98],["쉬창시","CHN",34.02,113.82],["저우커우시","CHN",33.63,114.63],["톄링시","CHN",42.3,123.82],["차오양시","CHN",41.55,120.42],["좡허시","CHN",39.68,122.96],["르자오시","CHN",35.43,119.45],["더저우시","CHN",37.45,116.3],["지안시","CHN",27.13,115.0],["상라오시","CHN",28.47,117.97],["징더전시","CHN",29.27,117.18],["타이저우시","CHN",32.49,119.9],["슈양","CHN",34.13,118.77],["롄윈강시","CHN",34.6,119.17],["자오장구","CHN",28.68,121.45],["취저우시","CHN",28.97,118.87],["쑹위안시","CHN",45.18,124.82],["기타큐슈시","JPN",33.87,130.82],["구마모토시","JPN",32.8,130.7],["오이타시","JPN",33.24,131.6],["쑤이화시","CHN",46.63,126.98],["솽야산시","CHN",46.67,131.35],["기후시","JPN",35.42,136.76],["쓰시","JPN",34.72,136.52],["시즈오카시","JPN",34.99,138.39],["하마마쓰시","JPN",34.72,137.73],["와카야마시","JPN",34.22,135.17],["미토시","JPN",36.37,140.48],["이와키시","JPN",37.06,140.89],["야마가타시","JPN",38.27,140.32],["베니","COD",0.49,29.45],["타말레","GHA",9.4,-0.84],["파판코트","IND",32.27,75.72],["파니파트","IND",29.4,76.97],["티루파티","IND",13.65,79.42],["라자문드리","IND",17.03,81.79],["카맴","IND",17.28,80.16],["치랄라","IND",15.86,80.34],["카림나가르","IND",18.46,79.11],["니자마바드","IND",18.67,78.1],["콜람","IND",8.9,76.57],["삼발푸르","IND",21.47,83.97],["루켈라","IND",22.23,84.83],["만디아","IND",12.57,76.92],["시바모가","IND",13.93,75.56],["라이처르","IND",16.21,77.36],["호스페트","IND",15.28,76.38],["비다르","IND",17.92,77.52],["상글리","IND",16.86,74.58],["파르바니","IND",19.27,76.76],["말레곤","IND",20.56,74.53],["실롱","IND",25.57,91.88],["낭트","FRA",47.21,-1.59],["툴롱","FRA",43.13,5.92],["몽펠리에","FRA",43.61,3.87],["루앙","FRA",49.43,1.08],["낭시","FRA",48.68,6.2],["메스","FRA",49.12,6.18],["하이파","ISR",32.82,34.98],["카르발라","IRQ",32.61,44.02],["카샨","IRN",33.98,51.58],["호메이니 샤르","IRN",32.7,51.47],["고르간","IRN",36.83,54.48],["사리","IRN",36.55,53.1],["카라즈","IRN",35.8,50.97],["데즈풀","IRN",32.38,48.47],["호라마바드","IRN",33.48,48.35],["나시리야","IRQ",31.04,46.27],["아마라","IRQ",31.84,47.15],["쿠트","IRQ",32.49,45.83],["아라크","IRN",34.08,49.7],["술라이마니야","IRQ",35.56,45.43],["바쿠바","IRQ",33.75,44.66],["파티알라","IND",30.32,76.38],["비왈라","IND",25.35,74.64],["시카","IND",27.61,75.14],["비카네르","IND",28.03,73.33],["알와","IND",27.55,76.6],["쟌지","IND",25.45,78.56],["샤하한푸르","IND",27.88,79.91],["람푸르","IND",28.82,79.02],["바레일리","IND",28.35,79.42],["에타와","IND",26.79,79.01],["데라둔","IND",30.32,78.05],["하우라","IND",22.58,88.33],["밧파라","IND",22.85,88.52],["실리구리","IND",26.72,88.46],["무자파푸르","IND",26.12,85.38],["빌라스푸르","IND",22.09,82.16],["우자인","IND",23.19,75.79],["라틀람","IND",23.35,75.03],["사가","IND",23.85,78.75],["라자팔라이얌","IND",9.42,77.58],["티루넬벨리","IND",8.73,77.69],["티르푸르","IND",11.08,77.33],["부지","IND",23.25,69.81],["바브나가르","IND",21.78,72.13],["아이졸","IND",23.71,92.72],["힐라","IRQ",32.47,44.42],["이파칭가","BRA",-19.48,-42.52],["노부암부르구","BRA",-29.71,-51.14],["마링가","BRA",-23.41,-51.93],["방울뱀","BRA",-24.96,-53.46],["포스두이구아수","BRA",-25.52,-54.53],["이타자이","BRA",-26.9,-48.68],["크라토","BRA",-7.23,-39.42],["보우타헤돈다","BRA",-22.52,-44.09],["페트로폴리스","BRA",-22.51,-43.2],["바푸삼","CMR",5.49,10.41],["니시","SRB",43.33,21.9],["아나폴리스","BRA",-16.32,-48.96],["라플라타","ARG",-34.91,-57.96],["상조제두히우프레투","BRA",-20.8,-49.39],["리메이라","BRA",-22.55,-47.4],["타우바테","BRA",-23.02,-45.56],["샤를루아","BEL",50.42,4.45],["쿤두즈","AFG",36.73,68.87],["잘랄라바드","AFG",34.44,70.44],["마이멘싱","BGD",24.75,90.38],["슐레프","DZA",36.17,1.32],["베자이아","DZA",36.76,5.07],["블리다","DZA",36.42,2.83],["바르나","BGR",43.22,27.9],["그라츠","AUT",47.08,15.41],["린츠","AUT",48.32,14.29],["마힐료우","BLR",53.9,30.32],["흐로드나","BLR",53.68,23.83],["코밀리아","BGD",23.47,91.17],["크랜본","AUS",-38.1,145.28],["모울메인","MMR",16.5,97.67],["마야궤스","PRI",18.2,-67.14],["쿠레피페","MUS",-20.32,57.52],["장화시","TWN",24.07,120.51],["자이시","TWN",23.48,120.44],["신주시","TWN",24.82,120.98],["핑둥시","TWN",22.68,120.48],["터코마","USA",47.21,-122.52],["롱비치","USA",33.79,-118.16],["프로보","USA",40.25,-111.64],["리틀록","USA",34.74,-92.33],["위치토","USA",37.72,-97.33],["바르키시메토","VEN",10.05,-69.3],["하트퍼드","USA",41.77,-72.68],["프로비던스","USA",41.82,-71.42],["버밍햄","USA",33.53,-86.82],["모빌","USA",30.68,-88.05],["세인트피터즈버그","USA",27.77,-82.68],["그린즈버러","USA",36.07,-79.8],["데이턴","USA",39.75,-84.2],["버지니아비치","USA",36.86,-75.98],["매디슨","USA",43.07,-89.4],["트렌턴","USA",40.22,-74.74],["마투린","VEN",9.75,-63.17],["쿠마나","VEN",10.45,-64.18],["랜싱","USA",42.73,-84.55],["카디스","ESP",36.53,-6.23],["그라나다","ESP",37.16,-3.59],["자포리자","UKR",47.86,35.17],["페르가나","UZB",40.39,71.78],["나망간","UZB",41.0,71.67],["후잔트","TJK",40.29,69.62],["콘깬","THA",16.42,102.83],["타이응우옌","VNM",21.6,105.83],["빈","VNM",18.7,105.68],["산페드로술라","HND",15.5,-88.03],["무르시아","ESP",37.98,-1.13],["라코루냐","ESP",43.33,-8.42],["카프아이티엥","HTI",19.76,-72.21],["에든버러","GBR",55.95,-3.22],["뉴캐슬어폰타인","GBR",55.0,-1.6],["리버풀","GBR",53.42,-2.92],["카디프","GBR",51.5,-3.23],["아다파자리","TUR",40.8,30.42],["트라브존","TUR",40.98,39.72],["리즈","GBR",53.83,-1.58],["샨리우르파","TUR",37.17,38.79],["팜플로나","ESP",42.82,-1.65],["치클라요","PER",-6.76,-79.84],["카야오","PER",-12.07,-77.13],["포르투","PRT",41.15,-8.62],["로테르담","NLD",51.92,4.48],["후푸프","SAU",25.35,49.59],["파이살라바드","PAK",31.41,73.11],["라왈핀디","PAK",33.6,73.04],["바하왈푸르","PAK",29.39,71.67],["미루프루 카스","PAK",25.53,69.01],["수쿠르","PAK",27.71,68.85],["사이두","PAK",34.75,72.35],["조호르바루","MYS",1.48,103.73],["클랑","MYS",3.02,101.55],["베노니","ZAF",-26.15,28.33],["페레이니힝","ZAF",-26.65,27.96],["쿠르스크","RUS",51.74,36.19],["툴라","RUS",54.2,37.63],["탐보프","RUS",52.73,41.43],["스테를리타마크","RUS",53.63,55.96],["쿠르간","RUS",55.46,65.34],["체복사리","RUS",56.13,47.25],["프로코피옙스크","RUS",53.9,86.71],["마하치칼라","RUS",42.98,47.5],["레가스피","PHL",13.17,123.75],["콤소몰스크나아무레","RUS",50.55,137.02],["엔세나다","MEX",31.87,-116.62],["살티요","MEX",25.42,-101.01],["시우다드후아레스","MEX",31.69,-106.49],["두랑고","MEX",24.03,-104.67],["시우다드빅토리아","MEX",23.72,-99.13],["아과스칼리엔테스","MEX",21.88,-102.29],["비야에르모사","MEX",18.0,-92.9],["쿠에르나바카","MEX",18.92,-99.24],["케레타로","MEX",20.63,-100.38],["남포특별시","PRK",38.77,125.45],["청진시","PRK",41.78,129.79],["함흥시","PRK",39.91,127.54],["토리노","ITA",45.07,7.67],["류저우시","CHN",24.28,109.25],["싱이시","CHN",25.09,104.89],["안순시","CHN",26.25,105.93],["쭌이시","CHN",27.7,106.92],["완저우","CHN",30.82,108.4],["화이베이시","CHN",33.95,116.75],["우후시","CHN",31.35,118.37],["루안시","CHN",31.75,116.48],["벙부시","CHN",32.95,117.33],["안칭시","CHN",30.5,117.05],["포산시","CHN",23.03,113.12],["덴파사르","IDN",-8.65,115.22],["벨로","COL",6.33,-75.57],["몬테리아","COL",8.76,-75.89],["부카라망가","COL",7.13,-73.13],["카마궤이","CUB",21.38,-77.92],["관타나모","CUB",20.15,-75.21],["올긴","CUB",20.89,-76.26],["이바게","COL",4.44,-75.23],["포파얀","COL",2.42,-76.61],["산타마르타","COL",11.25,-74.2],["쿠쿠타","COL",7.92,-72.52],["비야비센시오","COL",4.15,-73.63],["산타클라라","CUB",22.4,-79.97],["기자","EGY",30.01,31.19],["슈투트가르트","DEU",48.78,9.2],["브레멘","DEU",53.08,8.8],["뉘른베르크","DEU",49.45,11.08],["쿠얼러시","CHN",41.73,86.15],["쿠처현","CHN",41.73,82.94],["스허쯔시","CHN",44.3,86.03],["커라마이시","CHN",45.59,84.86],["아커쑤시","CHN",41.15,80.25],["싼야시","CHN",18.26,109.5],["하이커우시","CHN",20.05,110.32],["바오지시","CHN",34.38,107.15],["퉁촨시","CHN",35.08,109.03],["린펀시","CHN",36.08,111.52],["유시","CHN",37.68,112.73],["다퉁시","CHN",40.08,113.3],["징먼시","CHN",30.65,113.16],["이창시","CHN",30.7,111.28],["셴타오시","CHN",30.37,113.44],["황스시","CHN",30.22,115.1],["주저우시","CHN",27.83,113.15],["융저우시","CHN",26.23,111.62],["이양시","CHN",28.6,112.33],["창더시","CHN",29.03,111.68],["러산시","CHN",29.57,103.73],["판즈화시","CHN",26.55,101.73],["광위안시","CHN",32.43,105.87],["루저우시","CHN",28.88,105.38],["이빈시","CHN",28.77,104.57],["자오퉁시","CHN",27.32,103.72],["위시시","CHN",24.38,102.57],["친황다오시","CHN",39.93,119.62],["랑팡시","CHN",39.52,116.68],["장자커우시","CHN",40.83,114.93],["탕산시","CHN",39.63,118.19],["안양시","CHN",36.08,114.35],["자오쭤시","CHN",35.25,113.22],["카이펑시","CHN",34.85,114.35],["상추시","CHN",34.45,115.65],["핑딩산시","CHN",33.73,113.3],["신양시","CHN",32.13,114.07],["신샹시","CHN",35.32,113.87],["뤄양시","CHN",34.68,112.47],["랴오양시","CHN",41.28,123.18],["단둥시","CHN",40.15,124.39],["잉커우시","CHN",40.67,122.28],["진저우시","CHN",41.12,121.1],["푸신시","CHN",42.01,121.66],["번시시","CHN",41.33,123.75],["푸순시","CHN",41.87,123.87],["지닝시","CHN",35.4,116.55],["웨이팡시","CHN",36.72,119.1],["타이안시","CHN",36.2,117.12],["허쩌시","CHN",35.23,115.45],["라이양시","CHN",36.97,120.71],["신위시","CHN",27.8,114.93],["간저우시","CHN",25.92,114.95],["주장시","CHN",29.73,115.98],["창저우시","CHN",31.78,119.97],["전장시","CHN",32.22,119.43],["난퉁시","CHN",32.03,120.82],["자싱시","CHN",30.77,120.75],["후저우시","CHN",30.87,120.1],["사오싱시","CHN",30.0,120.57],["진화시","CHN",29.12,119.65],["랴오위안시","CHN",42.9,125.13],["쓰핑시","CHN",43.17,124.33],["바이청시","CHN",45.62,122.82],["가고시마시","JPN",31.59,130.56],["마쓰야마시","JPN",33.85,132.77],["지닝","CHN",41.03,113.08],["치타이허시","CHN",45.8,130.85],["이춘시","CHN",47.7,128.9],["허강시","CHN",47.4,130.37],["무단장시","CHN",44.58,129.59],["가나자와시","JPN",36.56,136.64],["아사히카와시","JPN",43.76,142.38],["고베시","JPN",34.68,135.17],["요코하마시","JPN",35.43,139.6],["아키타시","JPN",39.71,140.09],["아오모리시","JPN",40.83,140.71],["후쿠시마시","JPN",37.74,140.47],["모리오카시","JPN",39.72,141.13],["니가타시","JPN",37.92,139.04],["카키나다","IND",16.97,82.24],["와랑갈","IND",18.01,79.58],["베르함푸르","IND",19.32,84.8],["비자푸르","IND",16.84,75.71],["비완디","IND",19.35,73.13],["라투르","IND",18.4,76.57],["아마드나가르","IND",19.11,74.75],["찬다푸르","IND",19.97,79.3],["암라바티","IND",20.95,77.77],["듈","IND",20.9,74.77],["임팔","IND",24.8,93.95],["니스","FRA",43.72,7.26],["툴루즈","FRA",43.62,1.45],["릴","FRA",50.65,3.08],["스트라스부르","FRA",48.58,7.75],["테무코","CHL",-38.73,-72.58],["아르빌","IRQ",36.18,44.01],["케르만","IRN",30.3,57.08],["우다이푸르","IND",24.6,73.73],["고라크푸르","IND",26.75,83.38],["바르하만","IND",23.25,87.86],["가야","IND",24.8,85.0],["베이커즈필드","USA",35.37,-119.02],["오클랜드","USA",37.77,-122.22],["웨스트팜비치","USA",26.75,-80.12],["새러소타","USA",27.34,-82.53],["오거스타","USA",33.46,-81.98],["찰스턴","USA",32.79,-79.99],["루이빌","USA",38.23,-85.75],["렉싱턴","USA",38.05,-84.5],["샬럿","USA",35.21,-80.83],["영스타운","USA",41.1,-80.65],["캔턴","USA",40.8,-81.38],["털리도","USA",41.67,-83.58],["콜럼버스","USA",39.98,-82.99],["채터누가","USA",35.07,-85.25],["올버니","USA",42.67,-73.82],["해리스버그","USA",40.27,-76.88],["시우다드볼리바르","VEN",8.1,-63.6],["마라카이","VEN",10.25,-67.6],["스팍스","TUN",34.75,10.72],["호데이다","YEM",14.8,42.95],["수미","UKR",50.92,34.78],["마리우폴","UKR",47.1,37.56],["무칼라","YEM",14.54,49.13],["냐짱","VNM",12.25,109.17],["꾸이년","VNM",13.78,109.18],["후에","VNM",16.47,107.58],["비엔호아","VNM",10.97,106.83],["껀터","VNM",10.05,105.77],["은돌라","ZMB",-13.0,28.65],["고베르나도르발라다레스","BRA",-18.87,-41.97],["주이스지포라","BRA",-21.77,-43.37],["조인빌리","BRA",-26.32,-48.84],["비토리아","BRA",-20.32,-40.37],["주앙페소아","BRA",-7.1,-34.88],["캄피나그란지","BRA",-7.23,-35.88],["해밀턴","CAN",43.25,-79.83],["윈저","CAN",42.32,-83.04],["코차밤바","BOL",-17.41,-66.17],["산루이스","ARG",-33.3,-66.35],["산살바도르데후후이","ARG",-24.18,-65.3],["안트베르펜","BEL",51.22,4.41],["에스키셰히르","TUR",39.79,30.53],["안탈리아","TUR",36.89,30.7],["카이세리","TUR",38.73,35.49],["호멜","BLR",52.43,31.0],["울런공","AUS",-34.42,150.89],["가지안테프","TUR",37.08,37.38],["랑푸르","BGD",25.75,89.28],["바고","MMR",17.32,96.51],["바야돌리드","ESP",41.65,-4.75],["홈스","SYR",34.73,36.72],["클루지나포카","ROU",46.79,23.6],["핫야이","THA",7.0,100.47],["우본랏차타니","THA",15.25,104.83],["팔마데마요르카","ESP",39.57,2.65],["와드마다니","SDN",14.4,33.52],["코스티","SDN",13.17,32.66],["알파시르","SDN",13.63,25.35],["시모이우","MOZ",-19.12,33.47],["토호얀도","ZAF",-22.95,30.48],["피터마리츠버그","ZAF",-29.61,30.39],["탕헤르","MAR",35.75,-5.83],["아가디르","MAR",30.44,-9.62],["이바노보","RUS",57.01,41.01],["코스트로마","RUS",57.77,40.94],["리페츠크","RUS",52.62,39.64],["오룔","RUS",52.97,36.07],["벨고로드","RUS",50.63,36.6],["블라디미르","RUS",56.13,40.41],["이젭스크","RUS",56.85,53.23],["자프나","LKA",9.68,80.01],["바콜로드","PHL",10.63,122.98],["나가","PHL",13.62,123.18],["앙헬레스","PHL",15.15,120.55],["바탕가스","PHL",13.78,121.02],["코타바토","PHL",7.22,124.25],["카가얀데오로","PHL",8.45,124.69],["일로린","NGA",8.49,4.55],["민나","NGA",9.62,6.55],["자리아","NGA",11.08,7.71],["조스","NGA",9.93,8.89],["우치","POL",51.78,19.45],["사라고사","ESP",41.65,-0.89],["예테보리","SWE",57.75,12.0],["페마탕시안타르","IDN",2.96,99.06],["프칸바루","IDN",0.57,101.42],["마나도","IDN",1.48,124.85],["욕야카르타","IDN",-7.78,110.38],["팔루","IDN",-0.91,119.83],["제노바","ITA",44.41,8.93],["나쿠루","KEN",-0.28,36.07],["이포","MYS",4.6,101.06],["코타바루","MYS",6.12,102.23],["믈라카","MYS",2.21,102.25],["쿠안탄","MYS",3.83,103.32],["쉬안청시","CHN",30.95,118.75],["주하이시","CHN",22.28,113.57],["사마린다","IDN",-0.5,117.15],["타와우","MYS",4.27,117.9],["산다칸","MYS",5.84,118.11],["코타키나발루","MYS",5.98,116.11],["키수무","KEN",-0.09,34.75],["안치라베","MDG",-19.85,47.03],["치르본","IDN",-6.73,108.57],["타시크말라야","IDN",-7.33,108.21],["보고르","IDN",-6.57,106.75],["븡쿨루","IDN",-3.8,102.27],["폰티아낙","IDN",-0.03,109.32],["젬버","IDN",-8.17,113.69],["미니아","EGY",28.09,30.75],["콤 옴보","EGY",24.47,32.95],["쾰른","DEU",50.93,6.95],["셴양시","CHN",34.35,108.71],["샹양시","CHN",32.02,112.13],["쑤이닝시","CHN",30.54,105.53],["링위안시","CHN",41.24,119.4],["웨이하이시","CHN",37.5,122.1],["이춘시","CHN",27.84,114.4],["옌청시","CHN",33.39,120.12],["푸양시","CHN",30.06,119.95],["트시카파","COD",-6.41,20.77],["부카부","COD",-2.51,28.84],["킨두","COD",-2.96,25.91],["리카시","COD",-10.97,26.78],["잠비","IDN",-1.59,103.61],["쿠마시","GHA",6.69,-1.63],["세콘디타코라디","GHA",4.94,-1.7],["닐로레","IND",14.44,79.99],["쿠르누엘","IND",15.83,78.03],["군투르","IND",16.33,80.45],["툼쿠르","IND",13.33,77.1],["다바나게레","IND",14.47,75.92],["벨러리","IND",15.15,76.92],["벨가움","IND",15.87,74.51],["투브루크","LBY",32.08,23.96],["트리폴리","LBN",34.42,35.87],["아다마","ETH",8.55,39.27],["아바단","IRN",30.33,48.28],["아르다빌","IRN",38.25,48.3],["쿰","IRN",34.65,50.95],["카즈빈","IRN",36.27,50.0],["케르만샤","IRN",34.38,47.06],["라슈트","IRN",37.3,49.63],["비르잔드","IRN",32.88,59.22],["자헤단","IRN",29.5,60.83],["투투쿠디","IND",8.82,78.13],["달로아","CIV",6.89,-6.45],["나탈","BRA",-6.98,-60.27],["크라토","BRA",-7.46,-63.04],["우베라바","BRA",-19.78,-47.95],["론드리나","BRA",-23.3,-51.18],["캄푸스두스고이타카지스","BRA",-21.75,-41.32],["아라카주","BRA",-10.9,-37.12],["빌라 벨하","BRA",3.22,-51.22],["산티아고델에스테로","ARG",-27.78,-64.27],["레시스텐시아","ARG",-27.46,-58.99],["산투스","BRA",-23.95,-46.33],["바우루","BRA",-22.33,-49.08],["프랑카","BRA",-20.53,-47.39],["아라크","DZA",25.28,3.75],["세티프","DZA",36.18,5.4],["바트나","DZA",35.57,6.17],["비쳅스크","BLR",55.19,30.19],["메르귀","MMR",12.45,98.61],["마카오","MAC",22.2,113.55],["산타크루스데테네리페","ESP",28.47,-16.25],["화롄시","TWN",23.98,121.6],["신베이시","TWN",25.01,121.47],["타이난시","TWN",23.0,120.2],["샌버너디노","USA",34.12,-117.3],["브리지포트","USA",41.18,-73.2],["로체스터","USA",43.17,-77.62],["맨체스터","GBR",53.5,-2.25],["구지란왈라","PAK",32.16,74.18],["베닌시티","NGA",6.34,5.62],["샤먼시","CHN",24.45,118.08],["난충시","CHN",30.78,106.13],["네이장시","CHN",29.58,105.05],["난양시","CHN",33.0,112.53],["진시","CHN",40.75,120.83],["옌타이시","CHN",37.53,121.4],["짜오좡시","CHN",34.88,117.57],["쑤저우시","CHN",31.3,120.62],["쉬저우시","CHN",34.28,117.18],["우시시","CHN",31.58,120.3],["지린시","CHN",43.85,126.55],["찬디가르","IND",30.72,76.78],["잠무","IND",32.71,74.84],["솔라푸르","IND",17.67,75.9],["아우랑가바드","IND",19.9,75.32],["나시크","IND",20.0,73.78],["잘란다르","IND",31.34,75.57],["알라하바드","IND",25.46,81.84],["모라다바드","IND",28.84,78.75],["가지아바드","IND",28.66,77.41],["아그라","IND",27.17,78.01],["알리가르","IND",27.89,78.06],["메루트","IND",29.0,77.7],["단바드","IND",23.8,86.42],["괄리오르","IND",26.23,78.18],["바도다라","IND",22.31,73.18],["라지코트","IND",22.31,70.8],["세인트폴","USA",44.94,-93.08],["스포캔","USA",47.67,-117.42],["밴쿠버","USA",45.63,-122.64],["투손","USA",32.21,-110.89],["프레즈노","USA",36.75,-119.77],["콜로라도스프링스","USA",38.86,-104.79],["리노","USA",39.53,-119.82],["앨버커키","USA",35.1,-106.64],["캔자스시티","USA",39.11,-94.61],["털사","USA",36.12,-95.93],["배턴루지","USA",30.46,-91.14],["포트워스","USA",32.74,-97.34],["코퍼스크리스티","USA",27.74,-97.4],["오스틴","USA",30.27,-97.74],["엘패소","USA",31.78,-106.51],["러레이도","USA",27.51,-99.51],["메리다","VEN",8.4,-71.13],["올랜도","USA",28.51,-81.38],["잭슨빌","USA",30.33,-81.67],["컬럼비아","USA",34.04,-80.9],["인디애나폴리스","USA",39.75,-86.17],["녹스빌","USA",35.97,-83.92],["리치먼드","USA",37.55,-77.45],["볼티모어","USA",39.3,-76.62],["시러큐스","USA",43.05,-76.15],["포트오브스페인","TTO",10.65,-61.52],["수스","TUN",35.83,10.63],["타이즈","YEM",13.61,44.04],["리비우","UKR",49.83,24.03],["오데사","UKR",46.49,30.71],["지토미르","UKR",50.25,28.66],["드니프로","UKR",48.48,35.0],["도네츠크","UKR",48.0,37.83],["하르키우","UKR",50.0,36.25],["부하라","UZB",39.78,64.43],["안디잔","UZB",40.79,72.34],["하이퐁","VNM",20.83,106.68],["다낭","VNM",16.06,108.25],["키트웨","ZMB",-12.81,28.22],["치팅귀자","ZWE",-18.0,31.1],["두알라","CMR",4.06,9.71],["버밍엄","GBR",52.48,-1.92],["벨파스트","GBR",54.6,-5.96],["이즈미르","TUR",38.44,27.15],["부르사","TUR",40.2,29.07],["삼순","TUR",41.28,36.34],["코니아","TUR",37.88,32.47],["아다나","TUR",37.0,35.32],["키갈리","RWA",-1.95,30.06],["코르도바","ESP",37.88,-4.77],["콘스탄차","ROU",44.2,28.61],["이아시","ROU",47.17,27.57],["치앙마이","THA",18.8,98.98],["나콘랏차시마","THA",15.0,102.1],["피우라","PER",-5.21,-80.63],["아레키파","PER",-16.42,-71.53],["침보테","PER",-9.07,-78.57],["푸카이파","PER",-8.37,-74.53],["이키토스","PER",-3.75,-73.25],["우앙카요","PER",-12.08,-75.2],["시우다드델에스테","PRY",-25.52,-54.62],["비고","ESP",42.22,-8.73],["빌바오","ESP",43.25,-2.93],["카올라크","SEN",14.15,-16.1],["메디나","SAU",24.5,39.58],["타부크","SAU",28.38,36.55],["옴두르만","SDN",15.62,32.48],["엘오베이드","SDN",13.18,30.22],["헤이그","NLD",52.08,4.27],["류블랴나","SVN",46.06,14.51],["브라티슬라바","SVK",48.15,17.12],["도하","QAT",25.29,51.53],["퀘타","PAK",30.22,67.02],["라르카나","PAK",27.56,68.21],["남풀라","MOZ",-15.14,39.29],["웰콤","ZAF",-27.97,26.73],["우지다","MAR",34.69,-1.91],["사피","MAR",32.32,-9.24],["이스트런던","ZAF",-32.97,27.87],["날치크","RUS",43.5,43.62],["스타브로폴","RUS",45.05,41.98],["칼리닌그라드","RUS",54.7,20.5],["브랸스크","RUS",53.26,34.43],["스몰렌스크","RUS",54.78,32.05],["페트로자보츠크","RUS",61.85,34.28],["트베리","RUS",56.86,35.89],["볼로그다","RUS",59.21,39.92],["야로슬라블","RUS",57.62,39.87],["로스토프나도누","RUS",47.24,39.71],["소치","RUS",43.59,39.73],["크라스노다르","RUS",45.02,39.0],["펜자","RUS",53.18,45.0],["랴잔","RUS",54.62,39.72],["보로네시","RUS",51.73,39.27],["마그니토고르스크","RUS",53.42,58.98],["첼랴빈스크","RUS",55.16,61.44],["키로프","RUS",58.59,49.67],["니즈니타길","RUS",57.92,59.97],["아스트라한","RUS",46.35,48.05],["오렌부르크","RUS",51.78,55.11],["사라토프","RUS",51.58,46.03],["울리야놉스크","RUS",54.33,48.41],["옴스크","RUS",54.99,73.4],["튜멘","RUS",57.14,65.53],["노보쿠즈네츠크","RUS",53.75,87.11],["케메로보","RUS",55.34,86.09],["삼보앙가","PHL",6.92,122.08],["바기오","PHL",16.43,120.57],["제너럴산토스","PHL",6.11,125.17],["울란우데","RUS",51.82,107.62],["하바롭스크","RUS",48.45,135.12],["멕시칼리","MEX",32.65,-115.48],["토레온","MEX",25.57,-103.42],["쿨리아칸","MEX",24.83,-107.38],["에르모시요","MEX",29.1,-110.95],["산루이스포토시","MEX",22.17,-101.0],["마타모로스","MEX",25.88,-97.5],["누에보라레도","MEX",27.5,-99.55],["오아하카","MEX",17.08,-96.67],["레온","MEX",21.15,-101.7],["마이두구리","NGA",11.85,13.16],["포트하커트","NGA",4.81,7.01],["마쿠르디","NGA",7.73,8.53],["이바단","NGA",7.38,3.93],["오그보모쇼","NGA",8.13,4.24],["와리","NGA",5.52,5.76],["카두나","NGA",10.52,7.44],["그단스크","POL",54.36,18.64],["크라쿠프","POL",50.06,19.96],["원산시","PRK",39.16,127.43],["신의주시","PRK",40.09,124.42],["므완자","TZA",-2.52,32.93],["모로고로","TZA",-6.82,37.66],["아루샤","TZA",-3.36,36.67],["베른","CHE",46.92,7.47],["말뫼","SWE",55.58,13.03],["암본","IDN",-3.72,128.2],["피렌체","ITA",43.78,11.25],["카타니아","ITA",37.5,15.08],["프리슈티나","KOS",42.67,21.17],["엘도레트","KEN",0.52,35.27],["반다아체","IDN",5.55,95.32],["조지타운","MYS",5.41,100.33],["우웨이시","CHN",37.93,102.64],["톈수이시","CHN",34.6,105.92],["위린시","CHN",22.63,110.15],["우저우시","CHN",23.48,111.32],["류판수이시","CHN",26.6,104.83],["취안저우시","CHN",24.9,118.58],["허페이시","CHN",31.85,117.28],["쑤저우시","CHN",33.64,116.98],["잔장시","CHN",21.2,110.38],["사오관시","CHN",24.8,113.58],["발릭파판","IDN",-1.25,116.83],["쿠칭","MYS",1.53,110.33],["수라카르타","IDN",-7.56,110.83],["반다르람풍","IDN",-5.43,105.27],["말랑","IDN",-7.98,112.61],["쿠팡","IDN",-10.18,123.58],["쿠엥카","ECU",-2.9,-79.0],["산티아고데쿠바","CUB",20.03,-75.82],["산티아고데로스카바예로스","DOM",19.5,-70.67],["마니살레스","COL",5.06,-75.52],["파스토","COL",1.21,-77.28],["바랑키야","COL",10.96,-74.8],["음반다카","COD",0.04,18.26],["수에즈","EGY",30.0,32.55],["포트사이드","EGY",31.26,32.29],["파이윰","EGY",29.31,30.84],["아스완","EGY",24.09,32.9],["아시우트","EGY",27.19,31.18],["키상가니","COD",0.52,25.22],["지부티","DJI",11.6,43.15],["드레스덴","DEU",51.05,13.75],["야르칸드현","CHN",38.43,77.25],["이닝시","CHN",43.9,81.35],["안캉시","CHN",32.68,109.02],["웨양시","CHN",29.38,113.1],["헝양시","CHN",26.88,112.59],["몐양시","CHN",31.47,104.77],["시창시","CHN",27.88,102.3],["바오산시","CHN",25.12,99.15],["스자좡시","CHN",38.05,114.48],["한단시","CHN",36.58,114.48],["안산시","CHN",41.12,122.94],["다롄시","CHN",38.92,121.63],["칭다오시","CHN",36.09,120.33],["린이시","CHN",35.08,118.33],["화이안시","CHN",33.58,119.03],["원저우시","CHN",28.02,120.65],["닝보시","CHN",29.88,121.55],["후쿠오카시","JPN",33.6,130.41],["미야자키시","JPN",31.92,131.42],["나하시","JPN",26.21,127.67],["고치시","JPN",33.56,133.54],["고론탈로","IDN",0.55,123.07],["퉁랴오시","CHN",43.62,122.27],["후허하오터시","CHN",40.82,111.66],["츠펑시","CHN",42.27,118.95],["자무쓰시","CHN",46.83,130.35],["다칭시","CHN",46.58,125.0],["지시시","CHN",45.3,130.97],["나고야시","JPN",35.16,136.91],["나가노시","JPN",36.65,138.17],["하코다테시","JPN",41.79,140.74],["교토시","JPN",35.03,135.75],["센다이시","JPN",38.29,141.02],["카낭가","COD",-5.89,22.4],["음부지마이","COD",-6.15,23.6],["부템보","COD",0.13,29.28],["블랜타이어","MWI",-15.79,34.99],["케트살테낭고","GTM",14.83,-91.52],["파리다바드","IND",28.44,77.31],["스리나가르","IND",34.1,74.81],["비자야와다","IND",16.52,80.63],["티루바난타푸람","IND",8.5,76.95],["코치","IND",10.02,76.22],["쿠타크","IND",20.47,85.89],["후블리","IND",15.36,75.12],["망갈로르","IND",12.9,74.85],["마이소르","IND",12.31,76.66],["굴바르가","IND",17.35,76.82],["콜라푸르","IND",16.7,74.22],["난데드","IND",19.17,77.3],["아콜라","IND",20.71,77.01],["구와하티","IND",26.16,91.77],["보르도","FRA",44.85,-0.6],["마르세유","FRA",43.29,5.37],["스코페","MKD",42.0,21.43],["미스라타","LBY",32.38,15.1],["키르쿠크","IRQ",35.47,44.39],["모술","IRQ",36.35,43.14],["나자프","IRQ",32.0,44.34],["디레다와","ETH",9.59,41.86],["탐페레","FIN",61.5,23.75],["악퇴베","KAZ",50.28,57.17],["키질로르다","KAZ",44.8,65.46],["파블로다르","KAZ",52.3,76.95],["세메이","KAZ",50.43,80.28],["외스케멘","KAZ",49.99,82.61],["야즈드","IRN",31.92,54.37],["아바즈","IRN",31.28,48.72],["바스라","IRQ",30.52,47.81],["반다르아바스","IRN",27.2,56.27],["하마단","IRN",34.8,48.52],["타브리즈","IRN",38.09,46.3],["루디아나","IND",30.93,75.87],["코타","IND",25.18,75.83],["조드푸르","IND",26.29,73.01],["쉼켄트","KAZ",42.32,69.6],["타라즈","KAZ",42.9,71.36],["러크나우","IND",26.86,80.91],["사하란푸르","IND",29.97,77.55],["란치","IND",23.37,85.33],["바갈푸르","IND",25.23,86.98],["라이푸르","IND",21.24,81.63],["자발푸르","IND",23.18,79.95],["인도르","IND",22.72,75.86],["살렘","IND",11.67,78.18],["티루치라팔리","IND",10.81,78.69],["푸앵트누아르","COG",-4.77,11.88],["부아케","CIV",7.69,-5.03],["히우브랑쿠","BRA",-9.97,-67.8],["상루이스","BRA",-2.51,-44.27],["포르투벨류","BRA",-8.75,-63.9],["벨루오리존치","BRA",-19.91,-43.92],["몬테스 클라로스","BRA",-16.72,-43.86],["우베를란지아","BRA",-18.9,-48.28],["쿠이아바","BRA",-15.57,-56.09],["펠로타스","BRA",-31.75,-52.33],["카시아스두술","BRA",-29.18,-51.17],["폰타그로사","BRA",-25.09,-50.16],["테레지나","BRA",-5.09,-42.78],["마세이오","BRA",-9.62,-35.73],["비토리아 다 콩키스타","BRA",-14.85,-40.84],["빌라벨랴","BRA",-20.37,-40.32],["나타우","BRA",-5.78,-35.24],["베네치아","ITA",45.44,12.33],["산후안","ARG",-31.55,-68.52],["살타","ARG",-24.78,-65.42],["산미겔데투쿠만","ARG",-26.81,-65.22],["산타페","ARG",-31.62,-60.69],["로사리오","ARG",-32.95,-60.67],["캄피나스","BRA",-22.9,-47.1],["소로카바","BRA",-23.49,-47.47],["히베이랑프레투","BRA",-21.17,-47.83],["페트롤리나","BRA",-9.38,-40.51],["바멘다","CMR",5.96,10.15],["가루아","CMR",9.3,13.39],["헤라트","AFG",34.33,62.17],["마자르이샤리프","AFG",36.7,67.1],["안나바","DZA",36.92,7.76],["포르토노보","BEN",6.48,2.62],["콩스탕틴","DZA",36.36,6.6],["브레스트","BLR",52.1,23.7],["쿨나","BGD",22.84,89.56],["골드코스트","AUS",-28.08,153.45],["보보디울라소","BFA",11.18,-4.29],["라지샤히","BGD",24.38,88.6],["만달레이","MMR",21.97,96.08],["부줌부라","BDI",-3.38,29.36],["라스팔마스 데 그란 카나리아","ESP",28.1,-15.43],["포트루이스","MUS",-20.17,57.5],["가자","PSX",31.53,34.45],["마나마","BHR",26.24,50.58],["타이중시","TWN",24.15,120.68],["코지코드","IND",11.25,75.77],["부바네스와르","IND",20.27,85.83],["잠셰드푸르","IND",22.79,86.2],["몬테비데오","URY",-34.86,-56.17],["보이시","USA",43.61,-116.23],["산호세","USA",37.3,-121.85],["새크라멘토","USA",38.58,-121.47],["라스베이거스","USA",36.21,-115.22],["포틀랜드","USA",45.52,-122.68],["솔트레이크시티","USA",40.78,-111.93],["디모인","USA",41.58,-93.62],["오마하","USA",41.24,-96.01],["오클라호마시티","USA",35.47,-97.52],["샌안토니오","USA",29.49,-98.51],["산크리스토발","VEN",7.77,-72.25],["발렌시아","VEN",10.23,-67.98],["잭슨","USA",32.3,-90.18],["롤리","USA",35.82,-78.64],["클리블랜드","USA",41.47,-81.7],["신시내티","USA",39.16,-84.46],["내슈빌","USA",36.17,-86.78],["멤피스","USA",35.12,-90.0],["노퍽","USA",36.85,-76.28],["밀워키","USA",43.05,-87.92],["버펄로","USA",42.88,-78.88],["피츠버그","USA",40.43,-80.0],["시우다드과야나","VEN",8.37,-62.62],["로메","TGO",6.13,1.22],["튀니스","TUN",36.8,10.18],["세바스토폴","RUS",44.6,33.46],["아부다비","ARE",24.47,54.37],["아시가바트","TKM",37.95,58.38],["사마르칸트","UZB",39.67,66.94],["루사카","ZMB",-15.41,28.28],["하라레","ZWE",-17.82,31.04],["불라와요","ZWE",-20.17,28.58],["테구시갈파","HND",14.1,-87.22],["조지타운","GUY",6.8,-58.17],["포르토프랭스","HTI",18.54,-72.34],["글래스고","GBR",55.88,-4.25],["캄팔라","UGA",0.32,32.58],["아덴","YEM",12.78,45.01],["파라마리보","SUR",5.84,-55.17],["세비야","ESP",37.41,-5.98],["니아메","NER",13.52,2.11],["포트수단","SDN",19.62,37.22],["두샨베","TJK",38.56,68.77],["쿠스코","PER",-13.53,-71.97],["타크나","PER",-18.0,-70.25],["트루히요","PER",-8.12,-79.02],["이카","PER",-14.07,-75.73],["아순시온","PRY",-25.29,-57.64],["마나과","NIC",12.15,-86.27],["프리타운","SLE",8.47,-13.24],["니알라","SDN",12.06,24.89],["카살라","SDN",15.46,36.39],["이슬라마바드","PAK",33.7,73.16],["물탄","PAK",30.2,71.45],["하이데라바드","PAK",25.38,68.37],["페샤와르","PAK",34.01,71.53],["카트만두","NPL",27.72,85.31],["블룸폰테인","ZAF",-29.12,26.23],["프리토리아","ZAF",-25.7,28.23],["포트모르즈비","PNG",-9.46,147.19],["파나마시티","PAN",8.97,-79.53],["페스","MAR",34.06,-5.0],["라바트","MAR",34.03,-6.84],["마라케시","MAR",31.63,-8.0],["키시너우","MDA",47.01,28.86],["베이라","MOZ",-19.82,34.87],["포트엘리자베스","ZAF",-33.97,25.6],["마푸투","MOZ",-25.95,32.59],["톰스크","RUS",56.49,84.98],["무르만스크","RUS",68.97,33.1],["아르한겔스크","RUS",64.57,40.55],["니즈니노브고로드","RUS",56.33,44.0],["볼고그라드","RUS",48.71,44.5],["우파","RUS",54.79,56.04],["예카테린부르크","RUS",56.85,60.6],["사마라","RUS",53.2,50.15],["카잔","RUS",55.75,49.12],["수르구트","RUS",61.26,73.43],["바르나울","RUS",53.35,83.75],["노보시비르스크","RUS",55.03,82.96],["모가디슈","SOM",2.07,45.36],["무스카트","OMN",23.61,58.59],["세부","PHL",10.32,123.9],["일로일로","PHL",10.71,122.55],["다바오","PHL",7.11,125.63],["이르쿠츠크","RUS",52.32,104.25],["크라스노야르스크","RUS",56.02,92.86],["치타","RUS",52.06,113.47],["블라디보스토크","RUS",43.13,131.91],["티후아나","MEX",32.5,-117.08],["치와와","MEX",28.65,-106.09],["마사틀란","MEX",23.22,-106.42],["탐피코","MEX",22.3,-97.87],["아카풀코","MEX",16.85,-99.92],["베라크루스","MEX",19.18,-96.16],["툭스틀라구티에레스","MEX",16.75,-93.15],["캉쿤","MEX",21.17,-86.83],["메리다","MEX",20.97,-89.62],["에누구","NGA",6.45,7.5],["소코토","NGA",13.06,5.24],["페름","RUS",58.0,56.25],["울란바토르","MNG",47.92,106.91],["므베야","TZA",-8.89,33.43],["빈트후크","NAM",-22.57,17.08],["잔지바르 시","TZA",-6.16,39.2],["발렌시아","ESP",39.49,-0.4],["아부자","NGA",9.09,7.53],["파당","IDN",-0.96,100.36],["비사우","GNB",11.87,-15.6],["팔레르모","ITA",38.13,13.35],["암만","JOR",31.95,35.93],["빌뉴스","LTU",54.68,25.32],["리가","LVA",56.95,24.1],["비슈케크","KGZ",42.88,74.58],["시닝시","CHN",36.62,101.77],["구이린시","CHN",25.28,110.28],["화이난시","CHN",32.63,116.98],["산터우시","CHN",23.37,116.67],["몸바사","KEN",-4.04,39.69],["마세루","LSO",-29.32,27.48],["안타나나리보","MDG",-18.91,47.51],["스마랑","IDN",-6.96,110.42],["팔렘방","IDN",-2.98,104.75],["반자르마신","IDN",-3.33,114.58],["마카사르","IDN",-5.14,119.43],["리옹","FRA",45.77,4.83],["키토","ECU",-0.21,-78.5],["산호세","CRI",9.94,-84.09],["산살바도르","SLV",13.71,-89.2],["킹스턴","JAM",17.98,-76.77],["카르타헤나","COL",10.4,-75.52],["은자메나","TCD",12.12,15.05],["룩소르","EGY",25.7,32.65],["아스마라","ERI",15.33,38.93],["자그레브","HRV",45.8,16.0],["탈린","EST",59.43,24.73],["이저우구","CHN",42.83,93.52],["허톈시","CHN",37.1,79.93],["카슈가르시","CHN",39.48,75.97],["인촨시","CHN",38.47,106.27],["핑샹시","CHN",27.62,113.85],["나가사키시","JPN",32.76,129.89],["치치하얼시","CHN",47.35,123.99],["키퀴트","COD",-5.03,18.85],["콜웨지","COD",-10.72,25.47],["루붐바시","COD",-11.68,27.48],["릴롱궤","MWI",-13.98,33.78],["과테말라 시티","GTM",14.62,-90.53],["리브르빌","GAB",0.39,9.46],["비샤카파트남","IND",17.73,83.3],["안토파가스타","CHL",-23.65,-70.4],["발파라이소","CHL",-33.05,-71.62],["콘셉시온","CHL",-36.83,-73.05],["누악쇼트","MRT",18.09,-15.98],["바마코","MLI",12.65,-8.0],["벵가지","LBY",32.12,20.06],["테살로니키","GRC",40.7,22.88],["베이루트","LBN",33.87,35.51],["트빌리시","GEO",41.73,44.79],["누르술탄","KAZ",51.18,71.43],["카라간다","KAZ",49.88,73.12],["알마티","KAZ",43.33,76.91],["이스파한","IRN",32.7,51.7],["시라즈","IRN",29.63,52.57],["암리차르","IND",31.64,74.87],["바라나시","IND",25.33,83.0],["아산솔","IND",23.69,86.98],["빌라이","IND",21.22,81.43],["보팔","IND",23.25,77.41],["마두라이","IND",9.92,78.12],["코임바토르","IND",11.0,76.95],["비엔티안","LAO",17.97,102.6],["브라자빌","COG",-4.26,15.28],["코나크리","GIN",9.53,-13.68],["마나우스","BRA",-3.1,-60.0],["캄푸그란지","BRA",-20.45,-54.62],["플로리아노폴리스","BRA",-27.58,-48.52],["페이라지산타나","BRA",-12.25,-38.97],["위니펙","CAN",49.88,-97.17],["캘거리","CAN",51.08,-114.08],["빅토리아","CAN",48.43,-123.35],["마카파","BRA",0.03,-51.05],["오타와","CAN",45.42,-75.7],["퀘벡","CAN",46.84,-71.25],["핼리팩스","CAN",44.65,-63.6],["베오그라드","SRB",44.82,20.47],["반다르스리브가완","BRN",4.88,114.93],["멘도사","ARG",-32.88,-68.82],["바이아블랑카","ARG",-38.74,-62.27],["마르델플라타","ARG",-38.0,-57.58],["코르도바","ARG",-31.4,-64.18],["포사다스","ARG",-27.36,-55.89],["방기","CAF",4.37,18.56],["마루아","CMR",10.6,14.32],["야운데","CMR",3.87,11.51],["티라나","ALB",41.33,19.82],["예레반","ARM",40.18,44.51],["바쿠","AZE",40.4,49.86],["칸다하르","AFG",31.61,65.69],["프놈펜","KHM",11.55,104.91],["우암부","AGO",-12.75,15.76],["라파스","BOL",-16.5,-68.15],["산타크루스데라시에라","BOL",-17.75,-63.23],["오랑","DZA",35.71,-0.62],["코토누","BEN",6.4,2.52],["소피아","BGR",42.69,23.31],["민스크","BLR",53.9,27.56],["캔버라","AUS",-35.28,149.13],["뉴캐슬","AUS",-32.85,151.82],["애들레이드","AUS",-34.93,138.6],["브리즈번","AUS",-27.45,153.03],["와가두구","BFA",12.37,-1.53],["사라예보","BIH",43.85,18.38],["네피도","MMR",19.77,96.12],["산후안","PRI",18.44,-66.13],["하르게이사","SOL",9.56,44.07],["발레타","MLT",35.9,14.51],["예루살렘","ISR",31.78,35.21],["가오슝시","TWN",22.63,120.27],["선전시","CHN",22.55,114.12],["쯔보시","CHN",36.8,118.05],["미니애폴리스","USA",44.98,-93.25],["호놀룰루","USA",21.31,-157.86],["시애틀","USA",47.57,-122.34],["피닉스","USA",33.54,-112.07],["샌디에이고","USA",32.82,-117.18],["세인트루이스","USA",38.64,-90.24],["뉴올리언스","USA",30.0,-90.04],["댈러스","USA",32.82,-96.84],["마라카이보","VEN",10.73,-71.66],["보스턴","USA",42.33,-71.07],["탬파","USA",27.95,-82.46],["필라델피아","USA",40.0,-75.17],["디트로이트","USA",42.33,-83.08],["앵커리지","USA",61.22,-149.9],["하노이","VNM",21.04,105.85],["호찌민시","VNM",10.78,106.69],["앙카라","TUR",39.93,32.86],["부다페스트","HUN",47.5,19.08],["사나","YEM",15.36,44.2],["바르셀로나","ESP",41.39,2.18],["부쿠레슈티","ROU",44.44,26.1],["알레포","SYR",36.23,37.17],["다마스쿠스","SYR",33.5,36.3],["취리히","CHE",47.38,8.55],["리스본","PRT",38.72,-9.15],["하르툼","SDN",15.59,32.53],["지다","SAU",21.52,39.22],["메카","SAU",21.43,39.82],["오슬로","NOR",59.92,10.75],["라호르","PAK",31.56,74.35],["카라치","PAK",24.87,66.99],["더반","ZAF",-29.86,30.98],["상트페테르부르크","RUS",59.94,30.31],["과달라하라","MEX",20.67,-103.33],["푸에블라","MEX",19.05,-98.2],["카노","NGA",12.0,8.52],["바르샤바","POL",52.25,21.0],["평양직할시","PRK",39.02,125.75],["다르에스살람","TZA",-6.8,39.27],["메단","IDN",3.58,98.65],["더블린","IRL",53.34,-6.25],["몬로비아","LBR",6.31,-10.8],["나폴리","ITA",40.84,14.24],["밀라노","ITA",45.47,9.2],["쿠알라룸푸르","MYS",3.17,101.7],["란저우시","CHN",36.06,103.79],["난닝시","CHN",22.82,108.32],["구이양시","CHN",26.58,106.72],["충칭시","CHN",29.57,106.59],["푸저우시","CHN",26.08,119.3],["광저우시","CHN",23.15,113.32],["둥관시","CHN",23.05,113.74],["반둥","IDN",-6.95,107.57],["수라바야","IDN",-7.25,112.75],["과야킬","ECU",-2.22,-79.92],["메데인","COL",6.28,-75.58],["칼리","COL",3.4,-76.5],["아바나","CUB",23.13,-82.37],["알렉산드리아","EGY",31.2,29.95],["프랑크푸르트","DEU",50.1,8.68],["함부르크","DEU",53.55,10.0],["뮌헨","DEU",48.13,11.57],["프라하","CZE",50.09,14.46],["쿠웨이트 시","KWT",29.37,47.98],["시안시","CHN",34.28,108.89],["타이위안시","CHN",37.88,112.54],["우한시","CHN",30.58,114.27],["창사시","CHN",28.2,112.97],["쿤밍시","CHN",25.07,102.68],["정저우시","CHN",34.76,113.66],["선양시","CHN",41.81,123.45],["지난시","CHN",36.68,116.99],["톈진시","CHN",39.13,117.2],["난창시","CHN",28.68,115.88],["난징시","CHN",32.05,118.78],["항저우시","CHN",30.25,120.17],["히로시마시","JPN",34.39,132.44],["창춘시","CHN",43.87,125.34],["바오터우시","CHN",40.65,109.82],["하얼빈시","CHN",45.75,126.65],["삿포로시","JPN",43.08,141.34],["산토도밍고","DOM",18.47,-69.9],["아크라","GHA",5.55,-0.22],["델리","IND",28.67,77.23],["하이데라바드","IND",17.4,78.48],["푸네","IND",18.53,73.85],["나그푸르","IND",21.17,79.09],["트리폴리","LBY",32.89,13.18],["텔아비브","ISR",32.08,34.77],["헬싱키","FIN",60.18,24.93],["마슈하드","IRN",36.27,59.57],["자이푸르","IND",26.92,75.81],["칸푸르","IND",26.46,80.32],["파트나","IND",25.63,85.13],["첸나이","IND",13.09,80.28],["아마다바드","IND",23.03,72.58],["수라트","IND",21.2,72.84],["코펜하겐","DNK",55.68,12.56],["아비장","CIV",5.32,-4.04],["벨렝","BRA",-1.45,-48.48],["브라질리아","BRA",-15.78,-47.92],["포르투알레그리","BRA",-30.05,-51.2],["쿠리치바","BRA",-25.42,-49.32],["포르탈레자","BRA",-3.75,-38.58],["사우바도르","BRA",-12.97,-38.48],["에드먼턴","CAN",53.55,-113.5],["몬트리올","CAN",45.5,-73.59],["고이아니아","BRA",-16.72,-49.3],["헤시피","BRA",-8.07,-34.92],["브뤼셀 시","BEL",50.84,4.33],["다카","BGD",23.73,90.41],["루안다","AGO",-8.84,13.23],["알제","DZA",36.77,3.05],["치타공","BGD",22.33,91.8],["퍼스","AUS",-31.95,115.84],["양곤","MMR",16.79,96.16],["샌프란시스코","USA",37.77,-122.42],["덴버","USA",39.74,-104.99],["휴스턴","USA",29.82,-95.34],["마이애미","USA",25.79,-80.23],["애틀랜타","USA",33.83,-84.4],["시카고","USA",41.83,-87.75],["카라카스","VEN",10.5,-66.92],["키예프","UKR",50.44,30.51],["두바이","ARE",25.23,55.28],["타슈켄트","UZB",41.31,69.29],["마드리드","ESP",40.4,-3.69],["제네바","CHE",46.21,6.14],["스톡홀름","SWE",59.35,18.1],["방콕","THA",13.75,100.51],["리마","PER",-12.05,-77.05],["다카르","SEN",14.72,-17.48],["요하네스버그","ZAF",-26.17,28.03],["암스테르담","NLD",52.35,4.91],["카사블랑카","MAR",33.6,-7.62],["마닐라","PHL",14.61,120.98],["몬테레이","MEX",25.67,-100.33],["베를린","DEU",52.52,13.4],["우루무치시","CHN",43.81,87.57],["청두시","CHN",30.67,104.07],["오사카시","JPN",34.75,135.46],["킨샤사","COD",-4.33,15.31],["뉴델리","IND",28.6,77.2],["벵갈루루","IND",12.97,77.56],["아테네","GRC",37.99,23.73],["바그다드","IRQ",33.34,44.39],["아디스아바바","ETH",9.04,38.7],["테헤란","IRN",35.67,51.42],["밴쿠버","CAN",49.28,-123.12],["토론토","CAN",43.7,-79.42],["부에노스아이레스","ARG",-34.6,-58.4],["카불","AFG",34.52,69.18],["빈","AUT",48.2,16.36],["멜버른","AUS",-37.82,144.97],["타이베이시","TWN",25.04,121.57],["로스앤젤레스","USA",33.99,-118.18],["워싱턴 D.C.","USA",38.9,-77.01],["뉴욕","USA",40.75,-73.98],["런던","GBR",51.5,-0.12],["이스탄불","TUR",41.11,29.01],["리야드","SAU",24.64,46.77],["케이프타운","ZAF",-33.92,18.43],["모스크바","RUS",55.75,37.61],["멕시코시티","MEX",19.44,-99.13],["라고스","NGA",6.45,3.39],["로마","ITA",41.9,12.48],["베이징시","CHN",39.93,116.39],["나이로비","KEN",-1.28,36.81],["자카르타","IDN",-6.17,106.83],["보고타","COL",4.6,-74.09],["카이로","EGY",30.05,31.25],["상하이시","CHN",31.22,121.43],["도쿄도","JPN",35.69,139.75],["뭄바이","IND",19.02,72.86],["파리","FRA",48.87,2.33],["산티아고","CHL",-33.45,-70.67],["콜카타","IND",22.5,88.32],["리우데자네이루","BRA",-22.92,-43.23],["상파울루","BRA",-23.56,-46.63],["시드니","AUS",-33.92,151.18],["싱가포르","SGP",1.29,103.85],["홍콩","HKG",22.31,114.18],["마누카우 시","NZL",-37.0,174.88],["웰링턴","NZL",-41.3,174.78],["크라이스트처치","NZL",-43.54,172.63],["오클랜드","NZL",-36.85,174.76],["아마라바티","IND",16.53,80.52]];
 
+Object.assign(GEO_CO, { TWN: "대만", CHN: "중국", PRK: "북한", AUS: "호주", HKG: "홍콩", MAC: "마카오", SGP: "싱가포르", BHR: "바레인", MUS: "모리셔스" });   /* 흔히 쓰는 이름으로 */
 /* ══════════ 찍은 곳 이름 (인터넷 없이) — 위도·경도 → "부산 해운대구" / "일본 오사카시" ══════════
    우리나라: 시·군·구 경계(간략)에 들어가는지 확인 → 경계 근처 바다 등은 가장 가까운 시·군·구(15km 안).
    해외: 가장 가까운 큰 도시(인구 25만 이상, 300km 안). 경계를 간략히 해서 경계선 근처는 옆 동네로 나올 수 있음. */
@@ -1486,22 +1606,34 @@ function geoIndex() {
 function inPoly(x, y, pts) { let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
 const geoKm = (la1, lo1, la2, lo2) => { const r = Math.PI / 180, x = (lo2 - lo1) * r * Math.cos((la1 + la2) / 2 * r), y = (la2 - la1) * r; return Math.sqrt(x * x + y * y) * 6371; };
 const GEO_MEMO = new Map();
+/* 점에서 시·군·구 경계선까지 거리(km) */
+function edgeKm(lat, lon, g) { const kx = 111.32 * Math.cos(lat * Math.PI / 180), ky = 110.95; let b = 1e9;
+  for (const pg of g.polys) for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) { const ax = (pg[j][0] - lon) * kx, ay = (pg[j][1] - lat) * ky, dx = (pg[i][0] - lon) * kx - ax, dy = (pg[i][1] - lat) * ky - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0, d = Math.hypot(ax + t * dx, ay + t * dy); if (d < b) b = d; }
+  return b; }
+/* 휴전선 북쪽(육지): 우리나라 경계 밖인데 같은 경도에서 우리 땅 맨 위보다 북쪽 */
+function northOf(lat, lon, ix) { if (lon < 125.2) return lat > 38.03; if (lon < 125.95) return lat > 37.72; if (lon < 126.3) return lat > 37.85;   /* 서해 쪽은 백령 · 연평 · 교동보다 북쪽의 육지와 앞바다 */
+  if (lon > 128.42 || lat < 37.7) return false; let top = -1;
+  for (const g of ix) if (lon >= g.bb[0] && lon <= g.bb[2]) for (const pg of g.polys) for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) { const [xi, yi] = pg[i], [xj, yj] = pg[j]; if ((xi > lon) !== (xj > lon)) { const y = yi + (lon - xi) * (yj - yi) / (xj - xi); if (y > top) top = y; } }
+  return top > 0 && lat > top; }
 function placeOf(lat, lon) {
   if (lat == null || lon == null || !isFinite(lat) || !isFinite(lon) || (lat === 0 && lon === 0)) return null;
   const mk = lat.toFixed(3) + "," + lon.toFixed(3); if (GEO_MEMO.has(mk)) return GEO_MEMO.get(mk);
   let r = null;
   if (lat > 32.8 && lat < 38.9 && lon > 124 && lon < 132) {
-    const ix = geoIndex(); let hit = ix.find(g => lon >= g.bb[0] && lon <= g.bb[2] && lat >= g.bb[1] && lat <= g.bb[3] && g.polys.some(pg => inPoly(lon, lat, pg)));
-    if (!hit) { let best = 1e9; for (const g of ix) { let d = 1e9; for (const pg of g.polys) for (let i = 0; i < pg.length; i += 2) { const dd = geoKm(lat, lon, pg[i][1], pg[i][0]); if (dd < d) d = dd; } if (d < best) { best = d; hit = g; } } if (best > 15) hit = null; }
-    if (!hit && geoKm(lat, lon, 37.2417, 131.8650) < 6) hit = ix.find(g => g.nm === "울릉군");   /* 독도: 간략 경계에 없는 작은 섬 */
-    if (hit) { const s = GEO_SIDO[hit.sd]; r = { kr: 1, l1: s[0], l2: hit.nm, full: s[1], text: s[0] === "세종" ? "세종" : s[0] + " " + hit.nm }; }
+    const ix = geoIndex(); let hit = ix.find(g => lon >= g.bb[0] && lon <= g.bb[2] && lat >= g.bb[1] && lat <= g.bb[3] && g.polys.some(pg => inPoly(lon, lat, pg))), nk = !hit && northOf(lat, lon, ix), near = false;
+    if (!hit) { let best = 1e9; for (const g of ix) { let d = 1e9; for (const pg of g.polys) for (let i = 0; i < pg.length; i += 2) { const dd = geoKm(lat, lon, pg[i][1], pg[i][0]); if (dd < d) d = dd; } if (d < best) { best = d; hit = g; } } if (best > 15) hit = null; else near = true; if (nk && (!hit || edgeKm(lat, lon, hit) > 1)) { hit = null; const c = GEO_CITY.filter(x => x[1] === "PRK").map(x => [geoKm(lat, lon, x[2], x[3]), x]).sort((a, b) => a[0] - b[0])[0]; r = { kr: 0, l1: "북한", l2: c[1][0], full: "북한", text: "북한 " + c[1][0], near: c[0] > 15 }; } }
+    if (!hit && geoKm(lat, lon, 37.2417, 131.8650) < 6) { hit = ix.find(g => g.nm === "울릉군"); near = false; }   /* 독도: 간략 경계에 없는 작은 섬 */
+    if (hit) { const s = GEO_SIDO[hit.sd]; if (!near) near = ix.some(g => g !== hit && lon > g.bb[0] - .01 && lon < g.bb[2] + .01 && lat > g.bb[1] - .01 && lat < g.bb[3] + .01 && edgeKm(lat, lon, g) <= .5);   /* 옆 동네 경계에서 500m 안 */
+      r = { near, kr: 1, l1: s[0], l2: hit.nm, full: s[1], text: s[0] === "세종" ? "세종" : s[0] + " " + hit.nm }; }
   }
   if (!r) { let best = 1e9, c = null; for (const x of GEO_CITY) { if (Math.abs(x[2] - lat) > 4) continue; const d = geoKm(lat, lon, x[2], x[3]); if (d < best) { best = d; c = x; } }
     if (!c) for (const x of GEO_CITY) { const d = geoKm(lat, lon, x[2], x[3]); if (d < best) { best = d; c = x; } }
-    if (c && best < 300) { const co = GEO_CO[c[1]] || c[1]; r = { kr: 0, l1: co, l2: c[0], full: co, text: co + " " + c[0], near: best > 40 }; }
+    if (c && best < 300) { const co = GEO_CO[c[1]] || c[1]; r = { kr: 0, l1: co, l2: c[0], full: co, text: co === c[0] ? co : co + " " + c[0], near: best > 40 }; }
     else r = { kr: 0, l1: "해외", l2: "", full: "해외", text: "해외" }; }
   if (GEO_MEMO.size > 5000) GEO_MEMO.clear(); GEO_MEMO.set(mk, r); return r;
 }
+/* 편집본: 사진 속 · 이름에 날짜가 없으면 원래 사진의 찍은 날 */
+function origDate(p) { const e = p.src === "file" ? REC.get(p) : null; if (!e || !e.od) return false; p.ts = e.od; p.src = "orig"; return true; }
 /* 사진 하나의 찍은 곳 (한 번 계산해 둠) */
 function placeP(p) { if (p.lat == null) return null; if (p._pl === undefined || p._plk !== p.lat + "," + p.lon) { p._pl = placeOf(p.lat, p.lon); p._plk = p.lat + "," + p.lon; } return p._pl; }
 
@@ -1548,7 +1680,7 @@ async function walkHandle(dh, path, out, dirs, ctl) {
   dirs.set(path, { dh, path });
   for await (const [name, hd] of dh.entries()) {
     if (ctl.stop) return;
-    if (hd.kind === "directory") { if (!SKIP_DIR.test(name)) { try { await walkHandle(hd, path ? path + "/" + name : name, out, dirs, ctl); } catch (e) { console.warn("읽을 수 없는 폴더 건너뜀", name, e); } } }
+    if (hd.kind === "directory") { if (!SKIP_DIR.test(name)) { const sp = path ? path + "/" + name : name; try { await walkHandle(hd, sp, out, dirs, ctl); } catch (e) { console.warn("읽을 수 없는 폴더 건너뜀", name, e); if (ctl.bad) ctl.bad.push(sp); } } }
     else if (IMG_RE.test(name) && name[0] !== ".") { try { out.push({ f: await hd.getFile(), fh: hd, dh, dir: path }); ctl.tick(out.length); } catch (e) {} }
   }
 }
@@ -1567,13 +1699,15 @@ function placeHas(p, q) { const pl = placeP(p); if (!pl) return false; return (p
 const DB = { open() { if (this._db) return Promise.resolve(this._db); return new Promise((res, rej) => { const r = indexedDB.open("bj-photo", 2); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains("h")) d.createObjectStore("h"); if (!d.objectStoreNames.contains("t")) d.createObjectStore("t"); }; r.onsuccess = () => { this._db = r.result; res(r.result); }; r.onerror = () => rej(r.error); }); },
   async put(v) { try { const db = await this.open(); db.transaction("h", "readwrite").objectStore("h").put(v, "last"); } catch (e) {} },
   async get(k = "last") { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction("h").objectStore("h").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } },
-  async set(k, v) { try { const db = await this.open(); db.transaction("h", "readwrite").objectStore("h").put(v, k); } catch (e) {} } };
+  async upd(k, fn) { try { const db = await this.open(); return await new Promise(res => { const t = db.transaction("h", "readwrite"), S = t.objectStore("h"), q = S.get(k); let bad = 0; q.onsuccess = () => { try { const v = fn(q.result || null); if (v) S.put(v, k); } catch (e) { bad = 1; console.warn(e); t.abort(); } }; t.oncomplete = () => res(true); t.onerror = t.onabort = () => { console.warn("브라우저 저장 실패", k, t.error); res(false); }; }); } catch (e) { console.warn("브라우저 저장 실패", k, e); return false; } },
+  /* 다 적힌 뒤 true, 못 적으면(저장 공간 없음 등) false */
+  async set(k, v) { try { const db = await this.open(); return await new Promise(res => { const t = db.transaction("h", "readwrite"); t.objectStore("h").put(v, k); t.oncomplete = () => res(true); t.onerror = t.onabort = () => { console.warn("브라우저 저장 실패", k, t.error); res(false); }; }); } catch (e) { console.warn("브라우저 저장 실패", k, e); return false; } } };
 /* 다시 열 때 바로 뜨게: 사진 정보 · 작은 그림을 이 브라우저에 보관(모음에 넣은 폴더마다) */
 const CACHE = {
   async get(id) { return id ? DB.get("c:" + id) : null; },
-  async save(id, photos, dirs) { if (!id) return; const KEEP = ["dir", "name", "size", "mt", "t", "vid", "ts", "src", "w", "hh", "w0", "h0", "lat", "lon", "cam", "kind", "dur", "ex", "tr", "brand", "tags", "noTime", "xdt", "xday"];
+  async save(id, photos, dirs, lost, at) { if (!id) return; const KEEP = ["dir", "name", "size", "mt", "t", "vid", "ts", "src", "w", "hh", "w0", "h0", "lat", "lon", "cam", "kind", "dur", "ex", "tr", "brand", "tags", "noTime", "xdt", "xday", "nw"];
     const items = photos.map(p => { const o = {}; for (const k of KEEP) if (p[k] !== undefined) o[k] = p[k]; return o; });
-    await DB.set("c:" + id, { v: 2, at: Date.now(), dirs: [...dirs.keys()], items }); },
+    await DB.set("c:" + id, { v: 3, at, lost, dirs: [...dirs.keys()], items }); },
   async thumb(id, key) { try { const db = await DB.open(); return await new Promise(res => { const q = db.transaction("t").objectStore("t").get("t2|" + id + "|" + key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } },
   async putThumb(id, key, blob) { try { const db = await DB.open(); db.transaction("t", "readwrite").objectStore("t").put(blob, "t2|" + id + "|" + key); } catch (e) {} },
   async drop(id) { try { const db = await DB.open(); const tx = db.transaction(["h", "t"], "readwrite"); tx.objectStore("h").delete("c:" + id); tx.objectStore("t").delete(IDBKeyRange.bound(id + "|", id + "|\uffff")); tx.objectStore("t").delete(IDBKeyRange.bound("t2|" + id + "|", "t2|" + id + "|\uffff")); } catch (e) {} }
@@ -1611,15 +1745,15 @@ function GMap({ p, on, setOn, nGeo }) {
 function expStr(x) { const e = x.exp; if (!e || !isFinite(e)) return ""; return e >= 1 ? (Math.round(e * 10) / 10) + "초" : "1/" + Math.round(1 / e) + "초"; }
 function shootStr(x) { const a = []; const e = expStr(x); if (e) a.push(e); if (x.fn && isFinite(x.fn)) a.push("f/" + (Math.round(x.fn * 10) / 10)); if (x.iso) a.push("ISO " + x.iso);
   if (x.fl && isFinite(x.fl)) a.push((Math.round(x.fl * 10) / 10) + "mm" + (x.fl35 ? ` (35mm 환산 ${x.fl35}mm)` : "")); return a.join(" · "); }
-const SRC_LABEL = { exif: "사진 속 정보", name: "파일 이름에서", file: "파일 수정한 날" };
+const SRC_LABEL = { exif: "사진 속 정보", name: "파일 이름에서", file: "파일 수정한 날", orig: "원래 사진에서" };
 const MAPS = [["google", "구글 지도", "#1a73e8", "#fff", p => `https://www.google.com/maps?q=${p.lat.toFixed(6)},${p.lon.toFixed(6)}`],
-  ["kakao", "카카오맵", "#fee500", "#3c1e1e", p => `https://map.kakao.com/link/map/${encodeURIComponent(p.name)},${p.lat.toFixed(6)},${p.lon.toFixed(6)}`],
+  ["kakao", "카카오맵", "#fee500", "#3c1e1e", p => `https://map.kakao.com/link/map/${encodeURIComponent("사진 위치")},${p.lat.toFixed(6)},${p.lon.toFixed(6)}`],
   ["naver", "네이버 지도", "#03c75a", "#fff", p => `https://map.naver.com/p/search/${p.lat.toFixed(6)},${p.lon.toFixed(6)}`]];
 /* 지도: 화면의 70% 크기 새 창(가운데) · 막히면 보통 새 탭 */
 function openMap(u) { const S = window.screen, aw = S.availWidth || 1280, ah = S.availHeight || 800, w = Math.round(aw * .7), h = Math.round(ah * .7);
   const l = Math.round((S.availLeft || 0) + (aw - w) / 2), t = Math.round((S.availTop || 0) + (ah - h) / 2);
   try { window.open(u, "_blank", `popup,width=${w},height=${h},left=${l},top=${t},noopener`); return true; } catch (e) { return false; } }
-const SRC_NOTE = { name: "파일 이름 기준", file: "사진 속 날짜 없음 · 파일 날짜" };
+const SRC_NOTE = { orig: "편집하기 전 원래 사진 기준", name: "파일 이름 기준", file: "사진 속 날짜 없음 · 파일 날짜" };
 /* 해상도 · 크기 한 줄 (사진 바로 아래) */
 const VCODEC = { avc1: "H.264", avc3: "H.264", hvc1: "HEVC(H.265)", hev1: "HEVC(H.265)", av01: "AV1", vp09: "VP9", mp4v: "MPEG-4", mp4a: "AAC", "ac-3": "AC-3", "ec-3": "E-AC-3", Opus: "Opus", alac: "ALAC", samr: "AMR", sowt: "PCM", lpcm: "PCM" };
 function vidStr(p) { const x = p.ex || {}, a = []; if (x.vc) a.push(VCODEC[x.vc] || x.vc); if (x.fps) a.push((Math.round(x.fps * 100) / 100) + "fps"); if (p.dur && p.size) a.push((p.size * 8 / p.dur / 1e6).toFixed(1) + "Mbps"); return a.join(" · "); }
@@ -1744,7 +1878,7 @@ function Viewer({ list, idx, setIdx, onClose, mapOn, setMapOn, onEdit }) {
       <button class="vw-x" onClick=${onClose} aria-label="닫기">${I("x", 22)}</button></div>
     <div class="vw-main">
       <div class=${"vw-stage" + (p.vid || bad || !p.f ? "" : " zsw")}>
-        ${!p.f ? html`<div class="vw-bad">${I("clock", 36)}<b>폴더를 확인하는 중이에요</b><span>잠시 후 열려요.</span></div>` : bad ? html`<div class="vw-bad">${I("photo", 40)}<b>이 브라우저는 ${TYPE_LABEL[p.t]} ${p.vid ? "동영상을 재생하지" : "사진을 화면에 보여 주지"} 못해요</b><span>${p.vid ? "코덱 · 해상도 · 찍은 날 같은 세부 정보는 정보 버튼(ⓘ)으로 볼 수 있어요. (아이폰 HEVC 동영상은 컴퓨터에 따라 재생이 안 될 수 있어요)" : "찍은 날 · 위치 정보는 정보 버튼(ⓘ)으로 볼 수 있어요. (아이폰 HEIC는 사파리에서 보입니다)"}</span></div>`
+        ${!p.f ? html`<div class="vw-bad">${I("clock", 36)}<b>${p.gone ? "폴더를 찾을 수 없어요" : "폴더를 확인하는 중이에요"}</b><span>${p.gone ? "이름을 바꿨거나 옮겼다면 왼쪽 「폴더」에서 「다시 연결」을 눌러 주세요." : "잠시 후 열려요."}</span></div>` : bad ? html`<div class="vw-bad">${I("photo", 40)}<b>이 브라우저는 ${TYPE_LABEL[p.t]} ${p.vid ? "동영상을 재생하지" : "사진을 화면에 보여 주지"} 못해요</b><span>${p.vid ? "코덱 · 해상도 · 찍은 날 같은 세부 정보는 정보 버튼(ⓘ)으로 볼 수 있어요. (아이폰 HEVC 동영상은 컴퓨터에 따라 재생이 안 될 수 있어요)" : "찍은 날 · 위치 정보는 정보 버튼(ⓘ)으로 볼 수 있어요. (HEIC는 JPG로 바꾸면 여기서도 보여요)"}</span></div>`
           : url ? (p.vid ? html`<video key=${url} src=${url} controls controlsList="nodownload noremoteplayback" disablePictureInPicture autoplay playsinline onClick=${e => e.stopPropagation()} onError=${() => setBad(true)}></video>` : html`<${ZoomStage} key=${url} p=${p} url=${url} thumb=${p.th} onBad=${() => setBad(true)} />`) : null}
         <button class="vw-nav l" disabled=${idx === 0} onClick=${e => { e.stopPropagation(); setIdx(idx - 1); }} aria-label="이전 사진">${I("chevL", 30)}</button>
         <button class="vw-nav r" disabled=${idx >= list.length - 1} onClick=${e => { e.stopPropagation(); setIdx(idx + 1); }} aria-label="다음 사진">${I("chevR", 30)}</button>
@@ -1767,7 +1901,7 @@ function Single({ list, idx, setIdx, onOpen, pinned, onPin, onEdit }) {
   for (let i = a; i < b; i++) { TH.vis.add(list[i].id); wantThumb(list[i]); }
   return html`<div class="sg">
     <div class="sg-stage" onDblClick=${() => onOpen(p.id)}>
-      ${!p.f ? html`<div class="vw-bad lt">${I("clock", 36)}<b>폴더를 확인하는 중이에요</b><span>잠시 후 열려요.</span></div>` : bad ? html`<div class="vw-bad lt">${I("photo", 40)}<b>이 브라우저는 ${TYPE_LABEL[p.t]} ${p.vid ? "동영상을 재생하지" : "사진을 보여 주지"} 못해요</b><span>정보 · 위치는 ⓘ 버튼으로 볼 수 있어요.</span></div>`
+      ${!p.f ? html`<div class="vw-bad lt">${I("clock", 36)}<b>${p.gone ? "폴더를 찾을 수 없어요" : "폴더를 확인하는 중이에요"}</b><span>${p.gone ? "이름을 바꿨거나 옮겼다면 왼쪽 「폴더」에서 「다시 연결」을 눌러 주세요." : "잠시 후 열려요."}</span></div>` : bad ? html`<div class="vw-bad lt">${I("photo", 40)}<b>이 브라우저는 ${TYPE_LABEL[p.t]} ${p.vid ? "동영상을 재생하지" : "사진을 보여 주지"} 못해요</b><span>정보 · 위치는 ⓘ 버튼으로 볼 수 있어요.</span></div>`
         : url ? (p.vid ? html`<video key=${url} src=${url} controls controlsList="nodownload noremoteplayback" disablePictureInPicture playsinline onError=${() => setBad(true)}></video>` : html`<img src=${url} alt=${p.name} onError=${() => setBad(true)} />`) : null}
       <div class="sg-tools"><span class="sg-n k">${num(idx + 1)} / ${num(list.length)}</span>
         ${onEdit ? html`<button class="sg-b" onClick=${() => onEdit([p])} title="이미지 편집기로 편집" aria-label="이미지 편집기로 편집">${I("wand", 19)}</button>` : null}
@@ -1830,7 +1964,7 @@ function Gallery({ list, dirs, view, size, focusId, sel, onClick, onCheck, onOpe
         if (G) return html`<button key=${p.id} class=${"cell" + (on ? " on" : "") + (f ? " f" : "")} style=${{ top: head + r * rowH + "px", left: PADX + c * (cw + GAP) + "px", width: cw + "px", height: cw + CAP + "px" }}
             onClick=${e => onClick(p.id, e)} onDblClick=${() => onOpen(p.id)} title=${p.name} onMouseEnter=${p.vid ? () => setHov(p.id) : null} onMouseLeave=${p.vid ? () => setHov(null) : null}>
           <span class="im" style=${{ height: (TL ? cw : cw - 12) + "px" }}><${Thumb} p=${p} />${p.vid && hov === p.id ? html`<${HoverVid} p=${p} />` : null}${p.lat != null ? html`<i class="gp" title="위치 있음">${I("pin", 13)}</i>` : null}${favOf(p) ? html`<i class="gs" title="별표">${I("star", 13)}</i>` : null}${chk(p)}</span>
-          ${TL ? null : html`<span class="nm">${p.name}</span><span class="dt k">${p.ts ? fmtTs(p, 1) : "날짜 없음"}</span>`}</button>`;
+          ${TL ? null : html`<span class="nm">${p.name}</span><span class="dt k">${p.ts ? fmtTs(p, 1) : "날짜 없음"}${p.src !== "exif" && p.ts ? html`<i title=${SRC_LABEL[p.src]}>*</i>` : null}</span>`}</button>`;
         return html`<button key=${p.id} class=${"row" + (on ? " on" : "") + (f ? " f" : "")} style=${{ top: head + r * rowH + "px" }} onClick=${e => onClick(p.id, e)} onDblClick=${() => onOpen(p.id)}>
           <span class="c-ck">${chk(p)}</span>
           <span class="c-name"><span class="im"><${Thumb} p=${p} /></span><span class="t">${p.name}</span>${favOf(p) ? html`<i class="np st">${I("star", 13)}</i>` : null}</span>
@@ -1928,7 +2062,7 @@ function FilterPop({ f, setF, facets, onClose, clear, n }) {
       ${grp("place", "pin", "장소", [f.pl2 || f.pl1, f.gps === "y" ? "위치 있음" : f.gps === "n" ? "위치 없음" : ""].filter(Boolean).join(" · "), html`
         <label class="f">위치 정보</label>
         <div class="seg">${[["all", "전체"], ["y", "있음"], ["n", "없음"]].map(([v, t]) => html`<button class=${f.gps === v ? "on" : ""} onClick=${() => up("gps", v)}>${t}</button>`)}</div>
-        ${facets.pls.length ? html`<label class="f">찍은 곳 <span class="muted">위치 정보로 계산 · 인터넷 없이</span></label>
+        ${facets.pls.length ? html`<label class="f">찍은 곳 <span class="muted">위치 정보로 계산 · 인터넷 없이 · 경계 근처는 옆 동네로 나올 수 있어요</span></label>
           <div class="chips">${facets.pls.map(([k, o]) => html`<button class=${"chip" + (f.pl1 === k ? " on" : "")} onClick=${() => setF({ ...f, pl1: f.pl1 === k ? "" : k, pl2: "" })}>${k} <span class="k">${num(o.n)}</span></button>`)}</div>
           ${f.pl1 && facets.pls.find(([k]) => k === f.pl1) ? html`<div class="chips sub">${Object.entries(facets.pls.find(([k]) => k === f.pl1)[1].sub).sort((a, b) => b[1] - a[1]).map(([k, n]) => html`<button class=${"chip" + (f.pl2 === k ? " on" : "")} onClick=${() => up("pl2", f.pl2 === k ? "" : k)}>${k} <span class="k">${num(n)}</span></button>`)}</div>` : null}` : null}`)}
       ${facets.tags.length ? grp("tag", "tag", "태그", f.tag, html`<div class="chips">${facets.tags.map(([t, n]) => html`<button class=${"chip" + (f.tag === t ? " on" : "")} onClick=${() => up("tag", f.tag === t ? "" : t)}>${t} <span class="k">${num(n)}</span></button>`)}</div>`) : null}
@@ -1971,12 +2105,12 @@ async function permOf(h, mode = "read") { try { return await h.queryPermission({
 async function askPerm(h, mode = "read") { try { let p = await h.queryPermission({ mode }); if (p !== "granted") p = await h.requestPermission({ mode }); return p === "granted"; } catch (e) { return false; } }
 /* 모음에 넣은 폴더의 손잡이는 이 브라우저(IndexedDB)에만 — 기록 파일에는 이름만 */
 async function srcHandles() { return (await DB.get("srcH")) || {}; }
-async function srcHandleSet(id, h) { const m = await srcHandles(); if (h) m[id] = h; else delete m[id]; await DB.set("srcH", m); }
+async function srcHandleSet(id, h) { return REC.lock(async () => { const m = await srcHandles(); if (h) m[id] = h; else delete m[id]; await DB.set("srcH", m); }); }
 
 const VHS = [];   /* 뒤로 가기용 보기 기록(11-01) */
 function App() {
   const PH = useRef([]), SRC = useRef(new Map());
-  const [phase, setPhase] = useState("boot"), [ver, setVer] = useState(0), [tick, setTick] = useState(0), [recPerm, setRecPerm] = useState("none"), [recMode, setRecMode] = useState(null);
+  const [recFail, setRecFail] = useState(false), [phase, setPhase] = useState("boot"), [ver, setVer] = useState(0), [tick, setTick] = useState(0), [recPerm, setRecPerm] = useState("none"), [recMode, setRecMode] = useState(null);
   const [vs, setVs0] = useState({ k: "all" }), [sub, setSub] = useState(LS.get("sub", true)), [open, setOpen] = useState(new Set()), [day, setDay] = useState(null), [more, setMore] = useState({});
   const [q, setQ] = useState(""), [qq, setQQ] = useState(""), [f, setF] = useState(F0()), [tagEd, setTagEd] = useState(null), [fOpen, setFOpen] = useState(false), [eOpen, setEOpen] = useState(null);
   const [sort, setSort] = useState(LS.get("sort", { k: "ts", d: -1 })), [mode, setMode] = useState(LS.get("mode", "thumb")), [detail, setDetail] = useState(LS.get("detail", false)), [size, setSize] = useState(LS.get("size", 170));
@@ -1996,25 +2130,42 @@ function App() {
     if (!back) { const c = VSR.current; if (c && JSON.stringify(c) !== JSON.stringify(v)) { VHS.push(c); if (VHS.length > 60) VHS.shift(); } }
     setVs0(v); setSel(new Set()); setFocusId(null); setDay(null); setViewer(false); };
   const bump = () => setVer(v => v + 1);
-  REC.onPerm = () => setRecPerm(REC.perm);
+  REC.onPerm = () => { setRecPerm(REC.perm); setRecFail(REC.fail); };
+  REC.onOld = () => flash("예전 판 사진 뷰어가 이 기록을 고쳤어요. 고친 것은 받아 두었어요. 열려 있는 예전 창은 새로 고치고, 내려받은 판은 새로 받아 주세요.");
+  REC.onBad = nm => flash(nm ? `기록 파일을 읽지 못해 「${nm}」으로 따로 남겨 두고, 이 브라우저에 있던 기록으로 다시 적었어요.` : "기록 파일이 비어 있어 이 브라우저에 있던 기록으로 다시 적었어요.");
+  /* 다른 창 · 다른 PC의 기록을 합친 뒤: 모음 폴더 목록을 맞추고 다시 그림 */
+  REC.onMerge = () => { if (phase === "boot") return; syncSources(); };
+  async function syncSources() {
+    const ids = new Set(REC.d.sources.map(x => x.id));
+    for (const S of [...SRC.current.values()]) { if (S.ed || S.temp) continue;
+      if (ids.has(S.id)) { const x = REC.d.sources.find(y => y.id === S.id); S.name = x.name; continue; }
+      if (!REC.d.goneS[S.id]) continue;
+      const to = REC.d.goneS[S.id].to; if (S.h && to && /^[^/]+\/$/.test(to)) { const id = to.slice(0, -1), hs = await srcHandles(); if (ids.has(id) && !hs[id]) { await srcHandleSet(id, S.h); SRC.current.delete(id); } }
+      dropSource(S); }
+    await loadSources(); if (phase === "empty" && [...SRC.current.values()].some(x => !x.ed)) setPhase("ready"); bump(); }
+  function dropSource(S) { for (const p of PH.current) if (p.sid === S.id && p.th) URL.revokeObjectURL(p.th);
+    PH.current = PH.current.filter(p => p.sid !== S.id); SRC.current.delete(S.id); QUE.current.list = QUE.current.list.filter(x => x !== S); if (VSR.current.sid === S.id) setVs({ k: "all" }); }
+  /* 모음 폴더 하나를 다른 모음 폴더의 자리(rel)로 합침 — 태그는 두 쪽을 모두 남김 */
+  async function absorb(S, id, rel) { const P = REC.d.photos, pre = S.id + "/", to = id + "/" + (rel ? rel + "/" : "");
+    for (const k of Object.keys(P)) if (k.startsWith(pre)) { const nk = to + k.slice(pre.length), a = P[nk], b = P[k]; const e = a ? { ...b, ...a, t: [...new Set([...a.t, ...b.t])] } : { ...b }; if (b.s) e.s = 1; if (!a) { e.m = b.m; e.n = b.n; delete P[k]; P[nk] = e; delete REC.d.gone[nk]; continue; } delete P[k]; REC.put(nk, e); }
+    for (const k in P) if (P[k].o && P[k].o.startsWith(pre)) P[k].o = to + P[k].o.slice(pre.length);
+    REC.d.sources = REC.d.sources.filter(x => x.id !== S.id); REC.d.goneS[S.id] = { m: Date.now(), to }; dropSource(S); await srcHandleSet(S.id, null); CACHE.drop(S.id); }
 
   /* ══════════ 시작: 기록 → 모음 폴더 ══════════ */
   useEffect(() => { (async () => {
-    const o = await DB.get("rec"); if (o) REC.use(o);
+    REC.listen(); await REC.load();
     REC.mode = await DB.get("recmode"); REC.dir = await DB.get("recdir"); setRecMode(REC.mode);
-    if (REC.mode === "folder" && REC.dir) { REC.perm = await permOf(REC.dir, "readwrite"); if (REC.perm === "granted") await recFromFolder(); setRecPerm(REC.perm); }
+    if (REC.mode === "folder" && REC.dir) { REC.perm = await permOf(REC.dir, "readwrite"); if (REC.perm === "granted") await REC.save(); setRecPerm(REC.perm); }
     await loadSources();
     setPhase(REC.mode == null ? "setup" : SRC.current.size ? "ready" : "empty");
   })(); }, []);
-  async function recFromFolder() { const fo = await REC.readFile(REC.dir);
-    if (fo && (fo.at || 0) > (REC.d.at || 0)) { REC.use(fo); await DB.set("rec", REC.d); } else await REC.save(); }
   async function loadSources() {
     const hs = await srcHandles();
     for (const s of REC.d.sources) { if (SRC.current.has(s.id)) continue; const h = hs[s.id] || null;
-      SRC.current.set(s.id, { id: s.id, name: s.name, h, perm: h ? await permOf(h) : "missing", dirs: new Map(), n: 0 }); }
+      SRC.current.set(s.id, { id: s.id, name: s.name, h, perm: h ? await permOf(h) : "missing", dirs: new Map(), n: 0, fresh: true }); }
     await edSource(false);
-    for (const S of SRC.current.values()) if (S.perm === "granted") queueScan(S);
-    bump();
+    for (const S of SRC.current.values()) if (S.perm === "granted" && (S.fresh || S.ed)) { S.fresh = false; queueScan(S); }
+    await edLinks(); bump();
   }
   /* 편집본(기록 폴더 안 「편집본」): 이미지 편집기로 고친 사진 — 모음에 저절로 보임 */
   async function edSource(make) {
@@ -2026,33 +2177,47 @@ function App() {
   }
   /* ══════════ 폴더 읽기 (차례로, 한 번에 하나) ══════════ */
   const QUE = useRef({ list: [], run: false, stop: false });
-  function queueScan(S) { const Q = QUE.current; if (!Q.list.includes(S)) Q.list.push(S); if (!Q.run) runQueue(); }
-  async function runQueue() { const Q = QUE.current; Q.run = true; let fixed = 0;
-    while (Q.list.length) { const S = Q.list.shift(); try { fixed += await scanSource(S); } catch (e) { console.warn("폴더 읽기 실패", S.name, e); } }
+  function queueScan(S) { const Q = QUE.current; if (!S.h) return; if (!Q.list.includes(S)) Q.list.push(S); if (!Q.run) runQueue(); }
+  async function runQueue() { const Q = QUE.current; Q.run = true; const lostS = [];
+    while (Q.list.length) { const S = Q.list.shift(), was = S.perm; try { await scanSource(S); if (S.perm === "gone" && was !== "gone") lostS.push(S.name); } catch (e) { console.warn("폴더 읽기 실패", S.name, e); } }
+    /* 폴더를 모두 읽은 뒤 한 번에 — 모음 폴더 사이로 옮긴 사진도 찾음 */
+    const ok = new Set(), seen = new Map(); for (const S of SRC.current.values()) if (S.ok && !S.temp) { ok.add(S.id); for (const k in S.lost) seen.set(S.id + "/" + k, S.lost[k]); }
+    const fixed = recRematch(ok, PH.current.filter(p => ok.has(p.sid)), seen);
+    if ([...SRC.current.values()].every(S => S.ok || S.temp)) { const ch = new Set(); for (const p of PH.current) if (p.nw === 1) { delete p.nw; ch.add(p.sid); }
+      for (const S of SRC.current.values()) if (ch.has(S.id) && !S.temp) CACHE.save(S.id, PH.current.filter(p => p.sid === S.id), S.dirs, S.lost || {}, S.seenAt || 0); }
     Q.run = false; setChecking(null); bump();
-    if (fixed) flash(`이름이나 자리가 바뀐 사진 ${num(fixed)}장을 찾아 태그 · 즐겨찾기를 이어 붙였어요.`); }
+    if (lostS.length) flash(`${lostS.map(n => "「" + n + "」").join(" · ")} 폴더를 찾을 수 없어요. 이름을 바꿨거나 옮겼다면 왼쪽 「폴더」에서 「다시 연결」을 눌러 주세요.`);
+    else if (fixed) flash(`이름이나 자리가 바뀐 사진 ${num(fixed)}장을 찾아 태그 · 즐겨찾기를 이어 붙였어요.`); }
   function newEntry(r, S) { return { id: ++PID, f: r.f, name: r.f.name, dir: r.dir, sid: S.id, rid: S.id, root: S.name, t: typeOf(r.f.name), vid: VID_RE.test(r.f.name), size: r.f.size, mt: r.f.lastModified, ts: r.f.lastModified, src: "file", key: (r.f.name + " " + S.name + " " + r.dir).toLowerCase(), kind: "etc" }; }
   async function scanSource(S) {
     const mine = () => PH.current.filter(p => p.sid === S.id), others = () => PH.current.filter(p => p.sid !== S.id);
     if (!S.loaded) { const cache = await CACHE.get(S.id);
-      if (cache && cache.items && cache.items.length) { PH.current = [...others(), ...cache.items.map(o => ({ ...o, id: ++PID, f: null, sid: S.id, rid: S.id, root: S.name, rd: 1, key: (o.name + " " + S.name + " " + o.dir + " " + (o.cam || "") + " " + ((o.ex && o.ex.lens) || "")).toLowerCase() }))];
-        S.dirs = new Map(cache.dirs.map(k => [k, { path: k }])); S.n = cache.items.length; bump(); } }
-    const c = { stop: false, last: 0, tick(n) { const t = performance.now(); if (t - c.last > 200) { c.last = t; setChecking({ name: S.name, st: "walk", n }); } } };
+      if (cache && cache.items && cache.items.length) { PH.current = [...others(), ...cache.items.map(o => ({ ...o, id: ++PID, f: null, sid: S.id, rid: S.id, root: S.name, rd: 1, nw: cache.v >= 3 ? o.nw : 1, key: (o.name + " " + S.name + " " + o.dir + " " + (o.cam || "") + " " + ((o.ex && o.ex.lens) || "")).toLowerCase() }))];
+        S.dirs = new Map(cache.dirs.map(k => [k, { path: k }])); S.n = cache.items.length; bump(); }
+      if (cache) { S.known = true; S.seenAt = cache.at || 0; S.lost = cache.lost || {}; } }
+    const t0 = Date.now(), c = { stop: false, last: 0, bad: [], tick(n) { const t = performance.now(); if (t - c.last > 200) { c.last = t; setChecking({ name: S.name, st: "walk", n }); } } };
     setChecking({ name: S.name, st: "walk", n: 0 });
     const raw = [], dirs = new Map();
-    try { await walkHandle(S.h, "", raw, dirs, c); } catch (e) { console.warn(e); S.perm = await permOf(S.h); if (S.perm !== "granted") { bump(); return 0; } }
+    try { await walkHandle(S.h, "", raw, dirs, c); if (c.bad.length) for await (const x of S.h.entries()) break; }   /* 읽는 사이에 디스크가 빠졌는지 한 번 더 */
+    catch (e) { console.warn("폴더를 읽지 못함", S.name, e); S.ok = false; const q = await permOf(S.h);
+      /* 허락은 그대로인데 못 읽음 = 이름을 바꿨거나 옮겼거나 디스크가 빠짐 → 사진 목록 · 저장해 둔 목록을 비우지 않음 */
+      S.perm = q !== "granted" ? q : "gone"; if (S.perm === "gone") for (const p of mine()) { p.f = null; p.gone = 1; }
+      if (S.ed) dropSource(S); bump(); return; }
+    S.perm = "granted"; const inBad = d => c.bad.some(b => d === b || d.startsWith(b + "/"));
     const by = new Map(mine().map(p => [p.dir + "/" + p.name, p])), keep = [], fresh = [];
     for (const r of raw) { const k = r.dir + "/" + r.f.name, p = by.get(k);
-      if (p && p.size === r.f.size && p.mt === r.f.lastModified) { p.f = r.f; p.thMiss = false; by.delete(k); keep.push(p); }
-      else { if (p) { by.delete(k); if (p.th) URL.revokeObjectURL(p.th); } const n = newEntry(r, S); n.noCache = !!p; fresh.push(n); } }
-    for (const p of by.values()) if (p.th) URL.revokeObjectURL(p.th);
+      if (p && p.size === r.f.size && p.mt === r.f.lastModified) { p.f = r.f; p.thMiss = false; delete p.gone; by.delete(k); keep.push(p); }
+      else { if (p) { by.delete(k); if (p.th) URL.revokeObjectURL(p.th); } const n = newEntry(r, S); n.noCache = !!p; n.nw = p ? p.nw : S.known ? t0 : 1; fresh.push(n); } }
+    const lost = {}; for (const k in S.lost || {}) if (REC.d.photos[S.id + "/" + k]) lost[k] = S.lost[k];
+    for (const [k, p] of by) { if (inBad(p.dir)) { p.f = null; keep.push(p); continue; } lost[p.dir ? k : p.name] = S.seenAt || 0; if (p.th) URL.revokeObjectURL(p.th); }
+    for (const p of [...keep, ...fresh]) delete lost[p.dir ? p.dir + "/" + p.name : p.name];
     PH.current = [...others(), ...keep, ...fresh]; S.dirs = dirs; S.n = keep.length + fresh.length; S.loaded = true; bump();
     if (fresh.length) { let done = 0, k = 0; setChecking({ name: S.name, st: "read", n: 0, total: fresh.length });
       const w = async () => { while (k < fresh.length) { await readMeta(fresh[k++]); done++; const t = performance.now(); if (t - c.last > 200) { c.last = t; setChecking({ name: S.name, st: "read", n: done, total: fresh.length }); } } };
       await Promise.all(Array.from({ length: 6 }, w)); }
-    const fixed = recRematch(S.id, PH.current.filter(p => p.sid === S.id));
-    CACHE.save(S.id, PH.current.filter(p => p.sid === S.id), dirs); bump();
-    return fixed;
+    for (const p of PH.current) if (p.sid === S.id) origDate(p);
+    S.ok = true; S.known = true; S.seenAt = t0; S.lost = lost;
+    CACHE.save(S.id, PH.current.filter(p => p.sid === S.id), dirs, lost, t0); bump();
   }
   /* ══════════ 모음에 폴더 넣기 · 빼기 ══════════ */
   async function pickFolder() {
@@ -2064,40 +2229,52 @@ function App() {
     for (const S of SRC.current.values()) { if (!S.h || S.temp) continue;
       try { if (await S.h.isSameEntry(h)) { flash(`「${h.name}」${jo(h.name, "은", "는")} 이미 모음에 있어요.`); setVs({ k: "dir", sid: S.id, path: "" }); return; } } catch (e) {}
       try { const rel = await S.h.resolve(h); if (rel && rel.length) { flash(`「${h.name}」${jo(h.name, "은", "는")} 이미 모음의 「${S.name}」 안에 있어요.`); setVs({ k: "dir", sid: S.id, path: rel.join("/") }); return; } } catch (e) {} }
+    /* 못 찾는 폴더 · 다시 연결할 폴더와 사진이 많이 같으면 「옮긴 폴더인가요?」 */
+    const O = [...SRC.current.values()].filter(S => !S.ed && !S.temp && (S.perm === "gone" || !S.h)); if (O.length) { const m = await likeSource(h, O);
+      if (m) { const v = await askP({ title: `옮긴 폴더인가요? — 「${m.S.name}」`, icon: "folder", text: `「${m.S.name}」에 있던 사진 ${num(m.total)}장 가운데 ${num(m.n)}장이 「${h.name}」에 그대로 있어요. 이어 붙이면 태그 · 즐겨찾기가 그대로 보여요.`, buttons: [["따로 열기", "new", "sub"], ["이어 붙이기", "ok", "p"]] });
+        if (!v) return; if (v === "ok") return attach(m.S, h); } }
     const inner = []; for (const S of SRC.current.values()) { if (!S.h || S.temp || S.ed) continue; try { const rel = await h.resolve(S.h); if (rel && rel.length) inner.push([S, rel.join("/")]); } catch (e) {} }
     const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    REC.d.sources.push({ id, name: h.name, at: Date.now() }); await srcHandleSet(id, h);
-    for (const [S, rel] of inner) {   /* 새로 넣은 폴더 안에 있던 모음 폴더 → 하나로 (태그 · 즐겨찾기는 자리만 옮김) */
-      const P = REC.d.photos, pre = S.id + "/"; for (const k of Object.keys(P)) if (k.startsWith(pre)) { P[id + "/" + rel + "/" + k.slice(pre.length)] = P[k]; delete P[k]; }
-      REC.d.sources = REC.d.sources.filter(x => x.id !== S.id); await srcHandleSet(S.id, null); CACHE.drop(S.id);
-      for (const p of PH.current) if (p.sid === S.id && p.th) URL.revokeObjectURL(p.th); PH.current = PH.current.filter(p => p.sid !== S.id); SRC.current.delete(S.id); }
-    REC.touch();
-    const S = { id, name: h.name, h, perm: "granted", dirs: new Map(), n: 0 }; SRC.current.set(id, S);
+    { const t = Date.now(); REC.d.sources.push({ id, name: h.name, at: t, m: t }); } await srcHandleSet(id, h);
+    for (const [S, rel] of inner) await absorb(S, id, rel);   /* 새로 넣은 폴더 안에 있던 모음 폴더 → 하나로 (태그 · 즐겨찾기는 자리만 옮김) */
+    const S = { id, name: h.name, h, perm: "granted", dirs: new Map(), n: 0 }; SRC.current.set(id, S); REC.touch();
     if (SRC.current.has("ed")) { const e = SRC.current.get("ed"); try { if (await h.resolve(e.h)) { PH.current = PH.current.filter(p => p.sid !== "ed"); SRC.current.delete("ed"); } } catch (er) {} }
     setPhase("ready"); bump(); queueScan(S);
     flash(inner.length ? `「${h.name}」 폴더를 열었어요. 안에 있던 ${inner.map(x => "「" + x[0].name + "」").join(" · ")} 폴더는 하나로 합쳤어요(태그는 그대로).` : `「${h.name}」 폴더를 열었어요. 다음에 켜도 내 사진 모음에 그대로 있어요.`);
   }
+  /* 고른 폴더 h와 사진(자리 · 크기)이 절반 넘게 같은 모음 폴더 찾기 */
+  async function likeSource(h, list) { const raw = [], c = { tick(n) { if (n % 200 === 0) setChecking({ name: h.name, st: "walk", n }); } }; setChecking({ name: h.name, st: "walk", n: 0 });
+    try { await walkHandle(h, "", raw, new Map(), c); } catch (e) {} if (!QUE.current.run) setChecking(null);
+    return bestLike(new Set(raw.map(r => (r.dir ? r.dir + "/" : "") + r.f.name + "|" + r.f.size)), list); }
+  function bestLike(set, list) { let best = null;
+    for (const S of list) { const pre = S.id + "/"; let it = PH.current.filter(p => p.sid === S.id).map(p => (p.dir ? p.dir + "/" : "") + p.name + "|" + p.size);
+      if (!it.length) it = Object.keys(REC.d.photos).filter(k => k.startsWith(pre) && REC.d.photos[k].z).map(k => k.slice(pre.length) + "|" + REC.d.photos[k].z);
+      const n = it.filter(x => set.has(x)).length; if (n && n * 2 >= it.length && (!best || n > best.n)) best = { S, n, total: it.length }; }
+    return best; }
+  async function attach(S, h) {
+    for (const T of [...SRC.current.values()]) { if (T === S || !T.h || T.ed || T.temp) continue;
+      try { if (await T.h.isSameEntry(h)) { await absorb(T, S.id, ""); continue; } const up = await T.h.resolve(h); if (up && up.length) { await absorb(S, T.id, up.join("/")); REC.touch(); bump(); queueScan(T); flash(`「${h.name}」${jo(h.name, "은", "는")} 이미 모음의 「${T.name}」 안에 있어서 하나로 합쳤어요. 태그 · 즐겨찾기는 그대로예요.`); return true; }
+        const inn = await h.resolve(T.h); if (inn && inn.length) await absorb(T, S.id, inn.join("/")); } catch (e) {} }
+    S.name = h.name; S.h = h; S.perm = "granted"; const s = REC.d.sources.find(x => x.id === S.id); if (s) { s.name = h.name; s.m = Math.max(Date.now(), (s.m || 0) + 1); }
+    await srcHandleSet(S.id, h); REC.touch(); setPhase("ready"); bump(); queueScan(S); flash(`「${h.name}」 폴더를 다시 연결했어요. 태그 · 즐겨찾기가 그대로 이어져요.`); return true; }
   async function removeSource(S) {
     const pre = S.id + "/", nRec = Object.keys(REC.d.photos).filter(k => k.startsWith(pre)).length;
-    const v = await askP({ title: `「${S.name}」 모음에서 빼기`, icon: "folder", text: `사진 뷰어 목록에서만 빠져요. 사진 파일과 폴더는 그대로예요.${nRec ? ` 이 폴더 사진에 단 태그 · 즐겨찾기 기록 ${num(nRec)}개도 함께 지워요.` : ""}`, buttons: [["취소", null], ["모음에서 빼기", "ok", "p"]] });
+    const v = await askP({ title: `「${S.name}」 모음에서 빼기`, icon: "folder", text: `${S.perm === "gone" && nRec ? "폴더 이름을 바꿨거나 옮긴 것이라면 빼지 말고 먼저 「다시 연결」을 해 보세요 — 태그가 그대로 이어져요. " : ""}사진 뷰어 목록에서만 빠져요. 사진 파일과 폴더는 그대로예요.${nRec ? ` 이 폴더 사진에 단 태그 · 즐겨찾기 기록 ${num(nRec)}개도 함께 지워요.` : ""}`, buttons: [["취소", null], ["모음에서 빼기", "ok", "p"]] });
     if (!v) return;
     for (const k of Object.keys(REC.d.photos)) if (k.startsWith(pre)) delete REC.d.photos[k];
-    REC.d.sources = REC.d.sources.filter(x => x.id !== S.id); REC.touch(); await srcHandleSet(S.id, null); CACHE.drop(S.id);
-    for (const p of PH.current) if (p.sid === S.id && p.th) URL.revokeObjectURL(p.th);
-    PH.current = PH.current.filter(p => p.sid !== S.id); SRC.current.delete(S.id); QUE.current.list = QUE.current.list.filter(x => x !== S);
-    if (vs.sid === S.id) setVs({ k: "all" }); if (![...SRC.current.values()].some(x => !x.ed)) setPhase("empty"); bump();
+    REC.d.sources = REC.d.sources.filter(x => x.id !== S.id); REC.d.goneS[S.id] = { m: Date.now() }; dropSource(S); REC.touch(); await srcHandleSet(S.id, null); CACHE.drop(S.id);
+    if (![...SRC.current.values()].some(x => !x.ed)) setPhase("empty"); bump();
     flash(`「${S.name}」${jo(S.name, "을", "를")} 모음에서 뺐어요. 사진 파일은 그대로예요.`);
   }
   /* 허락이 필요한 폴더 열기 (누를 때만 물을 수 있음) */
-  async function openSource(S) { if (!S.h) return reconnect(S); if (await askPerm(S.h)) { S.perm = "granted"; bump(); queueScan(S); return true; } flash(`「${S.name}」 폴더를 볼 허락이 필요해요.`); return false; }
-  async function openAll() { for (const S of SRC.current.values()) if (S.perm !== "granted" && S.h) { if (!(await openSource(S))) break; } }
+  async function openSource(S) { if (!S.h || S.perm === "gone") return reconnect(S); if (await askPerm(S.h)) { S.perm = "granted"; bump(); queueScan(S); return true; } flash(`「${S.name}」 폴더를 볼 허락이 필요해요.`); return false; }
+  async function openAll() { for (const S of SRC.current.values()) if (S.perm !== "granted" && S.perm !== "gone" && S.h) { if (!(await openSource(S))) break; } }
   async function reconnect(S) {
     let h; try { h = await window.showDirectoryPicker({ id: "bj-photo", mode: "read" }); } catch (e) { return false; }
-    if (h.name !== S.name) { const v = await askP({ title: "폴더 이름이 달라요", icon: "folder", text: `기록의 폴더는 「${S.name}」인데 고른 폴더는 「${h.name}」이에요. 이 폴더로 이어 쓸까요? 같은 사진이면 태그 · 즐겨찾기가 그대로 붙어요.`, buttons: [["취소", null], ["이 폴더로 연결", "ok", "p"]] }); if (!v) return false;
-      S.name = h.name; const s = REC.d.sources.find(x => x.id === S.id); if (s) s.name = h.name; REC.touch(); }
-    S.h = h; S.perm = "granted"; await srcHandleSet(S.id, h); bump(); queueScan(S); flash(`「${h.name}」 폴더를 다시 연결했어요.`); return true;
+    if (h.name !== S.name) { const v = await askP({ title: "폴더 이름이 달라요", icon: "folder", text: S.perm === "gone" ? `못 찾는 폴더는 「${S.name}」, 고른 폴더는 「${h.name}」이에요. 이름을 바꿨거나 옮긴 그 폴더가 맞으면 이어 주세요. 태그 · 즐겨찾기가 그대로 붙어요.` : `기록의 폴더는 「${S.name}」인데 고른 폴더는 「${h.name}」이에요. 이 폴더로 이어 쓸까요? 같은 사진이면 태그 · 즐겨찾기가 그대로 붙어요.`, buttons: [["취소", null], ["이 폴더로 연결", "ok", "p"]] }); if (!v) return false; }
+    return attach(S, h);
   }
-  const rescanAll = () => { for (const S of SRC.current.values()) if (S.perm === "granted" && S.h) queueScan(S); };
+  const rescanAll = () => { for (const S of SRC.current.values()) if ((S.perm === "granted" || S.perm === "gone") && S.h) queueScan(S); };
   /* 크롬 · 엣지가 아닌 브라우저: 폴더 고르기 창으로 한 번 보기 (손잡이를 기억할 수 없어 다음엔 다시 골라야 함) */
   function onInput(e) { const fs = [...e.target.files]; e.target.value = ""; if (!fs.length) return;
     const nm = (fs[0].webkitRelativePath || "").split("/")[0] || "고른 사진", id = "f:" + nm, S = { id, name: nm, h: null, perm: "granted", dirs: new Map([["", { path: "" }]]), n: 0, temp: true, loaded: true };
@@ -2117,21 +2294,36 @@ function App() {
     catch (e) { if (e && e.name !== "AbortError") flash("폴더를 열지 못했어요."); return; }
     let target = h, found = null;
     try {
-      found = await REC.readFile(h);
-      if (!found) { let s2 = null; try { s2 = await h.getDirectoryHandle(REC_DIR); } catch (e) {} if (s2) { const o2 = await REC.readFile(s2); if (o2) { target = s2; found = o2; } } }
-      if (!found && h.name !== REC_DIR) target = await h.getDirectoryHandle(REC_DIR, { create: true });
+      const rd = async x => { let q = await REC.readFile(x); if (q.st === "bad") { flash("기록 파일을 한 번 더 읽어 보는 중이에요."); await new Promise(z => setTimeout(z, 1500)); q = await REC.readFile(x); } return q; }; let r = await rd(h);
+      if (r.st === "none") { let s2 = null; try { s2 = await h.getDirectoryHandle(REC_DIR); } catch (e) {} if (s2) { r = await rd(s2); if (r.st !== "none") target = s2; } }
+      if (r.st === "err") throw r.e;
+      if (r.st === "bad") {   /* 있는데 못 읽음 → 말없이 덮지 않음 */
+        const v = await askP({ title: "기록 파일을 읽지 못했어요", icon: "alert", text: `「${target.name}」 폴더에 ${REC_FILE}이 있지만 ${r.size ? "내용이 깨져서" : "비어 있어서"} 태그 · 즐겨찾기를 가져올 수 없어요. ${r.size ? "새로 시작해도 깨진 파일은 「사진뷰어_못읽음_날짜.json」으로 남겨 둬요. 원드라이브처럼 동기화하는 폴더라면 다 내려받은 뒤 다시 골라 보세요." : "원드라이브처럼 동기화하는 폴더라면 다 내려받은 뒤 다시 골라 보세요."}`, buttons: [["그만두기", null], ["남겨 두고 새로 시작", "ok", "p"]] });
+        if (!v) { flash("기록 파일은 그대로 뒀어요."); return; } }
+      if (r.st === "ok") found = r.d; const bad = r.st === "bad";
+      if (!found && !bad && h.name !== REC_DIR) target = await h.getDirectoryHandle(REC_DIR, { create: true });
       if (found) {   /* 전에 쓰던 기록 + 지금 이 브라우저 기록 합치기 (같은 사진은 기록 파일 쪽) */
-        const ids = new Set(found.sources.map(x => x.id)); const merged = { ...found, sources: [...found.sources, ...REC.d.sources.filter(x => !ids.has(x.id))], photos: { ...REC.d.photos, ...found.photos }, at: Date.now() }; REC.use(merged); }
+        const baseF0 = REC.baseF; REC.baseF = null; await DB.set("recbaseF", null);   /* 폴더가 바뀜 — 새 폴더의 예전 꼴 기록을 「예전 판이 덮음」으로 보지 않게 */
+        const mine = recNorm(REC.d); mine.at = 0; REC.d = recMerge(recLift(found, [null, baseF0, REC.baseD]).d, mine); }
       else { try { const fh = await target.getFileHandle(REC_TXT, { create: true }), w = await fh.createWritable(); await w.write("﻿" + REC_README); await w.close(); } catch (e) {} }
-      REC.dir = target; REC.mode = "folder"; REC.perm = "granted"; await DB.set("recdir", target); await DB.set("recmode", "folder"); REC.d.at = Date.now(); await REC.save();
+      REC.dir = target; REC.mode = "folder"; REC.perm = "granted"; await DB.set("recdir", target); await DB.set("recmode", "folder"); REC.onBad0 = REC.onBad; REC.onBad = null; await REC.touch(); REC.onBad = REC.onBad0;
       setRecMode("folder"); setRecPerm("granted"); setStore(false); await loadSources(); await edSource(false);
       setPhase(SRC.current.size ? "ready" : "empty"); bump();
+      if (found && (await sameSources())) return;
       flash(found ? `「${target.name}」 기록 폴더에 다시 연결했어요. 태그 · 즐겨찾기가 그대로 이어져요.` : `기록은 「${h.name === REC_DIR ? h.name : h.name + " › " + REC_DIR}」 폴더에 저장돼요.`);
     } catch (e) { console.warn(e); flash("그 폴더에 기록을 저장하지 못했어요. 다른 폴더를 골라 주세요."); }
   }
+  /* 먼저 연 폴더와 예전 기록 속 폴더가 같은 것이면 하나로 (두 번 들어가지 않게) */
+  async function sameSources() { let did = false; const all = () => [...SRC.current.values()].filter(S => !S.ed && !S.temp);
+    for (const M of all().filter(S => !S.h)) { const L = all().filter(S => S.h && S.perm === "granted"); if (!L.length) break; let hit = null, like = null;
+      for (const S of L) { const set = new Set(PH.current.filter(p => p.sid === S.id).map(p => (p.dir ? p.dir + "/" : "") + p.name + "|" + p.size)), b = bestLike(set, [M]), none = !Object.keys(REC.d.photos).some(k => k.startsWith(M.id + "/") && REC.d.photos[k].z); if (b || (none && S.name === M.name)) { hit = S; like = b; if (b) break; } }
+      if (!hit) continue;
+      const v = await askP({ title: "예전 기록의 폴더와 같은 폴더인가요?", icon: "folder", text: `지금 열어 둔 폴더 「${hit.name}」 · 예전 기록 속 폴더 「${M.name}」 ${like ? ` — 기록이 있는 사진 ${num(like.total)}장 가운데 ${num(like.n)}장이 같아요.` : "."} 같은 폴더면 하나로 합쳐요. 두 쪽에서 단 태그 · 즐겨찾기가 모두 남아요.`, buttons: [["다른 폴더예요", null], ["같은 폴더예요", "ok", "p"]] });
+      if (v) { await attach(M, hit.h); did = true; } }
+    return did; }
   async function noStore() { REC.mode = "browser"; await DB.set("recmode", "browser"); setRecMode("browser"); setStore(false); setPhase(SRC.current.size ? "ready" : "empty"); }
-  async function recConnect() { if (REC.dir && (await askPerm(REC.dir, "readwrite"))) { REC.perm = "granted"; setRecPerm("granted"); await recFromFolder(); await edSource(false); bump(); flash("기록 폴더에 연결했어요."); } else setStore(true); }
-  useEffect(() => { const h = () => { if (document.visibilityState === "hidden" && REC._t) REC.save(); }; document.addEventListener("visibilitychange", h); return () => document.removeEventListener("visibilitychange", h); }, []);
+  async function recConnect() { if (REC.dir && (await askPerm(REC.dir, "readwrite"))) { REC.perm = "granted"; if (!(await REC.save())) { setStore(true); flash("기록 폴더를 찾을 수 없어요. 폴더를 다시 골라 주세요 — 태그 · 즐겨찾기는 이 브라우저에 남아 있어요."); return; } await loadSources(); await edSource(false); bump(); flash("기록 폴더에 연결했어요."); } else setStore(true); }
+  useEffect(() => { const h = () => { if (document.visibilityState === "visible" && REC.mode) REC.pull(); };   /* 돌아오면 다른 창에서 바뀐 기록을 받음 */ document.addEventListener("visibilitychange", h); return () => document.removeEventListener("visibilitychange", h); }, []);
 
   /* ══════════ 모아 보기 ══════════ */
   const all = PH.current;
@@ -2216,26 +2408,34 @@ function App() {
   /* ══════════ 이미지 편집기로 보내기 — 편집본은 기록 폴더의 「편집본」에 새 파일로 (사진 폴더에는 쓰지 않음) ══════════ */
   const [noEd, setNoEd] = useState(false);
   const saveTo = REC.mode === "folder" && REC.dir ? `「${REC.dir.name} › ${ED_SUB}」 폴더` : null;
-  async function openEditor(files, to, skip) {
+  async function openEditor(files, to, skip, src) {
     let dh = null; if (REC.mode === "folder" && REC.dir) { if (await askPerm(REC.dir, "readwrite")) dh = REC.dir; }
     const id = Math.random().toString(36).slice(2);
-    try { await HO_DB.put("job", { id, at: Date.now(), to, files, dh, where: dh ? dh.name : "" }); } catch (e) { flash("편집기로 넘기지 못했어요. 브라우저 저장소를 쓸 수 없는 상태예요."); return; }
+    try { await HO_DB.put("job", { id, at: Date.now(), to, files, src, dh, where: dh ? dh.name : "" }); } catch (e) { flash("편집기로 넘기지 못했어요. 브라우저 저장소를 쓸 수 없는 상태예요."); return; }
     const w = window.open(EDITOR_FILE + "?from=photo&tab=" + to, "_blank");
     if (!w) { flash("팝업이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요."); return; }
-    for (let i = 0; i < 16; i++) { await new Promise(r => setTimeout(r, 250)); const a = await HO_DB.get("ack"); if (a && a.id === id) { flash(`${num(files.length)}장을 이미지 편집기로 보냈어요${skip ? ` · 동영상 · HEIC ${skip}개는 뺐어요` : ""}. ${dh ? `저장하면 「${dh.name} › ${ED_SUB}」에 새 파일로 들어와요.` : "저장하면 내려받기로 받아져요."}`); return; } }
-    try { w.close(); } catch (e) {} HO_DB.del("job"); setNoEd(true);
+    const loc = location.protocol === "file:";   /* 파일이 없을 수 있는 것은 내 PC용(file:)뿐 — 공개 주소에서는 인터넷이 느린 것 */
+    for (let i = 0; i < (loc ? 16 : 230); i++) { if (i === 16) flash("편집기가 아직 열리는 중이에요. 조금만 기다려 주세요."); if (w.closed) { HO_DB.del("job"); return; } await new Promise(r => setTimeout(r, 250)); const a = await HO_DB.get("ack"); if (a && a.id === id) { flash(`${num(files.length)}장을 이미지 편집기로 보냈어요${skip ? ` · 동영상 · HEIC ${skip}개는 뺐어요` : ""}. ${dh ? `저장하면 「${dh.name} › ${ED_SUB}」에 새 파일로 들어와요.` : "저장하면 내려받기로 받아져요."}`); return; } }
+    HO_DB.del("job"); if (!loc) { flash("편집기가 열리지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요."); return; }
+    try { w.close(); } catch (e) {} setNoEd(true);
   }
   /* 이미지 편집기에서 저장하면 「편집본」을 다시 읽어 바로 보이게 */
   useEffect(() => { let last = Date.now();
-    const chk = async () => { const s2 = await HO_DB.get("saved"); if (!s2 || s2.at <= last) return; last = s2.at;
+    const chk = async () => { const s2 = await HO_DB.get("saved"); if (!s2 || s2.at <= last) return; last = s2.at; await edLinks();
       const S = await edSource(false); if (S) { queueScan(S); flash(`이미지 편집기에서 저장한 ${num(s2.n || 0)}장이 「${ED_SUB}」에 들어왔어요.`); } };
     const t = setInterval(chk, 1500); window.addEventListener("focus", chk); return () => { clearInterval(t); window.removeEventListener("focus", chk); }; }, []);
+  /* 편집본 ↔ 원래 사진: 편집기가 남긴 목록(파일 이름 · 원래 사진 · 찍은 날)을 기록에 적음 → 편집본도 원래 찍은 날에 묶임 */
+  async function edLinks() { try { if (REC.mode !== "folder" || !REC.dir || REC.perm !== "granted") return; const L = await HO_DB.get("savedList"); if (!Array.isArray(L) || !L.length) return;
+      let pre = "ed/", h = null; try { h = await REC.dir.getDirectoryHandle(ED_SUB); } catch (e) { return; }
+      for (const S of SRC.current.values()) if (S.h && !S.ed) { try { const x = await S.h.resolve(h); if (x) { pre = S.id + "/" + (x.length ? x.join("/") + "/" : ""); break; } } catch (e) {} }
+      let n = 0; for (const x of L) { const k = pre + x.name, e = REC.d.photos[k]; if ((e && e.o) || Math.max(...(REC.d.gone[k] || [0])) >= x.at) continue; REC.put(k, { t: [], ...e, o: x.k, ...(x.ts ? { od: x.ts } : {}) }); n++; }
+      if (n) { REC.touch(); for (const p of PH.current) if (origDate(p)) n++; bump(); } } catch (e) { console.warn(e); } }
   function sendEdit(items, to) {
     setEOpen(null);
-    let files = items.filter(p => p.f && !p.vid && p.t !== "heic" && p.t !== "avif").map(p => p.f); const skip = items.length - files.length;
-    if (!files.length) { flash(items.some(p => !p.f) ? "폴더를 읽는 중이에요. 잠시 뒤 다시 눌러 주세요." : "보낼 수 있는 사진이 없어요(동영상 · HEIC는 이미지 편집기에서 열 수 없어요)."); return; }
-    if (files.length > 100) { files = files.slice(0, 100); flash("앞의 100장만 보내요."); }
-    openEditor(files, to, skip);
+    const its = items.filter(p => p.f && !p.vid && p.t !== "heic" && p.t !== "avif"); let files = its.map(p => p.f), src = its.map(p => ({ k: recKey(p), n: p.name, ts: p.src === "file" ? 0 : p.ts })); const skip = items.length - files.length;
+    if (!files.length) { flash(items.some(p => p.gone) ? "폴더를 찾을 수 없어 사진을 열지 못해요. 왼쪽 「폴더」에서 「다시 연결」을 눌러 주세요." : items.some(p => !p.f) ? "폴더를 읽는 중이에요. 잠시 뒤 다시 눌러 주세요." : "보낼 수 있는 사진이 없어요(동영상 · HEIC는 이미지 편집기에서 열 수 없어요)."); return; }
+    if (files.length > 100) { files = files.slice(0, 100); src = src.slice(0, 100); flash("앞의 100장만 보내요."); }
+    openEditor(files, to, skip, src);
   }
 
   /* ══════════ 키보드 · 뒤로 가기 ══════════ */
@@ -2259,9 +2459,10 @@ function App() {
     window.addEventListener("popstate", onPop); return () => window.removeEventListener("popstate", onPop); }, [phase]);
 
   function exportCsv() {
+    const tx = v => /^[=+\-@\t]/.test(v || "") ? "'" + v : v;   /* 엑셀이 수식으로 읽지 않게 */
     const esc = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     const rows = [["파일 이름", "모음 폴더", "하위 폴더", "찍은 날", "날짜 기준", "태그", "즐겨찾기", "사진 종류", "기기", "렌즈", "가로", "세로", "길이", "파일 크기(KB)", "형식", "위도", "경도", "고도(m)"]];
-    for (const p of list) { const x = p.ex || {}; rows.push([p.name, p.root, p.dir || "", p.ts ? fmtTs(p, 1) : "", SRC_LABEL[p.src], tagsOf(p).join("; "), favOf(p) ? "★" : "", KIND_LABEL[p.kind] || "", p.cam || "", x.lens || "", p.w || "", p.hh || "", p.vid ? fmtDur(p.dur) : "", Math.round(p.size / 1024), TYPE_LABEL[p.t] || p.t, p.lat != null ? p.lat.toFixed(6) : "", p.lon != null ? p.lon.toFixed(6) : "", x.alt != null ? Math.round(x.alt) : ""]); }
+    for (const p of list) { const x = p.ex || {}; rows.push([tx(p.name), tx(p.root), tx(p.dir || ""), p.ts ? fmtTs(p, 1) : "", SRC_LABEL[p.src], tx(tagsOf(p).join("; ")), favOf(p) ? "★" : "", KIND_LABEL[p.kind] || "", p.cam || "", x.lens || "", p.w || "", p.hh || "", p.vid ? fmtDur(p.dur) : "", Math.round(p.size / 1024), TYPE_LABEL[p.t] || p.t, p.lat != null ? p.lat.toFixed(6) : "", p.lon != null ? p.lon.toFixed(6) : "", x.alt != null ? Math.round(x.alt) : ""]); }
     const blob = new Blob(["﻿" + rows.map(r => r.map(esc).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); const d = new Date();
     a.download = `사진목록_${vTitle.replace(/[\\/:*?"<>|「」]/g, "")}_${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -2279,8 +2480,10 @@ function App() {
   const updOff = () => { try { localStorage.setItem("bj-upd-photo", upd.latest); } catch (e) {} setUpd(null); };
   const updBar = upd ? html`<div class="updbar" role="status">${I("download", 18)}<span><b>새 버전 v${upd.latest}이 나왔어요</b>${upd.note ? html` · ${upd.note}` : null}<span class="k"> · 지금 쓰는 버전 v${APP_VER}</span></span>
     <a class="btn s p" href=${upd.post} target="_blank" rel="noopener" onClick=${updOff}>새 버전 받으러 가기</a><button class="btn s" onClick=${updOff}>닫기</button></div>` : null;
-  const nSrc = srcList.filter(S => !S.ed).length, needOpen = srcList.filter(S => S.perm !== "granted" && S.h);
-  const recChip = recMode === "folder" && REC.dir ? html`<button class=${"recchip" + (recPerm === "granted" ? "" : " warn")} onClick=${recPerm === "granted" ? () => setStore(true) : recConnect} title=${recPerm === "granted" ? "태그 · 즐겨찾기 기록이 저장되는 폴더" : "기록 폴더에 다시 저장하려면 허락이 필요해요"}>${I("folder", 16)}<span>기록 <b>${REC.dir.name}</b></span>${recPerm === "granted" ? null : html`<em>연결하기</em>`}</button>`
+  const nSrc = srcList.filter(S => !S.ed).length, needOpen = srcList.filter(S => S.perm !== "granted" && S.perm !== "gone" && S.h), goneL = srcList.filter(S => S.perm === "gone");
+  const recChip = recFail ? html`<button class="recchip warn" onClick=${() => { REC.save().then(ok => flash(ok ? "기록을 저장했어요." : "아직 저장하지 못했어요. 디스크 · 브라우저 저장 공간을 확인해 주세요.")); }} title="태그 · 즐겨찾기를 저장하지 못했어요 — 이 창을 닫으면 사라질 수 있어요">${I("alert", 16)}<span>기록 <b>저장 못 함</b></span><em>다시 저장</em></button>`
+    : recMode === "folder" && REC.dir && recPerm === "gone" ? html`<button class="recchip warn" onClick=${recConnect} title="기록 폴더의 이름이 바뀌었거나 옮겨졌어요 — 태그 · 즐겨찾기는 이 브라우저에 저장돼 있어요">${I("alert", 16)}<span>기록 폴더 <b>못 찾음</b></span><em>다시 고르기</em></button>`
+    : recMode === "folder" && REC.dir ? html`<button class=${"recchip" + (recPerm === "granted" ? "" : " warn")} onClick=${recPerm === "granted" ? () => setStore(true) : recConnect} title=${recPerm === "granted" ? "태그 · 즐겨찾기 기록이 저장되는 폴더" : "기록 폴더에 다시 저장하려면 허락이 필요해요"}>${I("folder", 16)}<span>기록 <b>${REC.dir.name}</b></span>${recPerm === "granted" ? null : html`<em>연결하기</em>`}</button>`
     : recMode === "browser" ? html`<button class="recchip warn" onClick=${() => setStore(true)} title="지금은 이 브라우저에만 저장돼요 — 기록 폴더를 정하면 브라우저 기록을 지워도 남아요">${I("alert", 16)}<span>기록 <b>이 브라우저만</b></span><em>폴더 정하기</em></button>` : null;
 
   /* 왼쪽: 모아 보기 — 맨 위 모든 사진 · 즐겨찾기, 아래는 탭(태그 · 날짜 · 장소 · 폴더) 하나만 펼침 (10-27 제이) */
@@ -2293,6 +2496,7 @@ function App() {
     <div class="sec-h"><b>${I("photos", 17)} 모아 보기</b><button class="btn s" onClick=${pickFolder} title="PC의 사진 폴더를 열어 내 사진 모음에 더하기">${I("plus", 15)} 폴더 열기</button><button class="btn s" onClick=${rescanAll} disabled=${!!checking} title="탐색기에서 바꾼 것을 반영해요 (새로 생기거나 바뀐 것만 읽음)">${I("refresh", 15)}</button></div>
     ${checking ? html`<p class="chkg k sd" role="status"><i class="spin"></i>「${checking.name}」 ${checking.st === "walk" ? `폴더 확인 중 ${num(checking.n)}` : `사진 읽는 중 ${num(checking.n)}/${num(checking.total)}`}</p>` : null}
     ${needOpen.length ? html`<div class="needo"><p>${I("lock", 15)} 폴더 ${needOpen.length}개를 다시 보려면 허락이 필요해요</p><button class="btn s p" onClick=${openAll}>모두 열기</button></div>` : null}
+    ${goneL.length ? html`<div class="needo gonef"><p>${I("alert", 15)} ${goneL.map(S => "「" + S.name + "」").join(" · ")} 폴더를 찾을 수 없어요</p>${tabNow === "dir" ? null : html`<button class="btn s p" onClick=${() => setSideTab("dir")}>보기</button>`}</div>` : null}
     <ul class="tree nav">
       <li>${nav("all", vs.k === "all", "photos", "모든 사진", all.length, () => setVs({ k: "all" }))}</li>
       <li>${nav("star", vs.k === "star", "star", "즐겨찾기", groups.star, () => setVs({ k: "star" }))}</li>
@@ -2307,7 +2511,7 @@ function App() {
         ${vs.k === "place" && vs.l1 === k ? html`<ul>${Object.entries(o.sub).sort((a, b) => b[1] - a[1]).map(([s2, n]) => html`<li key=${s2}><div class=${"tn nv sub" + (vs.l2 === s2 ? " on" : "")}><span class="tw"></span><button class="tl" onClick=${() => setVs({ k: "place", l1: k, l2: s2 })}><span class="t">${s2}</span><span class="k">${num(n)}</span></button></div></li>`)}</ul>` : null}</li>`)}
       ${groups.places.length > 8 ? html`<li><button class="nv-more" onClick=${() => setMore(m => ({ ...m, pl: !m.pl }))}>${more.pl ? "접기" : `${num(groups.places.length - 8)}곳 더 보기`}</button></li>` : null}
       ${!groups.places.length ? html`<li class="nv-e k">위치 정보가 있는 사진이 없어요</li>` : null}</ul>` : html`<p class="nv-h2 k">내 사진 모음 ${num(nSrc)}개</p>    <ul class="tree nav srcs">${srcList.map(S => { const T = trees.get(S.id), key = S.id + ":", on = vs.k === "dir" && vs.sid === S.id;
-      if (S.perm !== "granted") return html`<li key=${S.id}><div class="tn src off"><span class="tw"></span><span class="tl">${I("folder", 17)}<span class="t">${S.name}</span></span><button class="btn s" onClick=${() => openSource(S)} title=${S.h ? "이 폴더를 볼 허락 주기" : "브라우저 기록을 지워 폴더를 다시 골라야 해요"}>${S.h ? "열기" : "다시 연결"}</button><button class="srx" onClick=${() => removeSource(S)} title="모음에서 빼기" aria-label=${S.name + " 모음에서 빼기"}>${I("x", 14)}</button></div></li>`;
+      if (S.perm !== "granted") return html`<li key=${S.id}><div class="tn src off"><span class="tw"></span><span class="tl">${I("folder", 17)}<span class="t">${S.name}</span></span><button class="btn s" onClick=${() => openSource(S)} title=${S.perm === "gone" ? "이름을 바꿨거나 옮긴 폴더를 다시 고르기" : S.h ? "이 폴더를 볼 허락 주기" : "브라우저 기록을 지워 폴더를 다시 골라야 해요"}>${S.h && S.perm !== "gone" ? "열기" : "다시 연결"}</button><button class="srx" onClick=${() => removeSource(S)} title="모음에서 빼기" aria-label=${S.name + " 모음에서 빼기"}>${I("x", 14)}</button></div>${S.perm === "gone" ? html`<p class="gonet">폴더를 찾을 수 없어요. 이름을 바꿨거나 옮겼다면 「다시 연결」, 외장 디스크라면 꽂고 위의 「다시 읽기」를 누르세요. 태그는 그대로 있어요.</p>` : null}</li>`;
       return html`<li key=${S.id}><div class=${"tn src" + (on && !vs.path ? " on" : "")}>
           ${T && kidsOf(T).length ? html`<button class=${"tw" + (open.has(key) ? " o" : "")} onClick=${() => toggleOpen(key)} aria-label=${open.has(key) ? "접기" : "펼치기"}>${I("chevR", 14)}</button>` : html`<span class="tw"></span>`}
           <button class="tl" onClick=${() => setVs({ k: "dir", sid: S.id, path: "" })} title=${S.ed ? "이미지 편집기로 고친 사진 (기록 폴더 안)" : S.name}>${I(S.ed ? "wand" : on ? "folderOpen" : "folder", 17)}<span class="t">${S.name}</span><span class="k">${S.n ? num(S.n) : ""}</span></button>
@@ -2362,7 +2566,7 @@ function App() {
   const storeSheet = (store || phase === "setup") && CAN_PICK ? html`<div class="modal" onClick=${e => e.target === e.currentTarget && phase !== "setup" && setStore(false)}><div class="mdl up wide storem" role="dialog" aria-modal="true" aria-label="기록 저장 위치">
       <div class="mdl-h"><span class="md-ic sm">${I("folder", 22)}</span><div><h3>태그 · 즐겨찾기 기록을 어디에 저장할까요?</h3><p class="k">사진 파일은 바꾸지 않아요 — 기록 파일 하나(사진뷰어.json)에만 적어요</p></div>${phase !== "setup" ? html`<button class="vw-x lt" onClick=${() => setStore(false)} aria-label="닫기">${I("x", 20)}</button>` : null}</div>
       <button class="ep-c" onClick=${() => pickRecDir(false)}><span class="hc-ic">${I("folderOpen", 20)}</span><span><b>추천 위치에 저장 <em class="rcm">추천</em></b><span>사진 › 사진뷰어 — 열린 창에서 「폴더 선택」 → 「파일 수정 허용」만 누르면 폴더는 사진 뷰어가 만들어요</span></span>${I("chevR", 16)}</button>
-      <button class="ep-c" onClick=${() => pickRecDir(true)}><span class="hc-ic">${I("folder", 20)}</span><span><b>내가 폴더 고르기 · 전에 쓰던 기록 폴더 연결</b><span>원하는 곳(D 드라이브 · 원드라이브 등)을 고르면 그 안에 「사진뷰어」 폴더를 만들어요. 전에 쓰던 사진뷰어 폴더를 고르면 태그 · 즐겨찾기가 그대로 이어져요</span></span>${I("chevR", 16)}</button>
+      <button class="ep-c" onClick=${() => pickRecDir(true)}><span class="hc-ic">${I("folder", 20)}</span><span><b>내가 폴더 고르기 · 전에 쓰던 기록 폴더 연결</b><span>원하는 곳(D 드라이브 · 원드라이브 등)을 고르면 그 안에 「사진뷰어」 폴더를 만들어요. 전에 쓰던 사진뷰어 폴더를 고르면 태그 · 즐겨찾기가 그대로 이어져요. 두 PC에서 같은 사진을 따로 고치면 태그 · 즐겨찾기마다 나중에 고친 쪽이 남아요</span></span>${I("chevR", 16)}</button>
       <button class="ep-c" onClick=${noStore}><span class="hc-ic gray">${I("x", 20)}</span><span><b>폴더 없이 시작</b><span>이 브라우저에만 저장 — 브라우저 기록(사이트 데이터)을 지우면 태그 · 즐겨찾기가 사라질 수 있어요. 나중에 위쪽 「기록」에서 폴더를 정할 수 있어요</span></span>${I("chevR", 16)}</button>
       <p class="hint sm">기록 폴더 안 「편집본」에는 이미지 편집기로 고친 사진이 새 파일로 저장돼요. 원래 사진 폴더에는 아무것도 쓰지 않아요.</p>
     </div></div>` : null;
@@ -2412,7 +2616,7 @@ function App() {
       <ol class="k"><li>Blog J에서 이미지 편집기 내 PC용 파일을 받아요.</li><li>압축을 풀어 사진 뷰어 파일 옆에 둬요.</li><li>다시 「편집기로」를 눌러요.</li></ol>
       <div class="mbtn"><button class="btn" onClick=${() => setNoEd(false)}>닫기</button><a class="btn p" href=${EDITOR_POST} target="_blank" rel="noopener" onClick=${() => setNoEd(false)}>${I("download", 16)} 이미지 편집기 받으러 가기</a></div></div></div>` : null}
     <p class="priv">${I("lock", 15)} 사진은 업로드되지 않고 이 브라우저 안에서 읽기만 해요. 사진 파일은 바꾸지 않아요. 지도를 켜면 고른 사진의 좌표만 구글 지도로 가요.</p>
-    <div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved</div>
+    <div class="foot">Copyright © <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a> | All Rights Reserved · v${APP_VER} (${BUILD} 판)</div>
     ${toast ? html`<div class="toast" role="status">${toast}</div>` : null}
   </div>`;
 }

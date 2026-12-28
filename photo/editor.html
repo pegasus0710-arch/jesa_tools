@@ -1236,8 +1236,10 @@ async function processOne(item, s, logo) {
   const edited = (item.rot || 0) % 360 || item.flip || r || (s.wm && s.wm.on) || s.size === "exact";
   const targetMode = s.qMode === "target" && MODE !== "resize" && MODE !== "crop" && MODE !== "watermark";
   const tBytes = Math.max(10, +s.target || 300) * 1024;
-  if (targetMode && !edited && Math.round(W) === w0 && Math.round(H) === h0 && file.size <= tBytes)
-    return { blob: await stripMeta(file), w: w0, h: h0, type: file.type, name: file.name, keptOriginal: true, underTarget: true, w0, h0 };
+  /* 이미 목표보다 작으면 그대로 — 단, 사진 정보를 지울 수 있을 때만(못 지우면 아래에서 다시 그려 저장) */
+  const asIs = targetMode && !edited && Math.round(W) === w0 && Math.round(H) === h0 && file.size <= tBytes ? await stripMeta(file) : null;
+  if (asIs)
+    return { blob: asIs, w: w0, h: h0, type: file.type, name: file.name, keptOriginal: true, underTarget: true, w0, h0 };
   const renderAt = k => {
     const w = Math.max(1, Math.round(W * k)), hh = Math.max(1, Math.round(H * k));
     const c = document.createElement("canvas"); c.width = w; c.height = hh; const x = c.getContext("2d");
@@ -1270,37 +1272,65 @@ async function processOne(item, s, logo) {
     res = { blob: await toBlob(c, type, type === "image/png" ? undefined : Math.max(0.3, Math.min(1, (+s.quality || 85) / 100))), w: c.width, h: c.height };
   }
   let keptOriginal = false;
-  if (!edited && type === file.type && res.w === w0 && res.h === h0 && res.blob.size >= file.size) { res = { ...res, blob: await stripMeta(file) }; keptOriginal = true; }
+  if (!edited && type === file.type && res.w === w0 && res.h === h0 && res.blob.size >= file.size) { const k0 = await stripMeta(file); if (k0) { res = { ...res, blob: k0 }; keptOriginal = true; } }
   const t = keptOriginal ? file.type : (MIME[res.blob.type] ? res.blob.type : type);   // 실제로 만들어진 형식 기준으로 이름 짓기
   return { blob: res.blob, w: res.w, h: res.h, type: t, name: keptOriginal ? file.name : baseName(file.name) + "_변환." + (MIME[t] || "png"),
     over: !!res.over, keptOriginal, scaled: targetMode && res.w < Math.round(W), w0, h0 };
 }
 
-/* 원본을 그대로 쓰는 JPG도 위치(GPS)·카메라 정보를 지움 — 화질 손실 없이(다시 압축하지 않음), 사진 방향 정보만 남김 */
+/* 원본을 그대로 쓰는 사진에서 위치(GPS) · 카메라 정보를 지움 — 다시 압축하지 않음.
+   JPG · WEBP · PNG · GIF를 조각(칸) 단위로 읽어 그림에 필요한 것만 남김. 모르는 꼴이거나 방향 정보를 옮길 수 없으면 null → 부른 쪽에서 다시 그려 저장 */
 async function stripMeta(file) { try {
-  if (!/jpe?g/i.test(file.type)) return file;
-  const b = new Uint8Array(await file.arrayBuffer()); if (b[0] !== 0xFF || b[1] !== 0xD8) return file;
-  const out = [b.subarray(0, 2)]; let i = 2, orient = 1, changed = false;
-  while (i + 4 <= b.length) {
-    if (b[i] !== 0xFF) return file;
-    const m = b[i + 1]; if (m === 0xDA) { out.push(b.subarray(i)); break; }
-    const len = (b[i + 2] << 8) | b[i + 3]; const seg = b.subarray(i, i + 2 + len);
-    if (m === 0xE1) {
-      if (len > 14 && seg[4] === 0x45 && seg[5] === 0x78 && seg[6] === 0x69 && seg[7] === 0x66) {
-        const t = 10, le = seg[t] === 0x49;
-        const u16 = o => le ? seg[t + o] | (seg[t + o + 1] << 8) : (seg[t + o] << 8) | seg[t + o + 1];
-        const u32 = o => le ? (seg[t + o] | (seg[t + o + 1] << 8) | (seg[t + o + 2] << 16) | (seg[t + o + 3] << 24)) >>> 0 : ((seg[t + o] << 24) | (seg[t + o + 1] << 16) | (seg[t + o + 2] << 8) | seg[t + o + 3]) >>> 0;
-        const ifd = u32(4), n = u16(ifd);
-        for (let k = 0; k < n; k++) { const e = ifd + 2 + k * 12; if (u16(e) === 0x0112) { orient = u16(e + 8); break; } }
-      }
-      changed = true;
-    } else if (m === 0xED) { changed = true; } else out.push(seg);
-    i += 2 + len;
+  const b = new Uint8Array(await file.arrayBuffer()), tag = (o, n = 4) => String.fromCharCode(...b.subarray(o, o + n)), t = (file.type || "").toLowerCase();
+  if (t === "image/bmp") return file;   /* 사진 정보 칸이 없는 형식 */
+  /* EXIF 칸에서 방향만 읽음 (없으면 1, 못 읽으면 0) */
+  const orientOf = (d, p) => { try { const le = d[p] === 0x49, u16 = o => le ? d[p + o] | (d[p + o + 1] << 8) : (d[p + o] << 8) | d[p + o + 1], u32 = o => (le ? d[p + o] | (d[p + o + 1] << 8) | (d[p + o + 2] << 16) | (d[p + o + 3] << 24) : (d[p + o] << 24) | (d[p + o + 1] << 16) | (d[p + o + 2] << 8) | d[p + o + 3]) >>> 0;
+    if (!((d[p] === 0x49 && d[p + 1] === 0x49) || (d[p] === 0x4D && d[p + 1] === 0x4D))) return 0; const f = u32(4), n = u16(f); if (p + f + 2 + n * 12 > d.length) return 0;
+    for (let k = 0; k < n; k++) { const e = f + 2 + k * 12; if (u16(e) === 0x0112) return u16(e + 8) || 1; } return 1; } catch (e) { return 0; } };
+  if (/^image\/(jpeg|jpg|pjpeg)$/.test(t)) {
+    if (b[0] !== 0xFF || b[1] !== 0xD8) return null;
+    const out = [b.subarray(0, 2)]; let i = 2, orient = 1, end = false;
+    while (i < b.length) {
+      if (b[i] !== 0xFF) return null;
+      while (b[i + 1] === 0xFF) i++;   /* 채움 바이트 */
+      const m = b[i + 1]; if (m === undefined) return null;
+      if (m === 0xD9) { out.push(b.subarray(i, i + 2)); end = true; break; }   /* 그림 끝 — 뒤에 붙은 것(움직이는 사진의 영상 · 두 번째 사진)은 버림 */
+      if (m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+      const len = (b[i + 2] << 8) | b[i + 3], next = i + 2 + len; if (len < 2 || next > b.length) return null;
+      if (m === 0xDA) { let j = next; while (j + 1 < b.length && !(b[j] === 0xFF && b[j + 1] !== 0 && b[j + 1] !== 0xFF && !(b[j + 1] >= 0xD0 && b[j + 1] <= 0xD7))) j++; if (j + 1 >= b.length) return null; out.push(b.subarray(i, j)); i = j; continue; }
+      if (m === 0xE1) { if (tag(i + 4) === "Exif") { orient = orientOf(b, i + 10); if (!orient) return null; } }
+      else if (m === 0xE0 || m === 0xEE || (m === 0xE2 && tag(i + 4, 11) === "ICC_PROFILE") || !((m >= 0xE0 && m <= 0xEF) || m === 0xFE)) out.push(b.subarray(i, next));   /* 색 정보(ICC) · 그림에 필요한 칸만 */
+      i = next;
+    }
+    if (!end) return null;
+    if (orient > 1 && orient <= 8) out.splice(1, 0, new Uint8Array([0xFF,0xE1,0x00,0x22,0x45,0x78,0x69,0x66,0,0,0x4D,0x4D,0,0x2A,0,0,0,8,0,1,0x01,0x12,0,3,0,0,0,1,0,orient,0,0,0,0,0,0]));
+    return new Blob(out, { type: "image/jpeg" });
   }
-  if (!changed) return file;
-  if (orient > 1 && orient <= 8) out.splice(1, 0, new Uint8Array([0xFF,0xE1,0x00,0x22,0x45,0x78,0x69,0x66,0,0,0x4D,0x4D,0,0x2A,0,0,0,8,0,1,0x01,0x12,0,3,0,0,0,1,0,orient,0,0,0,0,0,0]));
-  return new Blob(out, { type: "image/jpeg" });
-} catch (e) { return file; } }
+  if (t === "image/webp") {
+    if (tag(0) !== "RIFF" || tag(8) !== "WEBP") return null; const dv = new DataView(b.buffer), out = []; let i = 12, n = 4;
+    while (i + 8 <= b.length) { const id = tag(i), len = dv.getUint32(i + 4, true), next = i + 8 + len + (len & 1); if (i + 8 + len > b.length) return null;
+      if (id === "EXIF") { const o = orientOf(b, i + 8 + (tag(i + 8) === "Exif" ? 6 : 0)); if (o !== 1) return null; }
+      else if (["VP8 ", "VP8L", "VP8X", "ALPH", "ANIM", "ANMF", "ICCP"].includes(id)) { const c = b.slice(i, next); if (id === "VP8X") c[8] &= ~0x0C; out.push(c); n += c.length; }
+      i = next; }
+    const h = new Uint8Array(12); h.set(b.subarray(0, 4)); new DataView(h.buffer).setUint32(4, n, true); h.set(b.subarray(8, 12), 8); return out.length ? new Blob([h, ...out], { type: "image/webp" }) : null;
+  }
+  if (t === "image/png") {
+    if (b[0] !== 0x89 || tag(1, 3) !== "PNG") return null; const dv = new DataView(b.buffer), out = [b.subarray(0, 8)]; let i = 8, end = false;
+    while (i + 12 <= b.length && !end) { const len = dv.getUint32(i), id = tag(i + 4), next = i + 12 + len; if (next > b.length) return null;
+      if (id === "eXIf") { if (orientOf(b, i + 8) !== 1) return null; }
+      else if (["IHDR", "PLTE", "IDAT", "IEND", "tRNS", "gAMA", "cHRM", "sRGB", "iCCP", "cICP", "sBIT", "bKGD", "pHYs", "hIST", "sPLT", "acTL", "fcTL", "fdAT"].includes(id)) out.push(b.subarray(i, next));
+      end = id === "IEND"; i = next; }
+    return end ? new Blob(out, { type: "image/png" }) : null;
+  }
+  if (t === "image/gif") {
+    if (tag(0, 3) !== "GIF") return null; let i = 13 + (b[10] & 0x80 ? 3 * (2 << (b[10] & 7)) : 0); const out = [b.subarray(0, i)], sub = o => { while (o < b.length && b[o]) o += b[o] + 1; return o + 1; };
+    while (i < b.length) { const k = b[i]; if (k === 0x3B) { out.push(b.subarray(i, i + 1)); return new Blob(out, { type: "image/gif" }); }
+      let e; if (k === 0x21) { e = sub(i + 2); const l = b[i + 1]; if (l === 0xF9 || l === 0x01 || (l === 0xFF && /^(NETSCAPE|ANIMEXTS)/.test(tag(i + 3, 8)))) out.push(b.subarray(i, e)); }
+      else if (k === 0x2C) { e = sub(i + 10 + (b[i + 9] & 0x80 ? 3 * (2 << (b[i + 9] & 7)) : 0) + 1); out.push(b.subarray(i, e)); } else return null;
+      if (e > b.length) return null; i = e; }
+  }
+  return null;
+} catch (e) { return null; } }
 /* ── zip (무압축, UTF-8 파일명) ── */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -1719,13 +1749,13 @@ function App({ back }) {
     for (const it of items) {
       if (it.status === "err" && !it.w) continue;
       setItems(p => p.map(x => x.id === it.id ? { ...x, status: "busy" } : x));
-      try { const cur = it; const out = await processOne(cur, E, logo); out.url = URL.createObjectURL(out.blob); made.push(out);
+      try { const cur = it; const out = await processOne(cur, E, logo); out.url = URL.createObjectURL(out.blob); out.from = it.file; made.push(out);
         setItems(p => p.map(x => { if (x.id !== it.id) return x; if (x.out) URL.revokeObjectURL(x.out.url); return { ...x, status: "done", out }; }));
       } catch (e) { setItems(p => p.map(x => x.id === it.id ? { ...x, status: "err" } : x)); }
       await new Promise(r => setTimeout(r, 0));
     }
     setBusy(false);
-    if (typeof onMade === "function" && made.length) onMade(made.map(o => ({ name: o.name, blob: o.blob })));   /* 사진 뷰어에서 열었을 때만: 변환하면 「편집본」에 바로 저장 */
+    if (typeof onMade === "function" && made.length) onMade(made.map(o => ({ name: o.name, blob: o.blob, from: o.from })));   /* 사진 뷰어에서 열었을 때만: 변환하면 「편집본」에 바로 저장 */
   };
   const done = items.filter(i => i.out);
   const tIn = done.reduce((a, i) => a + i.file.size, 0), tOut = done.reduce((a, i) => a + i.out.blob.size, 0);
@@ -3040,10 +3070,10 @@ function BlogApp({ back, entry = "blog", handoff }) {
   const presetRef = useRef();
 
   const run = async () => { if (busy || !ready.length) return; setBusy(true); setProg(0); const res = [];
-    for (let i = 0; i < ready.length; i++) { try { const o = await processBlog(ready[i], st, i, logo); o.url = URL.createObjectURL(o.blob); o.id = ready[i].id; res.push(o); } catch (e) { res.push({ id: ready[i].id, err: true, name: ready[i].name }); }
+    for (let i = 0; i < ready.length; i++) { try { const o = await processBlog(ready[i], st, i, logo); o.url = URL.createObjectURL(o.blob); o.id = ready[i].id; o.from = ready[i].file; res.push(o); } catch (e) { res.push({ id: ready[i].id, err: true, name: ready[i].name }); }
       setProg(i + 1); await new Promise(r => setTimeout(r, 0)); }
     outs.forEach(o => o.url && URL.revokeObjectURL(o.url)); setOuts(res); setBusy(false);
-    const ok = res.filter(o => !o.err), list = ok.map(o => ({ name: o.name, blob: o.blob }));
+    const ok = res.filter(o => !o.err), list = ok.map(o => ({ name: o.name, blob: o.blob, from: o.from }));
     if (!ok.length) { flash("사진을 만들지 못했어요."); return; }
     /* 「저장하기」를 누르면 실제로 저장: 사진 뷰어에서 열었으면 사진 폴더의 「편집본」에, 아니면 내려받기(1장은 그 사진, 여러 장은 zip 하나) */
     if (typeof onMade === "function") { onMade(list); return; }
@@ -3056,7 +3086,7 @@ function BlogApp({ back, entry = "blog", handoff }) {
   /* 이어서 작업하기: 지금 설정 그대로 만든 사진을 화질 손실이 거의 없게(JPG 95) 넘김 */
   const [hb, setHb] = useState("");
   const handTo = async to => { if (hb || !ready.length) return; setHb(to); try { const files = [], pre = (st.prefix || "").trim().replace(/[\\/:*?"<>|]/g, "") || "사진편집";
-      for (let i = 0; i < ready.length; i++) { const cv = await renderBlog(ready[i], st, logo), b = await toBlob(cv, "image/jpeg", .95); cv.width = cv.height = 0; if (b) files.push(new File([b], pre + "_" + String(i + 1).padStart(2, "0") + ".jpg", { type: "image/jpeg" })); await new Promise(r => setTimeout(r, 0)); }
+      for (let i = 0; i < ready.length; i++) { const cv = await renderBlog(ready[i], st, logo), b = await toBlob(cv, "image/jpeg", .95); cv.width = cv.height = 0; if (b) { const nf = new File([b], pre + "_" + String(i + 1).padStart(2, "0") + ".jpg", { type: "image/jpeg" }), o0 = PH_SRC.get(ready[i].file); if (o0) PH_SRC.set(nf, o0); files.push(nf); } await new Promise(r => setTimeout(r, 0)); }
       if (files.length) handoff(to, files); } catch (e) { flash("사진을 넘기지 못했어요. 사진 수를 줄여 다시 해 보세요."); } finally { setHb(""); } };
   /* 크기 단계 계산 */
   const dims = ready.map(it => { const [cw, ch] = cutDims(it), [W, H, upd] = outDims(cw, ch, st), L = st.size === -1 ? custL(st) : st.size; return { it, cw, ch, W, H, small: L > 0 && Math.max(cw, ch) < L, upd }; });
@@ -3246,7 +3276,7 @@ ${st.frame === "blur" ? null : html`<div class="swc">${FCOLORS.map(([c, l]) => h
       <div class="bh"><h2>7. 한 번에 저장하기</h2><p>파일 이름과 용량을 정하고 저장하세요. 모든 사진이 JPG로 저장되고, 위치정보 같은 사진 속 정보는 빠집니다.</p></div>
       <div class="sv">
         <div><label class="f">파일 이름</label><input type="text" value=${st.prefix} maxLength="40" onInput=${e => upS("prefix", e.target.value)} />
-          <p class="hint">${((st.prefix || "").trim() || "사진편집")}_01.jpg${ready.length > 1 ? " ~ _" + String(ready.length).padStart(2, "0") + ".jpg" : ""} 처럼 저장돼요.</p></div>
+          <p class="hint">${PHOTO_LINK.dh && /^(사진편집|가림)?$/.test((st.prefix || "").trim()) ? `원래이름_${(st.prefix || "").trim() === "가림" ? "가림" : "편집"}.jpg` : html`${((st.prefix || "").trim() || "사진편집")}_01.jpg${ready.length > 1 ? " ~ _" + String(ready.length).padStart(2, "0") + ".jpg" : ""}`} 처럼 저장돼요.</p></div>
         <div><label class="f">용량</label><div class="seg">${QMODES.map(([k, l]) => html`<button class=${st.qmode === k ? "on" : ""} onClick=${() => upS("qmode", k)}>${l}</button>`)}</div>
           <p class="hint">${st.qmode === "orig" ? "원본에 가장 가까운 화질로 저장해요(JPG 97%). 용량이 클 수 있어요. 3단계에서 「원본 크기」를 고르면 이것이 기본이에요." : st.qmode === "q" ? "화질을 가장 좋게 저장합니다. 용량은 사진마다 달라요." : `사진마다 ${st.qmode}KB 이하가 되도록 화질을 알아서 맞춰요. 용량이 작을수록 글이 빨리 열려요.`}</p></div>
       </div>
@@ -3826,21 +3856,24 @@ const HO_DB = { open() { return this.p || (this.p = new Promise((res, rej) => { 
   async get(k) { const db = await this.open(); return new Promise(r => { const q = db.transaction("h").objectStore("h").get(k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); },
   async put(k, v) { const db = await this.open(); return new Promise(r => { const t = db.transaction("h", "readwrite"); t.objectStore("h").put(v, k); t.oncomplete = r; t.onerror = r; }); },
   async del(k) { const db = await this.open(); return new Promise(r => { const t = db.transaction("h", "readwrite"); t.objectStore("h").delete(k); t.oncomplete = r; t.onerror = r; }); } };
-const downloadBlob0 = downloadBlob, PH_SAVED = new WeakSet();
+const downloadBlob0 = downloadBlob, PH_SAVED = new WeakSet(), PH_SRC = new WeakMap();   /* PH_SRC: 받은 파일 → 원래 사진(기록 열쇠 k · 이름 n · 찍은 날 ts) */
+/* 뷰어에서 온 사진은 「사진편집_01」 대신 「원래이름_편집」으로 (이름을 직접 정했으면 그대로) */
+function phName(en) { const o = en.from && PH_SRC.get(en.from), m = o && /^(사진편집|가림)_\d+(\.\w+)$/.exec(en.name); return m ? o.n.replace(/\.[^.]+$/, "").replace(/_(편집|가림)( \(\d+\))?$/, "") + (m[1] === "가림" ? "_가림" : "_편집") + m[2] : en.name; }
 function phNote(t, bad) { let el = document.getElementById("ph-note"); if (!el) { el = document.createElement("div"); el.id = "ph-note"; document.body.appendChild(el); }
   el.textContent = t; el.className = bad ? "bad" : ""; el.style.opacity = "1"; clearTimeout(phNote.t); phNote.t = setTimeout(() => { el.style.opacity = "0"; }, 4200); }
 async function phFree(dh, name) { const dot = name.lastIndexOf("."), a = dot > 0 ? name.slice(0, dot) : name, b = dot > 0 ? name.slice(dot) : ""; let nm = name, i = 1;
   for (;;) { try { await dh.getFileHandle(nm); i++; nm = `${a} (${i})${b}`; } catch (e) { return nm; } } }
 /* 사진 폴더의 「편집본」에 여러 장을 한 번에 씀 (만들기 · 변환하기를 누르면 바로) */
-async function phSaveList(list) { let n = 0;
+async function phSaveList(list) { let n = 0; const links = [];
   try { const dh = PHOTO_LINK.dh; let p = await dh.queryPermission({ mode: "readwrite" }); if (p !== "granted") p = await dh.requestPermission({ mode: "readwrite" }); if (p !== "granted") throw new Error("perm");
     const sd = await dh.getDirectoryHandle(PHOTO_LINK.sub, { create: true });
-    for (const en of list) { const nm = await phFree(sd, en.name), fh = await sd.getFileHandle(nm, { create: true }), w = await fh.createWritable(); await w.write(en.blob); await w.close(); PH_SAVED.add(en.blob); n++; }
+    for (const en of list) { const nm = await phFree(sd, phName(en)), fh = await sd.getFileHandle(nm, { create: true }), w = await fh.createWritable(); await w.write(en.blob); await w.close(); PH_SAVED.add(en.blob); n++; const o = en.from && PH_SRC.get(en.from); if (o) links.push({ at: Date.now(), name: nm, k: o.k, ts: o.ts }); }
+    if (links.length) { const L = (await HO_DB.get("savedList")) || []; await HO_DB.put("savedList", [...L, ...links].slice(-500)); }   /* 사진 뷰어가 기록에 이어 적음 */
     await HO_DB.put("saved", { at: Date.now(), where: PHOTO_LINK.where, n });
-    phNote(`사진 폴더 「${PHOTO_LINK.where ? PHOTO_LINK.where.split("/").pop() + " / " : ""}${PHOTO_LINK.sub}」에 ${n}장 저장했어요. 사진 뷰어 목록에도 바로 나와요.`);
+    phNote(`기록 폴더 「${PHOTO_LINK.where ? PHOTO_LINK.where.split("/").pop() + " / " : ""}${PHOTO_LINK.sub}」에 ${n}장 저장했어요. 사진 뷰어 목록에도 바로 나와요.`);
   } catch (e) { console.warn(e);
     const rest = list.slice(n); rest.forEach(en => { PH_SAVED.add(en.blob); downloadBlob0(en.blob, en.name); });
-    phNote(n ? `${n}장은 사진 폴더에 저장했고, 나머지 ${rest.length}장은 내려받았어요.` : "사진 폴더에 저장하지 못해 평소처럼 내려받았어요. (폴더 수정 허락이 필요해요)", true); } }
+    phNote(n ? `${n}장은 기록 폴더에 저장했고, 나머지 ${rest.length}장은 내려받았어요.` : "기록 폴더에 저장하지 못해 평소처럼 내려받았어요. (폴더 수정 허락이 필요해요)", true); } }
 const phSave = (blob, name) => phSaveList([{ name, blob }]);
 var onMade = null;   /* 사진 뷰어에서 받은 작업일 때만 「편집본」 저장으로 바뀜 */
 /* zip은 진짜 압축 파일로: 저장할 곳을 묻고(크롬 · 엣지) 그 자리에 저장 */
@@ -3858,8 +3891,8 @@ downloadBlob = function (blob, name) { if (!PHOTO_LINK.dh || /\.json$/i.test(nam
 (async () => {
   if (/[?&]from=photo\b/.test(location.search)) { try { const job = await HO_DB.get("job");
     if (job && Date.now() - job.at < 60000 && job.files && job.files.length) { await HO_DB.del("job"); await HO_DB.put("ack", { id: job.id, at: Date.now() });
-      const to = KEEP.includes(job.to) ? job.to : "blog"; setModeGlobals(to); INBOX = { to, files: job.files }; PHOTO_LINK.dh = job.dh || null; PHOTO_LINK.where = job.where || ""; if (PHOTO_LINK.dh) onMade = list => phSaveList(list);
-      if (PHOTO_LINK.dh) { const bar = document.createElement("div"); bar.id = "ph-bar"; bar.textContent = `사진 뷰어에서 ${job.files.length}장을 받았어요 · 「저장하기」 · 「변환하기」를 누르면 사진 폴더의 「${PHOTO_LINK.where ? PHOTO_LINK.where.split("/").pop() + " / " : ""}편집본」에 바로 저장돼요`; document.body.prepend(bar); } } } catch (e) { console.warn(e); } }
+      const to = KEEP.includes(job.to) ? job.to : "blog"; setModeGlobals(to); (job.src || []).forEach((o, i) => { if (job.files[i]) PH_SRC.set(job.files[i], o); }); INBOX = { to, files: job.files }; PHOTO_LINK.dh = job.dh || null; PHOTO_LINK.where = job.where || ""; if (PHOTO_LINK.dh) onMade = list => phSaveList(list);
+      if (PHOTO_LINK.dh) { const bar = document.createElement("div"); bar.id = "ph-bar"; bar.textContent = `사진 뷰어에서 ${job.files.length}장을 받았어요 · 「저장하기」 · 「변환하기」를 누르면 기록 폴더의 「${PHOTO_LINK.where ? PHOTO_LINK.where.split("/").pop() + " / " : ""}편집본」에 바로 저장돼요`; document.body.prepend(bar); } } } catch (e) { console.warn(e); } }
   render(html`<${Root} />`, document.getElementById("root"));
 })();
 

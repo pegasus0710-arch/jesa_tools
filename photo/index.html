@@ -1159,7 +1159,10 @@ const REC = {
   save() { this._want = true; return this._p || (this._p = (async () => { let ok = true; try { while (this._want) { this._want = false; ok = await this.save1(); } } catch (e) { console.warn("기록 저장 실패", e); ok = false; } finally { this._p = null; } return ok; })()); },
   async lock(fn) { let ran = false; try { if (navigator.locks) return await navigator.locks.request("bj-photo-rec", () => { ran = true; return fn(); }); } catch (e) { if (ran) throw e; } return fn(); },
   /* 다른 창 · 다른 PC · 예전 판이 적은 것을 받아 합침. 바뀐 것이 있으면 true */
-  take(o, where) { const L = recLift(o, where === "db" ? [this.baseD, this.baseF] : [this.baseF, this.baseD], this.old0), b = recCore(this.d); this.d = recMerge(this.d, L.d); if (L.old) this.onOld && this.onOld(where); if (recCore(this.d) === b) return false; this.rev++; return true; },
+  take(o, where) { const L = recLift(o, where === "db" ? [this.baseD, this.baseF] : [this.baseF, this.baseD], this.old0), b = recCore(this.d); this.d = recMerge(this.d, L.d);
+    /* 예전 판이 적은 것을 새 꼴로 다시 적을 때는 at을 1 올림 — 예전 판은 at이 제 사본보다 클 때만 파일을 읽어서, 안 올리면 낡은 사본을 계속 쓰고 다음에 뺀 태그가 되살아남.
+       지금 시각으로 올리지 않는 까닭: 예전 판이 아직 파일에 못 넣은 고침(더 늦은 at)이 지게 되므로 */
+    if (L.old || L.first) { if (this.d.at <= L.d.at) this.d.at = L.d.at + 1; this.rev++; } if (L.old) this.onOld && this.onOld(where); if (recCore(this.d) === b) return false; this.rev++; return true; },
   newW() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); },
   /* rev = 이 창의 기록이 바뀐 횟수. 저장소의 w가 내가 마지막으로 적거나 받은 것이면 합칠 것이 없으니 건너뜀(1만 장에서도 빠르게) */
   rev: 0, dbW: "", dbRev: -1, fW: "", fRev: -1,
@@ -1232,7 +1235,7 @@ function recRematch(ok, photos, seen) {
    사진은 이 컴퓨터(브라우저) 안에서 읽기만 함 — 업로드 없음 · 사진 파일은 바꾸지 않음.
    태그 · 별표 · 모음에 넣은 폴더 목록은 사진 뷰어 기록 파일(사진뷰어.json)에만 저장.
    지도를 켰을 때만 고른 사진의 좌표로 구글 지도를 불러옴. */
-const APP_VER = "1.0", BUILD = "2026-12-28(월)";
+const APP_VER = "1.0", BUILD = "2026-12-29(화)";
 const { h, render } = preact;
 const { useState, useEffect, useMemo, useRef, useLayoutEffect, useCallback } = preactHooks;
 const html = htm.bind(h);

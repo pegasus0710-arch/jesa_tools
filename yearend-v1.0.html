@@ -478,7 +478,11 @@ const BJ_GATE = (() => {
 </script>
 <script>/* ══════════ 연말정산 계산기 v1.0 — 화면 (Blog J, 2026-11-10) ══════════ */
 const TOOL = "yearend", APP_VER = "1.0", YEAR = 2026;
-const BUILD = "2026-11-11(수) 23:10";
+const BUILD = "2026-12-30(수)";
+/* 2027-01-01(금) 0시(한국 시각)부터: 이번 정산에서 더는 바꿀 수 없는 조언(연금 · 카드 · 청약 · 고향사랑)을 금액과 함께 보여 주지 않음 */
+const AFTER = () => Date.now() >= Date.parse((YEAR + 1) + "-01-01T00:00:00+09:00");
+const NOTICE = () => `이 계산기는 실제 환급액을 정해 주는 도구가 아니라, <b>${AFTER() ? "빠뜨린 공제를 찾아 주는" : "연말 전에 더 받을 수 있는 공제를 찾아 주는"} 보조 도구</b>예요. 실제 금액은 회사 연말정산 · 홈택스 간소화 자료 · 공제 조건에 따라 달라질 수 있어요.`;
+const ymdw = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}(${"일월화수목금토"[d.getDay()]})`;
 const EMBED = new URLSearchParams(location.search).get("embed") === "1";
 const LSK = "bj-yearend1";
 const STEPS = [["pay", "급여"], ["fam", "가족"], ["card", "카드"], ["spend", "보험·의료·교육"], ["save", "연금·주택·월세"], ["res", "결과"]];
@@ -544,7 +548,7 @@ function more(key, text) { return `<button class="more${S[key] ? " op" : ""}" da
 
 function stepPay() {
   return `<div class="yt-k">1 / 6 단계</div><h2>급여 · 이미 낸 세금</h2><p class="yt-lead">1년 동안 받은 급여와, 월급에서 이미 떼어 간 세금을 넣어요. 원천징수영수증이나 급여명세서를 보면 쉬워요.</p>
-  <div class="box notice">이 계산기는 실제 환급액을 정해 주는 도구가 아니라, <b>연말 전에 더 받을 수 있는 공제를 찾아 주는 보조 도구</b>예요. 실제 금액은 회사 연말정산 · 홈택스 간소화 자료 · 공제 조건에 따라 달라질 수 있어요.</div>
+  <div class="box notice">${NOTICE()}</div>
   ${money("salary", "총급여", { sub: "연봉 − 비과세(식대 월 20만원 등)", hint: "원천징수영수증의 「총급여(⑯)」 칸 · 연봉에서 식대 · 자가운전보조금 같은 비과세를 뺀 금액" })}
   ${money("paid", "이미 낸 소득세", { sub: "기납부세액 · 지방소득세 빼고", hint: "급여명세서 「소득세」를 1년치 더한 금액(12월분 포함 예상) — 지방소득세는 이 금액의 10%로 계산해요" })}
   <div class="two">${money("pensionIns", "국민연금", { sub: "1년 합계" })}${money("healthIns", "건강 · 고용보험", { sub: "장기요양 포함" })}</div>
@@ -577,8 +581,8 @@ function stepCard() {
   <div class="two">${money("market", "전통시장", { sub: "40%" })}${money("transit", "대중교통", { sub: "40%" })}</div>
   ${money("culture", "도서 · 공연 · 영화 · 박물관 · 수영장 · 헬스장", { sub: S.salary > 7e7 ? "총급여 7천만원 넘으면 신용카드로 계산" : "30%", hint: "수영장 · 체력단련장은 시설 이용료만(강습비 제외)" })}
   <div class="box">총급여의 25%(<b class="num">${won(min)}원</b>)를 넘게 쓴 부분부터 공제돼요 · 지금 <b class="num">${won(c.total)}원</b>
-  <div class="cardbar"><i style="width:${pct}%"></i><s style="left:${mk}%"></s></div>${c.total <= min ? `25%까지 <b class="num">${won(min - c.total)}원</b> 남음 — 그 전까지는 공제 0원이라 혜택 많은 신용카드도 괜찮아요` : `공제 <b class="num">${won(c.deduct)}원</b> · 기본 한도 ${man(c.limitBasic)}${S.salary <= 7e7 ? "" : ""} 중 <b class="num">${won(c.basic)}원</b> 씀`}</div>
-  <div class="hint">홈택스 「연말정산 미리보기」에서 1~9월 카드 사용액을 볼 수 있어요. 형제자매 카드는 넣지 않아요.</div>${limCard(r)}`;
+  <div class="cardbar"><i style="width:${pct}%"></i><s style="left:${mk}%"></s></div>${c.total <= min ? `25%까지 <b class="num">${won(min - c.total)}원</b> 남음 ${AFTER() ? " · 카드 공제 0원" : " — 그 전까지는 공제 0원이라 혜택 많은 신용카드도 괜찮아요"}` : `공제 <b class="num">${won(c.deduct)}원</b> · 기본 한도 ${man(c.limitBasic)}${S.salary <= 7e7 ? "" : ""} 중 <b class="num">${won(c.basic)}원</b> 씀`}</div>
+  <div class="hint">${AFTER() ? "홈택스 「연말정산 간소화 서비스」(2027-01-15(금)부터)에서 1년치 카드 사용액을 볼 수 있어요." : "홈택스 「연말정산 미리보기」에서 1~9월 카드 사용액을 볼 수 있어요."} 형제자매 카드는 넣지 않아요.</div>${limCard(r)}`;
 }
 function eduRows() {
   return S.eduKids.map((e, i) => `<div class="edu"><div class="in"><select data-et="${i}" aria-label="교육비 ${i + 1} 구분"><option value="school"${e.t !== "univ" ? " selected" : ""}>취학 전 · 초중고</option><option value="univ"${e.t === "univ" ? " selected" : ""}>대학생</option></select></div><div class="in"><input class="amt" inputmode="numeric" data-ea="${i}" value="${e.a ? won(e.a) : ""}" placeholder="0" aria-label="교육비 ${i + 1} 금액"><em>원</em></div><button class="del" data-edel="${i}" aria-label="지우기" style="width:32px;height:32px;border-radius:8px;color:var(--sub2);font-size:20px">×</button></div>`).join("");
@@ -603,7 +607,7 @@ function stepSpend() {
 }
 function stepSave() {
   const lim = S.salary <= 55e6 ? "15%" : "12%";
-  return `<div class="yt-k">5 / 6 단계</div><h2>연금 · 주택 · 월세</h2><p class="yt-lead">연금저축 · IRP는 연말 전에 더 넣으면 바로 환급이 늘어요. 오른쪽 「더 돌려받는 방법」을 같이 보세요.</p>
+  return `<div class="yt-k">5 / 6 단계</div><h2>연금 · 주택 · 월세</h2><p class="yt-lead">${AFTER() ? "2026년 1년 동안 넣은 금액을 적어요. 2027년에 넣은 돈은 다음 연말정산에 들어가요." : "연금저축 · IRP는 연말 전에 더 넣으면 바로 환급이 늘어요. 오른쪽 「더 돌려받는 방법」을 같이 보세요."}</p>
   <div class="yt-sec">연금계좌 <span class="hint" style="margin:0">${lim} · 연금저축 600만원 · 합쳐서 900만원</span></div>
   <div class="two">${money("pSavings", "연금저축", { sub: "1년 납입" })}${money("pIrp", "IRP · 퇴직연금", { sub: "본인이 넣은 돈" })}</div>
   <div class="yt-sec">주택 · 월세</div>
@@ -703,12 +707,12 @@ function dualPlan() {
 }
 const tipWon = n => "+" + won(n) + "원";
 function tips(r) {
-  const out = [], base = r.diffAll, rate = S.salary ? rateOf(r.taxBase)[1] * 1.1 : 0;
+  const aft = AFTER(), out = [], base = r.diffAll, rate = S.salary ? rateOf(r.taxBase)[1] * 1.1 : 0;
   const gain = patch => { const o = Object.assign({}, S, patch); return base - YT.calc(toInput(o), YEAR).diffAll; };
   const zero = r.decided <= 0;
   /* 세금이 이미 0원 */
   const top = [];
-  if (zero && S.salary) top.push([IC.info, "낼 세금이 이미 0원이에요", "이미 낸 세금까지만 돌려받아요 — 올해는 연금저축을 더 넣어도 공제 0원이니 내년 1월 이후 납입이 나아요" + (S.dual ? " · 의료비 · 기부는 배우자가 받는 쪽으로" : ""), "확인", true, 0]);
+  if (zero && S.salary) top.push([IC.info, "낼 세금이 이미 0원이에요", (aft ? "이미 낸 세금까지만 돌려받아요 — 공제를 더 찾아도 돌려받는 돈은 늘지 않아요" : "이미 낸 세금까지만 돌려받아요 — 올해는 연금저축을 더 넣어도 공제 0원이니 내년 1월 이후 납입이 나아요") + (S.dual ? " · 의료비 · 기부는 배우자가 받는 쪽으로" : ""), "확인", true, 0]);
   /* 맞벌이 몰아주기 */
   const dp = dualPlan();
   if (dp) { const g = dp.cur.t - dp.best.t;
@@ -718,14 +722,14 @@ function tips(r) {
     if (S.medSelf + S.medOther > 0) out.push([IC.med, `의료비는 총급여가 적은 쪽이 시작선이 낮아요`, `나 ${man(S.salary * 0.03)} · 배우자 ${man(S.spSal * 0.03)}부터 공제`, "확인", true, 0]); }
   /* 연금저축 · IRP */
   const ps = Math.min(S.pSavings, 6e6), room = 9e6 - Math.min(ps + S.pIrp, 9e6);
-  if (S.salary > 0 && room > 0 && !zero) {
+  if (!aft && S.salary > 0 && room > 0 && !zero) {
     const addS = Math.max(0, Math.min(6e6 - ps, room)), addI = room - addS;
     const g = gain({ pSavings: S.pSavings + addS, pIrp: S.pIrp + addI });
     if (g > 0) out.push([IC.up, `12월 31일까지 ${addS ? "연금저축" : "IRP"}${addS && addI ? " · IRP" : ""}에 ${man(room)} 더 넣으면`, `넣은 돈의 ${S.salary <= 55e6 ? "16.5" : "13.2"}%를 돌려받는 셈(지방세 포함)${r.decided < room * 0.15 ? " · 낼 세금이 그보다 적어 일부만" : ""} · 55세 전에 찾으면 공제받은 세금을 다시 내요`, tipWon(g), false, g]);
   }
   /* 남은 12월 카드 */
   const c = r.card;
-  if (S.salary > 0 && c.total > 0 && !zero) {
+  if (!aft && S.salary > 0 && c.total > 0 && !zero) {
     if (c.total < c.min) out.push([IC.card, `남은 결제는 혜택 많은 신용카드로`, `총급여 25%까지 ${man(c.min - c.total)} 남아 그 전까지는 카드 공제가 0원`, "공제 0원", true, 0]);
     else if (c.basic < c.limitBasic) { const per = Math.round(1e6 * 0.15 * rate);
       const mv = Math.min(S.credit, 6e6), g = mv >= 1e6 ? gain({ credit: S.credit - mv, debit: S.debit + mv }) : 0;
@@ -737,10 +741,10 @@ function tips(r) {
   if (S.salary > 0 && !zero && S.parents === 0) { const g = gain({ parents: 1 });
     if (g > 0) out.push([IC.heart, "60세 이상 부모님 1명을 공제받으면", "1966년 이전 출생 · 연 소득금액 100만원 이하(국민연금만이면 연 516만원 정도까지) · 따로 살아도 됨 · 형제 중 한 명만", tipWon(g), false, g]); }
   /* 주택청약 */
-  if (S.homeless && S.salary > 0 && S.salary <= 7e7 && S.hSaving < 3e6 && !zero) { const g = gain({ hSaving: 3e6 });
+  if (!aft && S.homeless && S.salary > 0 && S.salary <= 7e7 && S.hSaving < 3e6 && !zero) { const g = gain({ hSaving: 3e6 });
     if (g > 0) out.push([IC.home, `주택청약저축을 연 300만원까지 채우면`, `12월 31일까지 ${man(3e6 - S.hSaving)} 더 · 무주택 세대주 · 은행에 「무주택 확인서」 제출`, tipWon(g), false, g]); }
   /* 고향사랑기부 */
-  if (!zero && S.dnHome < 2e5) {
+  if (!aft && !zero && S.dnHome < 2e5) {
     const to = S.dnHome < 1e5 ? 1e5 : 2e5, g = gain({ dnHome: to });
     if (g > 0) out.push([IC.heart, `고향사랑기부 ${man(to - S.dnHome)} 더 하면`, to === 1e5 ? "10만원까지는 낸 만큼 거의 그대로 돌려받고 답례품(기부액 30%)까지" : "10만~20만원 구간 공제율 40%(2026년부터) + 답례품", tipWon(g), false, g]);
   }
@@ -749,7 +753,9 @@ function tips(r) {
   /* 의료비 시작선 */
   if (!S.dual && S.medSelf + S.medOther > 0 && r.credits.medical === 0 && !r.credits.standard) out.push([IC.med, `의료비가 총급여 3%(${man(S.salary * 0.03)})를 안 넘었어요`, "그 아래는 공제 0원 · 안경 · 산후조리원 · 실손 받은 금액 빼기도 확인", "공제 0원", true, 0]);
   /* 돈이 되는 것 먼저 */
-  return top.concat(out.sort((a, b) => (b[4] ? 0 : 1) - (a[4] ? 0 : 1) || b[5] - a[5])).slice(0, 7);
+  const list = top.concat(out.sort((a, b) => (b[4] ? 0 : 1) - (a[4] ? 0 : 1) || b[5] - a[5])).slice(0, 7);
+  if (aft && S.salary) list.push([IC.info, "연금저축 · 카드 · 청약 · 고향사랑기부는 2026-12-31(목)로 끝났어요", "2027년에 넣거나 쓴 돈은 다음 연말정산(2028년 1월)에 들어가요 — 이번에는 빠뜨린 공제와 영수증을 챙기세요", "마감", true, 0]);
+  return list;
 }
 /* 간소화 자료에 안 나올 수 있는 것 · 결과 받은 뒤 할 일 */
 function checks(r) {
@@ -802,7 +808,7 @@ function summary(r) {
 }
 function tipsCard(r) {
   const t = S.salary ? tips(r) : [];
-  return `<div class="card"><h3>더 돌려받는 방법</h3>${t.length ? t.map(([ic, a, b, g, info]) => `<div class="tip${info ? " info" : ""}"><div class="d">${ic}</div><p>${esc(a)}<br><small>${esc(b)}</small></p><b class="g num">${esc(g)}</b></div>`).join("") : `<p class="hint">값을 넣으면 연금저축 · 카드 · 기부로 환급을 늘리는 방법을 계산해 보여 드려요.</p>`}
+  return `<div class="card"><h3>더 돌려받는 방법</h3>${t.length ? t.map(([ic, a, b, g, info]) => `<div class="tip${info ? " info" : ""}"><div class="d">${ic}</div><p>${esc(a)}<br><small>${esc(b)}</small></p><b class="g num">${esc(g)}</b></div>`).join("") : `<p class="hint">${AFTER() ? "값을 넣으면 빠뜨리기 쉬운 공제를 찾아 보여 드려요." : "값을 넣으면 연금저축 · 카드 · 기부로 환급을 늘리는 방법을 계산해 보여 드려요."}</p>`}
   <p class="note">2026년 귀속(2027년 1월 연말정산) 기준 · 국세청 연말정산 안내의 계산식으로 계산한 참고용이에요. 더 받을 수 있는 공제를 찾는 보조 도구이고, 실제 환급액은 회사 연말정산 · 홈택스에서 확인하세요.</p></div>`;
 }
 function stepRes(r) {
@@ -823,7 +829,7 @@ function stepRes(r) {
   ${L(r.diffAll <= 0 ? "모두 돌려받음" : "모두 더 냄", won(Math.abs(r.diffAll)) + "원", "t")}
   </div>
   ${r.stdChosen ? `<div class="box" style="margin-top:14px">건강보험료 소득공제 · 보험 · 의료 · 교육 · 월세 공제를 받는 것보다 <b>표준세액공제 13만원</b>이 세금이 <b class="num">${won(r.alt.decided - r.decided)}원</b> 적어 표준세액공제로 계산했어요.</div>` : ""}
-  <div class="box notice" style="margin-top:14px">이 계산기는 실제 환급액을 정해 주는 도구가 아니라, <b>연말 전에 더 받을 수 있는 공제를 찾아 주는 보조 도구</b>예요. 실제 금액은 회사 연말정산 · 홈택스 간소화 자료 · 공제 조건에 따라 달라질 수 있어요.</div>
+  <div class="box notice" style="margin-top:14px">${NOTICE()}</div>
   <div class="box" style="margin-top:10px">계산에 넣지 않은 것: 중소기업 취업자 감면 · 외국납부세액 · 기부금 이월 · 세액공제 순서에 따른 차이. 이런 것이 있으면 실제 금액과 다를 수 있어요.</div>
   <div class="chips noprint" style="margin-top:4px"><button class="btn sm" data-print>인쇄 · PDF로 저장</button><button class="btn sm" data-reset>처음부터 다시</button></div>`;
 }

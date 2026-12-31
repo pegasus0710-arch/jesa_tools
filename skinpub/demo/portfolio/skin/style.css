@@ -94,6 +94,7 @@ body{min-height:100vh;font-variant-numeric:tabular-nums}button{cursor:pointer}
 /* 메모(제목 · 날짜) */
 .pf-memo{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;padding:30px var(--pad) 90px}.pf-memo h2{font-size:26px;font-weight:900;line-height:1.4}.pf-memo ul{border-top:3px solid var(--ink)}
 .pf-memo li a{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--line);font-weight:600}.pf-memo li a:hover span{text-decoration:underline;text-underline-offset:4px}.pf-memo .pf-d{color:var(--sub);font-size:15px;white-space:nowrap}.pf-memo .pf-more{grid-column:2;padding:0;margin-top:-16px}
+.pf-gb{margin:0!important;padding-top:0!important}
 .pf-pgn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px var(--pad) 80px}.pf-pgn a{min-width:46px;height:46px;padding:0 8px;display:grid;place-items:center;font-weight:800}.pf-pgn a:hover{background:#F1F2F4}.pf-pgn a:has(.selected){background:var(--ink);color:#fff}.pf-pgn .no-more-prev,.pf-pgn .no-more-next{display:none}
 .pf-emp{padding:10px var(--pad) 70px}.pf-emp>p{font-size:19px;max-width:620px}.pf-emp .pf-find,.pf-lock>div{display:flex;width:100%;max-width:560px;height:auto;margin-top:26px;border:3px solid var(--ink)}.pf-emp input,.pf-lock input{flex:1;min-width:0;border:0;height:56px;padding:0 18px;font-size:17px;border-radius:0;background:#fff}
 .pf-emp button,.pf-lock button{border:0;background:var(--ink);color:#fff;font-weight:800;font-size:17px;height:56px;padding:0 26px;white-space:nowrap;border-radius:0}
@@ -104,7 +105,7 @@ body{min-height:100vh;font-variant-numeric:tabular-nums}button{cursor:pointer}
 .pf-f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}.pf-box h2{font-size:17px;font-weight:800;line-height:1.8;margin-bottom:8px}.pf-box p{font-size:15.5px;color:#D9DBE0}
 .pf-box li a{display:flex;justify-content:space-between;gap:14px;min-height:34px;align-items:center;font-size:15.5px;line-height:1.5;padding:4px 0;color:#D9DBE0}.pf-box a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}.pf-box :is(i,.c_cnt){font-style:normal;margin-left:auto;flex:none}
 .pf-catbox ul ul ul{padding-left:14px}.pf-box .pf-tags a{color:#D9DBE0;border-color:#6A6E78;font-weight:600;min-height:28px}
-img[src*="new_ico"]{width:12px!important;height:12px!important;flex:none}
+img[src*="new_ico"]{display:inline-block!important;width:12px!important;height:12px!important;padding:0!important;margin-left:6px;vertical-align:2px!important;flex:none}.pf-box img[src*="new_ico"]{margin-left:0}
 .pf-cp{flex-wrap:wrap}.pf-cp a{padding:2px 0}
 
 /* ── 글 ── */
@@ -140,7 +141,7 @@ html body .pf-content :is(pre,code){background:#F1F2F4;color:var(--ink)}html bod
 /* 티스토리가 넣는 부품 */
 .container_postbtn{margin-top:36px}
 html body .pf-content .another_category{margin:44px 0 0!important;padding:0!important;border:0!important;background:none!important}
-html body .pf-content .another_category :is(h4,h4 a){font-size:18px!important;color:var(--ink)!important;margin:0;padding:2px 0!important;border:0!important;text-decoration:none}
+html body .pf-content .another_category h4 a{display:inline-block;line-height:1.5}html body .pf-content .another_category :is(h4,h4 a){font-size:18px!important;color:var(--ink)!important;margin:0;padding:2px 0!important;border:0!important;text-decoration:none}
 html body .pf-content .another_category table{width:100%;margin:10px 0 0!important;border:0;border-top:3px solid var(--ink)!important;table-layout:fixed}html body .pf-content .another_category :is(th,td){border:0;border-bottom:1px solid var(--line);padding:9px 0!important;font-size:15px!important;text-align:left;color:var(--sub)!important;background:none}
 html body .pf-content .another_category th :is(a,span){font-size:15.5px!important;color:var(--ink)!important}html body .pf-content .another_category th a{display:inline-block;padding-block:3px}html body .pf-content .another_category td{width:9.5em!important;text-align:right!important;font-size:14px!important;white-space:nowrap}
 .pf-cm :is(.tt_date,.tt_desc,.tt_txt_g,.tt_num_g){color:var(--sub)!important;font-size:max(13.5px,1em)!important}
@@ -166,3 +167,7 @@ html body .pf-content h2{font-size:25px;margin-top:44px}html body .pf-content h3
 @media print{.pf-top,.pf-lay,.pf-cm,.pf-foot,.pf-bar,.pf-menu{display:none!important}.pf-post .pf-pp{display:block}.pf-side{display:none!important}}
 /* 마지막 줄이 덜 찼을 때도 선반은 끝까지 */
 .pf-it:last-child .pf-cv0:after{right:-100vw}
+/* 색이 옅은 책은 흰 바탕에서 줄이 안 보여 먹색 줄로 */
+.pf-c6,body.pf-ink :is(.pf-c4,.pf-c5){--ln:var(--ink)}body.pf-ink .pf-c6{--ln:var(--b)}.pf-go,.pf-colo h2{border-color:var(--ln,var(--b))}
+/* 오른쪽 위 티스토리 단추(넓은 화면에서만 뜸)가 의뢰하기 단추를 가리지 않게 */
+@media(min-width:1201px){.pf-top{padding-right:68px}}

@@ -115,8 +115,8 @@ if(mb&&M){mb.addEventListener('click',function(){menuSet(true);});$('.pf-x',M).a
 
 /* 3. 작업 하나의 색 · 높이 = 글 주소 번호로 정함(홈 · 목록 · 글에서 늘 같음) */
 var H=[600,548,582,520,566,536,590,512,556],MG=[0,0,10,0,22,4,0,16,0],WD=[100,94,96,88,92,97,90,95,86];
-function num(h){var p=pathOf(h),m=p.match(/\/(\d+)\.html$/),s=0,i;if(m)return +m[1];p=p.replace(/^\/m\//,'/').replace(/^\/entry\//,'/');for(i=0;i<p.length;i++)s=(s*31+p.charCodeAt(i))%99991;return s;}
-function color(e,h){e.classList.add('pf-c'+(num(h)%6+1));}
+function num(h,i0){var p=pathOf(h),m=p.match(/\/(\d+)\.html$/),s=0,i;if(m)return +m[1];if(!p&&i0>=0)return 60-i0%60; /* 스킨 편집 미리보기는 글 주소가 비어 있음 → 순서대로 */p=p.replace(/^\/m\//,'/').replace(/^\/entry\//,'/');for(i=0;i<p.length;i++)s=(s*31+p.charCodeAt(i))%99991;return s;}
+function color(e,h,i){e.classList.add('pf-c'+(num(h,i)%6+1));}
 function orig(u){var m=(u||'').match(/[?&]fname=([^&]+)/);if(!m)return u;try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
 function big(u,w){return /[?&]fname=/.test(u||'')?'https://img1.daumcdn.net/thumb/R'+(w||1280)+'x0/?scode=mtistory2&fname='+encodeURIComponent(orig(u)):u;}
 
@@ -142,9 +142,9 @@ $$('.pf-shelf').forEach(function(sec){var A=$$('.pf-bk',sec);if(!A.length){sec.r
   A.forEach(function(b,i){
     if(i&&i%9===0){var s2=el('section','pf-shelf pf-on');s2.setAttribute('aria-label',sec.getAttribute('aria-label')+' '+(i/9+1));cont.parentNode.insertBefore(s2,cont.nextSibling);cont=s2;pk=-1;}
     if(cont!==sec)cont.appendChild(b);
-    var s=$('.pf-sp',b),h=s.getAttribute('href'),k=num(h),t=txt($('.pf-n',b)),f=facts(txt($('.pf-sum',b))),w=f['의뢰처']||last(txt($('.pf-w',b))),y=yearOf(f['기간'],txt($('.pf-y',b))),say=f['한줄소개'],hh=H[k%9],g=$('.pf-pg',b),im=$('.pf-ph img',b),h2=$('.pf-tx h2',b),p=$('.pf-tx p',b);
+    var s=$('.pf-sp',b),h=s.getAttribute('href'),k=num(h,i),t=txt($('.pf-n',b)),f=facts(txt($('.pf-sum',b))),w=f['의뢰처']||last(txt($('.pf-w',b))),y=yearOf(f['기간'],txt($('.pf-y',b))),say=f['한줄소개'],hh=H[k%9],g=$('.pf-pg',b),im=$('.pf-ph img',b),h2=$('.pf-tx h2',b),p=$('.pf-tx p',b);
     if(w==='카테고리 없음')w='';
-    color(b,h);if(k%6===pk&&Math.abs(hh-ph)<16)hh-=24;pk=k%6;ph=hh; /* 같은 색 두 권이 붙으면 뒤 책을 낮춤 */
+    color(b,h,i);if(k%6===pk&&Math.abs(hh-ph)<16)hh-=24;pk=k%6;ph=hh; /* 같은 색 두 권이 붙으면 뒤 책을 낮춤 */
     b.style.setProperty('--h',hh+'px');b.style.setProperty('--m',MG[k%9]+'px');b.style.setProperty('--wd',WD[k%9]+'%');
     $('.pf-y',b).textContent=y;$('.pf-w',b).textContent=w;s.setAttribute('aria-label',[t,w,y].filter(Boolean).join(', '));watch($('.pf-n',b),12);
     function none(){var x=$('.pf-ph',b);if(!x){x=el('span','pf-ph');g.insertBefore(x,g.firstChild);}x.className='pf-ph pf-nt';x.textContent='';x.appendChild(el('b','',t));if(!say)h2.remove();}
@@ -156,8 +156,8 @@ $$('.pf-shelf').forEach(function(sec){var A=$$('.pf-bk',sec);if(!A.length){sec.r
 $$('.pf-worksnav').forEach(function(h){var r=h.nextElementSibling,i=r&&$('.pf-it',r);tabs(h,i?i.getAttribute('data-cat'):'');});
 
 /* 6. 작업 목록 · 메모 */
-$$('.pf-it').forEach(function(a){var f=facts(txt($('.pf-sum',a))),d=txt($('.pf-s',a)),c=last(a.getAttribute('data-cat')||''),t=txt($('.pf-t',a)),v=$('.pf-cov',a),im=$('img',v);if(c==='카테고리 없음')c='';
-  color(a,a.getAttribute('href'));$('.pf-s',a).textContent=[f['의뢰처']||c,yearOf(f['기간'],day(d)||d)].filter(Boolean).join(', ');
+$$('.pf-it').forEach(function(a){var ix=[].indexOf.call(a.parentNode.children,a),f=facts(txt($('.pf-sum',a))),d=txt($('.pf-s',a)),c=last(a.getAttribute('data-cat')||''),t=txt($('.pf-t',a)),v=$('.pf-cov',a),im=$('img',v);if(c==='카테고리 없음')c='';
+  color(a,a.getAttribute('href'),ix);$('.pf-s',a).textContent=[f['의뢰처']||c,yearOf(f['기간'],day(d)||d)].filter(Boolean).join(', ');
   function none(){v.classList.add('pf-nt');v.textContent='';v.appendChild(el('strong','',t));v.appendChild(el('i','',c));v.setAttribute('aria-hidden','true');}
   if(!im||!im.getAttribute('src'))none();else{im.addEventListener('error',none);var u=big(im.getAttribute('src'),800);if(u!==im.getAttribute('src'))im.src=u;}});
 var posts=$('.pf-posts');
@@ -180,6 +180,7 @@ if(B.classList.contains('pf-post')&&S){
   if(info){spine(yearOf(info.term,yr),info.who||cat||blog,info.who?cat:blog,num(location.href)%6+1);$('.pf-main').classList.add('pf-c'+(num(location.href)%6+1));}
   else{if(post)post.classList.add('pf-plain');spine(yr,cat||($('.pf-plain[data-n]')||S).getAttribute('data-n')||blog,blog,5);}
   $$('.pf-lay a').forEach(function(a){if(/\[##/.test(a.textContent))a.remove();else color(a,a.getAttribute('href'));});
+  if(post)trim();
 }
 function work(){
   var K=[].slice.call(root.children).filter(function(e){return txt(e)||$('img,iframe,video',e)||e.tagName==='IMG';}),i=0,tb=null,k;
@@ -204,6 +205,8 @@ function work(){
 function split(c){var d=c.cloneNode(true);$$('br',d).forEach(function(b){b.replaceWith('\n');});$$('p,div',d).forEach(function(b){b.append('\n');});
   var s=d.textContent.replace(/\u00a0/g,' ').trim(),m=s.match(/^([^\n]+?)(?:\s*\n+\s*|\s*[|｜]\s*|,\s+|\s*:\s+)([\s\S]+)$/)||s.match(/^(약?\s?[\d+\-−][^\s]*)\s+([\s\S]+)$/);
   return m?[m[1].trim(),m[2].replace(/\s+/g,' ').trim()]:[s.replace(/\s+/g,' '),''];}
+
+function trim(){var e;while(root&&(e=root.firstElementChild)&&e.tagName==='P'&&!txt(e)&&!$('img,iframe,video,ins,script',e))e.remove();} /* 맨 앞 빈 문단 */
 
 /* 8. 글자색: 바탕과 비슷해 안 보이는 것만 고침 */
 function rgb(s){var m=(s||'').match(/[\d.]+/g);return m&&(m.length<4||+m[3]>.5)?m.map(Number):null;}

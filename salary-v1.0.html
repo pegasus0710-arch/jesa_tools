@@ -170,6 +170,7 @@ button{cursor:pointer;border:0;background:none}
 @media (min-width:900px) and (max-width:1199px){.yt-main{grid-template-columns:minmax(0,1fr) 300px}.flow{flex-wrap:wrap}.flow .op{display:none}.fb{flex:1 1 40%}}
 @media (max-width:420px){.two{grid-template-columns:1fr}}
 @media print{
+  .dlt,.fb .dlt{display:none!important}
   @page{size:A4;margin:12mm}
   body{background:#fff}
   .yt-head,.yt-panel,.yt-mbar,.yt-mrul,.yt-foot,.noprint,.toast{display:none!important}
@@ -397,7 +398,7 @@ const BJ_GATE = (() => {
 </script>
 <script>/* ══════════ 연봉 실수령액 계산기 v1.0 — 화면 (Blog J, 2026-11-17) ══════════ */
 const TOOL = "salary", APP_VER = "1.0";
-const BUILD = "2027-01-01(금) 23:50";
+const BUILD = "2027-01-02(토) 01:45";
 const EMBED = new URLSearchParams(location.search).get("embed") === "1";
 const LSK = "bj-salary1";
 const STEPS = [["pay", "연봉"], ["fam", "가족"], ["res", "결과"]];
@@ -413,7 +414,8 @@ const IC = {
 
 /* ── 입력 상태 (이 기기 브라우저에만) ── */
 const CHECKED = "2027-01-01";   /* 요율을 마지막으로 확인한 날 — 확인해서 바뀐 것이 없으면 이 날짜만 고쳐 올림 */
-const CHECKS = [["02-25", "03-01"], ["06-25", "07-01"], ["12-25", "01-01"]];   /* [이날부터 확인하면 됨, 이날부터 안내] — 판정달력의 확인 날과 같음 */
+/* [이날 이후에 확인해야 함, 이날부터 안내]. 세금표 · 고용보험 · 장기요양은 달의 마지막 며칠에 공포되므로 1월 · 3월은 1일이 지나서 확인한 것만 침. 7월(국민연금 상 · 하한)은 3월 말에 고시되어 6월 말 확인도 침 */
+const CHECKS = [["01-01", "01-05"], ["03-01", "03-05"], ["06-25", "07-05"]];
 const KST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   /* 한국 날짜 */
 /* 기본 연도: 그해, 12월부터는 다음 해 */
 const wantYear = () => { const t = KST(); return +t.slice(0, 4) + (t.slice(5, 7) === "12" ? 1 : 0); };   /* 달력이 가리키는 해 */
@@ -508,15 +510,15 @@ function stepFam() {
 }
 const ltcTxt = r => r.year >= 2027 ? pct(r.ltcRate) : r.ltcPct + " ÷ 7.19";
 /* 결과 위 알림: ① 요율이 낡음 ② 해가 바뀌어 기준 연도를 올해로 바꿈 */
-function overdue(t) {   /* 지나간 확인할 날 가운데 가장 최근 것을 아직 확인 안 했으면 그 날 */
+function overdue(t) {   /* 안내 날이 지난 것 가운데 가장 최근 것을 아직 확인 안 했으면 그 달(1 · 3 · 7) */
   const y = +t.slice(0, 4), a = [];
-  for (const yy of [y - 1, y]) for (const [c, sh] of CHECKS) { const from = `${yy}-${c}`, show = `${c > sh ? yy + 1 : yy}-${sh}`; if (show <= t) a.push(from); }
-  const d = a.sort().pop(); return d && CHECKED < d ? d : "";
+  for (const yy of [y - 1, y]) for (const [c, sh] of CHECKS) if (`${yy}-${sh}` <= t) a.push([`${yy}-${c}`, +sh.slice(0, 2)]);
+  const d = a.pop(); return d && CHECKED < d[0] ? d[1] : 0;
 }
 function topNotes(r) {
   const t = KST(), o = [], od = overdue(t);
   if (r.year === SAL.LATEST && t > r.until) o.push(`<b>이 계산은 ${ymdw(r.until)}까지의 기준이에요.</b> ${+t.slice(0, 4) > r.year ? `${t.slice(0, 4)}년 보험료율은` : "그 뒤에 바뀐 국민연금 상 · 하한은"} 아직 반영 전이라 실제와 다를 수 있어요.`);
-  else if (r.year === SAL.LATEST && od) o.push(`${+od.slice(5, 7)}월 말 뒤에 바뀐 세금표 · 보험료율이 있는지 아직 확인 전이에요(마지막 확인 ${ymdw(CHECKED)}).`);
+  else if (r.year === SAL.LATEST && od) o.push(`${od}월부터 바뀐 세금표 · 보험료율이 있는지 아직 확인 전이에요(마지막 확인 ${ymdw(CHECKED)}).`);
   if (YEAR_MOVED) o.push(`<b>${r.year}년 기준</b>으로 바꿨어요(전에는 ${YEAR_MOVED}년 기준).${yearList().includes(YEAR_MOVED) ? ` ${YEAR_MOVED}년 금액은 1단계에서 「${YEAR_MOVED}년」을 누르면 볼 수 있어요.` : ""}<button type="button" class="chip ymok noprint" data-ymok>알겠어요</button>`);
   return o.map(x => `<div class="warn">${x}</div>`).join("");
 }
@@ -619,7 +621,7 @@ function render(keepFocus) {
   <div class="yt-note">${topNotes(r)}</div>
   <div class="yt-main"><section class="yt-panel" id="panel">${stepHtml(r)}${nav}</section>
   <aside class="yt-res${isRes ? "" : " side"}" id="res">${sideHtml(r)}</aside></div>
-  <div class="yt-mbar"><div><span>${hasPay() ? "월 실수령" : "연봉을 넣어요"}</span><b class="num" id="mb" data-dk="mb" data-v="${r.net}" data-gd="up">${mbTxt(r)}</b></div><button class="bk rs" data-reset aria-label="초기화">초기화</button>${S.step ? `<button class="bk" data-prev style="margin-left:0">‹</button>` : ""}${isRes ? `<button class="go" data-print>인쇄</button>` : `<button class="go" data-next>다음 ›</button>`}</div>
+  <div class="yt-mbar"><div><span>${hasPay() ? "월 실수령" : "연봉을 넣어요"}</span><b class="num" id="mb" data-dk="mb" data-v="${tooSmall(r) ? "" : r.net}" data-gd="up">${mbTxt(r)}</b></div><button class="bk rs" data-reset aria-label="초기화">초기화</button>${S.step ? `<button class="bk" data-prev style="margin-left:0">‹</button>` : ""}${isRes ? `<button class="go" data-print>인쇄</button>` : `<button class="go" data-next>다음 ›</button>`}</div>
   <p class="yt-foot">참고용 계산 · 실제 급여명세서와 다를 수 있어요 · 입력한 금액은 이 기기 브라우저에만 저장되고 어디로도 보내지 않아요 · 연봉 실수령액 계산기 v${APP_VER}(${BUILD} 판) · 만든 곳 <a href="https://luvbong.tistory.com/" target="_blank" rel="noopener">Blog J</a></p>`;
   showDeltas();
   if (keepFocus) { const el = document.getElementById(keepFocus.id) || (keepFocus.sel && document.querySelector(keepFocus.sel)); if (el) { el.focus(); try { el.setSelectionRange(keepFocus.pos, keepFocus.pos); } catch (e) {} } }
@@ -630,7 +632,7 @@ function refreshResult() {
   const lm = document.querySelector("#panel .lim"); if (lm && S.step < 2) { const tmp = document.createElement("div"); tmp.innerHTML = [stepPay, stepFam][S.step](); const n = tmp.querySelector(".lim"); if (n) lm.outerHTML = n.outerHTML; }
   const h = document.querySelector("#panel .f .hint[data-live]"); if (h) h.innerHTML = h.dataset.live;
   const res = $("#res"); if (res) res.innerHTML = sideHtml(r);
-  const mb = $("#mb"); if (mb) { mb.textContent = mbTxt(r); mb.dataset.v = r.net; const sp = mb.previousElementSibling; if (sp) sp.textContent = hasPay() ? "월 실수령" : "연봉을 넣어요"; }
+  const mb = $("#mb"); if (mb) { mb.textContent = mbTxt(r); mb.dataset.v = tooSmall(r) ? "" : r.net; const sp = mb.previousElementSibling; if (sp) sp.textContent = hasPay() ? "월 실수령" : "연봉을 넣어요"; }
   const sh = document.getElementById("f_salary"); if (sh) { const hint = sh.closest(".f").querySelector(".hint"); if (hint) hint.innerHTML = S.salary ? `한 달 세전 <b class="num">${won(monthlyOf())}원</b>(연봉 ÷ ${S.sev ? 13 : 12})` : "예: 4,000만원이면 40,000,000"; }
   showDeltas();
 }
@@ -683,7 +685,7 @@ function showDeltas() {
   document.querySelectorAll("[data-dk]").forEach(el => {
     const k = el.dataset.dk;
     const d = +el.dataset.v - (k in BASE ? BASE[k] : 0); const old = el.querySelector(".dlt"); if (old) old.remove();
-    if (Math.abs(d) < 1 || !(k in BASE) || !BASE[k]) return;   /* 처음 넣을 때(0에서 시작)는 표시 안 함 */
+    if (el.dataset.v === "" || Math.abs(d) < 1 || !(k in BASE) || !BASE[k]) return;   /* 처음 넣을 때(0에서 시작)는 표시 안 함 */
     const good = (d > 0) === (el.dataset.gd !== "down");
     el.insertAdjacentHTML("beforeend", `<span class="dlt ${good ? "g" : "b"}">${(d > 0 ? "+" : "−") + won(Math.abs(d))}</span>`);
   });

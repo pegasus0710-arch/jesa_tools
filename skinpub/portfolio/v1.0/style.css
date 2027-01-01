@@ -164,6 +164,13 @@ html body .tt_box_namecard{background:#F1F2F4!important;border:0!important;borde
 .pf-plain .pf-hd{padding-top:10px;padding-bottom:28px}.pf-plain .pf-hd h1{font-size:31px}.pf-plain .pf-bc{padding-top:0;padding-bottom:40px}.pf-lock{padding:24px 18px}.pf-lock>div{flex-wrap:wrap}.pf-lock button{flex:1}
 html body .pf-content h2{font-size:25px;margin-top:44px}html body .pf-content h3{font-size:21px;margin-top:36px}
 .pf-cm{padding:44px var(--pad) 50px}.pf-bar{padding-bottom:env(safe-area-inset-bottom);height:auto}.pf-bar a{height:58px}}
+/* 디자인팀 실제 화면 회신(2027-01-01): 댓글을 본문 칸에 · 목록 광고 여백 · 바닥 분류 칸 · 방명록 쪽 번호 · 답글 누를 곳 */
+@media(min-width:1101px){.pf-post:not(:has(.pf-plain,.pf-noinfo)) .pf-cm{max-width:none;margin:0;padding-left:calc(var(--pad) + 354px)}.pf-post:not(:has(.pf-plain,.pf-noinfo)) .pf-cm>div,.pf-post:not(:has(.pf-plain,.pf-noinfo)) .pf-cm::before{max-width:740px}}
+@media(min-width:701px) and (max-width:1100px){.pf-post:not(:has(.pf-plain,.pf-noinfo)) .pf-cm{margin:0}}
+.pf-main .revenue_unit_wrap.position_list{margin:0 var(--pad) 32px;overflow:hidden}.pf-main .pf-rows~.revenue_unit_wrap.position_list{margin-top:32px}
+@media(min-width:901px){.pf-f4>.pf-catbox{grid-row:1/span 3}.pf-f4{gap:32px 40px}}
+@media(max-width:700px){.pf-f4>.pf-catbox{display:none}}
+#tt-body-guestbook .pf-pgn{justify-content:flex-start}.pf-cm .tt-link-comment{min-width:24px;min-height:24px;display:inline-block}
 @media print{.pf-top,.pf-lay,.pf-cm,.pf-foot,.pf-bar,.pf-menu{display:none!important}.pf-post .pf-pp{display:block}.pf-side{display:none!important}}
 /* 마지막 줄이 덜 찼을 때도 선반은 끝까지 */
 .pf-it:last-child .pf-cv0:after{right:-100vw}
